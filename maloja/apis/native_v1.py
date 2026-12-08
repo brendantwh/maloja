@@ -1018,6 +1018,38 @@ def reload_rules(**keys):
 def set_settings(**keys):
 	"""Internal Use Only"""
 	malojaconfig.update(keys)
+	if any(k.lower() in ("wrapped_start","wrapped_end") for k in keys):
+		wrapped_changed()
+
+
+def wrapped_changed():
+	# the pages show the latest Wrapped, which is worked out once a day otherwise
+	from ..jinjaenv.context import refresh_jinja_environment
+	refresh_jinja_environment()
+	return {"status":"success", **database.wrapped.describe_ranges()}
+
+@api.get("wrapped_ranges")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def get_wrapped_ranges():
+	"""Internal Use Only"""
+	return {"status":"ok", **database.wrapped.describe_ranges()}
+
+@api.post("wrapped_range")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def set_wrapped_range(year, first_day, last_day):
+	"""Internal Use Only"""
+	database.wrapped.set_range(year, first_day, last_day)
+	return wrapped_changed()
+
+@api.post("delete_wrapped_range")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def delete_wrapped_range(year):
+	"""Internal Use Only"""
+	database.wrapped.delete_range(year)
+	return wrapped_changed()
 
 @api.post("apikeys")
 @auth.authenticated_function(api=True)

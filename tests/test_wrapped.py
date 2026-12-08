@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime
 
 import pytest
@@ -105,6 +106,23 @@ def test_wrapped_stats_follow_earlier_scrobbles(year_of_scrobbles):
 	assert year_of_scrobbles.wrapped.get_wrapped(2026)["discoveries"]["artists"] == 1
 	scrobble(ts(2024, 6, 1, 12), "New Artist", "Fresh")
 	assert year_of_scrobbles.wrapped.get_wrapped(2026)["discoveries"]["artists"] == 0
+
+
+def test_changing_a_period_updates_the_pages_right_away(api, monkeypatch, no_overrides):
+	from maloja.jinjaenv import context
+	from maloja.pkg_global.conf import auth
+	monkeypatch.setattr(auth, "check_request", lambda request: {"user": "admin"})
+	year = datetime.now(tz=malojatime.TIMEZONE).year
+
+	# running until the end of the year, so this year's Wrapped isn't out yet
+	status, _, body = api("POST", "/apis/mlj_1/wrapped_range", json={"year": year, "first_day": f"{year}-01-01", "last_day": f"{year}-12-31"})
+	assert status == 200
+	assert next(row for row in json.loads(body)["years"] if row["year"] == year)["custom"]
+	wrapped = next(entry for entry in context.JINJA_CONTEXT["xcurrent"] if entry["identifier"] == "wrapped")
+	assert wrapped["localisation"] == f"{year - 1} Wrapped"
+
+	status, _, body = api("POST", "/apis/mlj_1/wrapped_range", json={"year": year, "first_day": f"{year}-12-01", "last_day": f"{year}-01-01"})
+	assert status == 400 and json.loads(body)["error"]["desc"] == "The end can't be before the start"
 
 
 @pytest.mark.parametrize("known,minutes", [(9, 20), (8, None)])

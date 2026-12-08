@@ -386,6 +386,9 @@ def wrapped_dates(year):
 	"""First and last day of the Wrapped period of this year (1 January to 15 November by default)"""
 	if year in wrapped_overrides:
 		return wrapped_overrides[year]
+	return wrapped_default_dates(year)
+
+def wrapped_default_dates(year):
 	first = date(year,*_month_day("WRAPPED_START",(1,1)))
 	last = date(year,*_month_day("WRAPPED_END",(11,15)))
 	if last < first:

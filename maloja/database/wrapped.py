@@ -30,6 +30,16 @@ def load_ranges():
 load_ranges()
 
 
+def _parse_year(value):
+	try:
+		year = int(value)
+	except (TypeError, ValueError):
+		raise WrappedError("Year must be a number")
+	if not 1970 <= year <= 9998:
+		raise WrappedError("There is no Wrapped for that year")
+	return year
+
+
 def _parse_day(value, name):
 	if isinstance(value, date):
 		return value
@@ -41,10 +51,7 @@ def _parse_day(value, name):
 
 @sqldb.connection_provider
 def set_range(year, first_day, last_day, dbconn=None):
-	try:
-		year = int(year)
-	except (TypeError, ValueError):
-		raise WrappedError("Year must be a number")
+	year = _parse_year(year)
 	first_day = _parse_day(first_day, "Start")
 	last_day = _parse_day(last_day, "End")
 	if first_day.year != year or last_day.year != year:
@@ -60,9 +67,30 @@ def set_range(year, first_day, last_day, dbconn=None):
 
 @sqldb.connection_provider
 def delete_range(year, dbconn=None):
-	year = int(year)
+	year = _parse_year(year)
 	dbconn.execute(DB['wrapped_ranges'].delete().where(DB['wrapped_ranges'].c.year == year))
 	malojatime.wrapped_overrides = {y: r for y, r in malojatime.wrapped_overrides.items() if y != year}
+
+
+def describe_ranges(today=None):
+	"""The period of every year that has scrobbles or its own period, for the admin area"""
+	if today is None: today = datetime.now(tz=malojatime.TIMEZONE).date()
+	years = sorted(set(available_years(today)) | set(malojatime.wrapped_overrides) | {today.year}, reverse=True)
+	rows = []
+	for year in years:
+		first_day, last_day = malojatime.wrapped_dates(year)
+		rows.append({
+			"year": year,
+			"first_day": first_day.isoformat(),
+			"last_day": last_day.isoformat(),
+			"custom": year in malojatime.wrapped_overrides,
+		})
+	default_first, default_last = malojatime.wrapped_default_dates(today.year)
+	return {
+		"default": {"first_day": default_first.strftime("%m-%d"), "last_day": default_last.strftime("%m-%d")},
+		"current": malojatime.wrapped_year(today),
+		"years": rows,
+	}
 
 
 # the stats
@@ -229,13 +257,7 @@ def _stats(year, since, to=None, dbconn=None):
 
 def get_wrapped(year=None, today=None):
 	"""Everything about the Wrapped of one year, by default the latest one that is over"""
-	if year is None: year = malojatime.wrapped_year(today)
-	try:
-		year = int(year)
-	except (TypeError, ValueError):
-		raise WrappedError("Year must be a number")
-	if not 1970 <= year <= 9998:
-		raise WrappedError("There is no Wrapped for that year")
+	year = malojatime.wrapped_year(today) if year is None else _parse_year(year)
 	rng = malojatime.wrapped_range(year)
 	since, to = rng.timestamps()
 	return {

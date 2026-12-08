@@ -988,6 +988,12 @@ def get_predefined_rulesets(dbconn=None):
 		for ruleset in rules.list_ruleset_files()
 	]
 
+def get_wrapped(dbconn=None,**keys):
+	return wrapped.get_wrapped(keys.get('year'))
+
+def get_wrapped_ranges(dbconn=None):
+	return wrapped.describe_ranges()
+
 
 ####
 ## Server operation
