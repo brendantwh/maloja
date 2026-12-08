@@ -108,6 +108,13 @@ def test_wrapped_stats_follow_earlier_scrobbles(year_of_scrobbles):
 	assert year_of_scrobbles.wrapped.get_wrapped(2026)["discoveries"]["artists"] == 0
 
 
+def test_comparison_follows_a_change_to_last_years_period(year_of_scrobbles):
+	# the stats are cached, but last year's period isn't part of this year's
+	assert year_of_scrobbles.wrapped.get_wrapped(2026)["previous"]["scrobbles"] == 3
+	year_of_scrobbles.wrapped.set_range(2025, "2025-03-02", "2025-11-15")
+	assert year_of_scrobbles.wrapped.get_wrapped(2026)["previous"]["scrobbles"] == 2
+
+
 def test_changing_a_period_updates_the_pages_right_away(api, monkeypatch, no_overrides):
 	from maloja.jinjaenv import context
 	from maloja.pkg_global.conf import auth

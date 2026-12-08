@@ -152,7 +152,7 @@ def _minutes(lengths):
 	return round(sum(known) / len(known) * len(lengths) / 60)
 
 
-def _habits(lengths, first_day, last_day):
+def _habits(lengths, first_day, last_day, week_offset):
 	times = [datetime.fromtimestamp(timestamp, malojatime.TIMEZONE) for timestamp, _ in lengths]
 
 	months = {month: 0 for month in range(first_day.month, last_day.month + 1)}
@@ -179,7 +179,7 @@ def _habits(lengths, first_day, last_day):
 	hour_totals = [sum(row[hour] for row in clock) for hour in range(24)]
 
 	# rows in the order of the configured start of the week
-	offset = malojaconfig["WEEK_OFFSET"] % 7
+	offset = week_offset % 7
 	order = [(offset + i) % 7 for i in range(7)]
 
 	return {
@@ -195,9 +195,10 @@ def _habits(lengths, first_day, last_day):
 
 @cached_wrapper
 @sqldb.connection_provider
-def _stats(year, since, to=None, dbconn=None):
+def _stats(year, since, prev_since, prev_to, week_offset, to=None, dbconn=None):
 	# since isn't passed as a keyword, so the cache is cleared by every new scrobble up to the end
 	# of the period, also earlier ones, which change discoveries and the comparison to last year
+	# last year's period and the week offset are arguments only so a change to them is a new cache entry
 	rng = malojatime.wrapped_range(year)
 	first_day, last_day = malojatime.wrapped_dates(year)
 
@@ -216,7 +217,6 @@ def _stats(year, since, to=None, dbconn=None):
 	new_tracks = [entry for entry in tracks if first_tracks.get(entry['track_id'], 0) >= since]
 
 	previous = None
-	prev_since, prev_to = malojatime.wrapped_range(year - 1).timestamps()
 	prev_scrobbles = sqldb.get_scrobbles_num(since=prev_since, to=prev_to, dbconn=dbconn)
 	if prev_scrobbles:
 		prev_charts = sqldb.count_scrobbles_by_artist(since=prev_since, to=prev_to, associated=True, resolve_ids=False, dbconn=dbconn)
@@ -245,7 +245,7 @@ def _stats(year, since, to=None, dbconn=None):
 		"top_albums": [dict(entry) for entry in albums[:TOP]],
 		"top_artist_share": round(artists[0]['scrobbles'] / len(lengths) * 100) if artists else None,
 		"top_artist_track": top_artist_track,
-		**_habits(lengths, first_day, last_day),
+		**_habits(lengths, first_day, last_day, week_offset),
 		"discoveries": {
 			"artists": len(new_artists),
 			"tracks": len(new_tracks),
@@ -260,8 +260,9 @@ def get_wrapped(year=None, today=None):
 	year = malojatime.wrapped_year(today) if year is None else _parse_year(year)
 	rng = malojatime.wrapped_range(year)
 	since, to = rng.timestamps()
+	prev_since, prev_to = malojatime.wrapped_range(year - 1).timestamps()
 	return {
-		**_stats(year, since, to=to),
+		**_stats(year, since, prev_since, prev_to, malojaconfig["WEEK_OFFSET"], to=to),
 		"in_progress": rng.active(),
 		"years": available_years(today),
 	}
