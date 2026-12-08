@@ -141,12 +141,14 @@
 	story.innerHTML = `
 		<div class="story-top">
 			<div class="progress" aria-hidden="true">${cards.map(() => '<span></span>').join('')}</div>
+			<div class="story-controls">
+				<button type="button" class="btn" data-story-prev>Back</button>
+				<button type="button" class="btn" data-story-next>Next</button>
+			</div>
 			<button type="button" class="btn" data-story-close>Skip to summary</button>
 		</div>
 		<div class="story-stage">
 			${cards.map((c, i) => `<section class="card" aria-roledescription="card" aria-label="${esc(c.label)}, ${i + 1} of ${cards.length}">${c.html}</section>`).join('')}
-			<button type="button" class="tap tap--prev" aria-label="Previous card"></button>
-			<button type="button" class="tap tap--next" aria-label="Next card"></button>
 			<p class="story-hint">Tap, swipe or use the arrow keys</p>
 		</div>
 		<p class="visually-hidden" aria-live="polite" data-story-status></p>`;
@@ -156,6 +158,8 @@
 	const bars = [...story.querySelectorAll('.progress span')];
 	const status = story.querySelector('[data-story-status]');
 	const hint = story.querySelector('.story-hint');
+	const prevButton = story.querySelector('[data-story-prev]');
+	const nextButton = story.querySelector('[data-story-next]');
 	const behind = [root, document.getElementById('footer'), document.getElementById('icon_bar')].filter(Boolean);
 	let current = 0, opener = null;
 
@@ -169,6 +173,8 @@
 		story.classList.toggle('on-field', !!cards[current].field);
 		status.textContent = `${cards[current].label}, card ${current + 1} of ${cards.length}`;
 		if (current > 0) { hint.hidden = true; }
+		prevButton.disabled = current === 0;
+		cardEls[current].scrollTop = 0;
 	}
 
 	function open(from) {
@@ -177,7 +183,7 @@
 		document.body.classList.add('story-open');
 		behind.forEach(el => { el.inert = true; });
 		show(0);
-		story.querySelector('.tap--next').focus({ preventScroll: true });
+		nextButton.focus({ preventScroll: true });
 		store.set(`wrapped-seen-${W.year}`, '1');
 	}
 
@@ -194,9 +200,14 @@
 
 	story.addEventListener('click', e => {
 		if (e.target.closest('[data-story-close]')) { close(); }
-		else if (e.target.closest('[data-story-restart]')) { show(0); story.querySelector('.tap--next').focus(); }
-		else if (e.target.closest('.tap--next')) { next(); }
-		else if (e.target.closest('.tap--prev')) { prev(); }
+		else if (e.target.closest('[data-story-restart]')) { show(0); nextButton.focus(); }
+		else if (e.target.closest('[data-story-next]')) { next(); }
+		else if (e.target.closest('[data-story-prev]')) { prev(); }
+		else if (e.target.closest('.story-stage') && !e.target.closest('a, button') && !String(getSelection())) {
+			// a tap on the card: the left third goes back, the rest forward
+			const box = story.getBoundingClientRect();
+			if (e.clientX - box.left < box.width / 3) { prev(); } else { next(); }
+		}
 	});
 
 	document.addEventListener('keydown', e => {
@@ -226,7 +237,7 @@
 			story.dataset.swiped = '1';
 		}
 	});
-	// a swipe ends in a click on a tap zone, which shouldn't move a second time
+	// a swipe ends in a click on the card, which shouldn't move a second time
 	story.addEventListener('click', e => {
 		if (story.dataset.swiped) { delete story.dataset.swiped; e.stopImmediatePropagation(); }
 	}, true);

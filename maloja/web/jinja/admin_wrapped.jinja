@@ -6,6 +6,20 @@
 {% block scripts %}
 	<link rel="stylesheet" href="/library.css?v={{ asset_version }}" />
 	<script src="/library.js?v={{ asset_version }}" defer></script>
+	<style>
+	/* on a phone each year is a block: the year, then start and end side by side */
+	@media (max-width: 40rem) {
+		.library table.wrapped-years, .library table.wrapped-years tbody { display: block; width: 100%; }
+		.library table.wrapped-years thead { display: none; }
+		.library table.wrapped-years tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 14px 0; border-bottom: 1px solid var(--lib-accent); }
+		.wrapped-years tr:hover td { background: none; }
+		.library table.wrapped-years td { display: block; padding: 0; border: 0; }
+		.wrapped-years td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; color: var(--lib-text-3); }
+		.wrapped-years td:nth-child(1), .wrapped-years td:nth-child(4) { grid-column: 1 / -1; }
+		.wrapped-years td:nth-child(6) { text-align: right; }
+		.library table.wrapped-years input[type=date] { width: 100%; min-height: 44px; }
+	}
+	</style>
 	<script type="application/json" id="wrapped-data">{{ dbc.get_wrapped_ranges() | tojson }}</script>
 	<script>
 	document.addEventListener('DOMContentLoaded', function() {
@@ -24,8 +38,8 @@
 				const when = appears > new Date() ? `Shows up ${fmt(appears)}` : `Since ${fmt(appears)}`;
 				return `<tr>
 					<td><a class="textlink" href="/wrapped?year=${y.year}">${y.year}</a>${y.year === data.current ? ' <span class="tag scope">Latest</span>' : ''}</td>
-					<td><input type="date" aria-label="Start of ${y.year}" value="${y.first_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-change="save" data-year="${y.year}" data-edge="first"></td>
-					<td><input type="date" aria-label="End of ${y.year}" value="${y.last_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-change="save" data-year="${y.year}" data-edge="last"></td>
+					<td data-label="Start"><input type="date" aria-label="Start of ${y.year}" value="${y.first_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-change="save" data-year="${y.year}" data-edge="first"></td>
+					<td data-label="End"><input type="date" aria-label="End of ${y.year}" value="${y.last_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-change="save" data-year="${y.year}" data-edge="last"></td>
 					<td class="dim">${esc(when)}</td>
 					<td>${y.custom ? '<span class="tag">Custom</span>' : '<span class="hint" style="margin:0">Default</span>'}</td>
 					<td style="text-align:right">${y.custom ? `<button type="button" class="btn ghost" data-click="reset" data-year="${y.year}">Use default</button>` : ''}</td>
@@ -66,7 +80,7 @@
 				<div class="lead">Which days count towards each year's Wrapped. Every year uses <b id="wrapped-default"></b> unless you pick other days here. You can change that default under <a class="textlink" href="/admin_settings">Settings</a>.</div>
 			</div>
 		</div>
-		<table class="lib">
+		<table class="lib wrapped-years">
 			<thead><tr><th>Year</th><th>Start</th><th>End</th><th>Wrapped</th><th></th><th></th></tr></thead>
 			<tbody id="wrapped-rows"></tbody>
 		</table>

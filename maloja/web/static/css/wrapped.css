@@ -75,7 +75,7 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 /* the sleeve: the first screen */
 .sleeve { padding-block: var(--space-xl) var(--space-3xl); }
 .years { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-2xl); }
-.years a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-pill); color: var(--color-muted); text-decoration: none; font-variant-numeric: tabular-nums; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.years a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill); color: var(--color-muted); text-decoration: none; font-variant-numeric: tabular-nums; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 .years a:hover { color: var(--color-ink); background: var(--color-paper-2); }
 .years a[aria-current] { color: var(--color-ink); background: var(--color-paper-3); }
 .sleeve-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: end; }
@@ -178,21 +178,22 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .story :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .story .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .story[hidden] { display: none; }
-.story-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--gutter); position: relative; z-index: 2; }
-.progress { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.story-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--gutter); }
+.story-controls { display: flex; gap: var(--space-xs); }
+.progress { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); }
 .progress span { height: 3px; border-radius: 2px; background: color-mix(in oklch, currentColor 28%, transparent); }
 .progress span.done { background: currentColor; }
 .story .btn { min-height: 40px; border-color: color-mix(in oklch, currentColor 35%, transparent); color: inherit; }
 .story .btn:hover { border-color: currentColor; color: inherit; }
-.story-stage { position: relative; display: grid; min-height: 0; }
-.card { grid-area: 1 / 1; display: grid; align-content: center; gap: var(--space-lg); padding: var(--space-xl) var(--gutter) var(--space-3xl); width: 100%; max-width: 980px; margin-inline: auto; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
+.story-stage { position: relative; display: grid; min-height: 0; overflow: hidden; cursor: pointer; }
+.card { grid-area: 1 / 1; display: grid; align-content: safe center; gap: var(--space-lg); padding: clamp(var(--space-md), 5vh, var(--space-xl)) var(--gutter) clamp(var(--space-2xl), 10vh, var(--space-3xl)); width: 100%; max-width: 980px; height: 100%; margin-inline: auto; overflow-y: auto; overscroll-behavior: contain; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 /* the cards only exist once wrapped.js has built them, it marks the body so the waiting ones can hide */
 .js .card:not(.is-current) { opacity: 0; transform: translateY(8px); pointer-events: none; }
-.card .big { font: 300 clamp(3rem, 9vw, 7.5rem)/0.95 var(--font-display); letter-spacing: -0.045em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-.card .huge { font: 300 clamp(5rem, 16vw, 12rem)/0.88 var(--font-display); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.card .big { font: 300 clamp(2.25rem, min(9vw, 10vh), 7.5rem)/0.95 var(--font-display); letter-spacing: -0.045em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.card .huge { font: 300 clamp(3.5rem, min(16vw, 20vh), 12rem)/0.88 var(--font-display); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
 .card .line { font-size: var(--text-xl); line-height: 1.3; max-width: 26ch; color: var(--card-muted, var(--color-muted)); }
 .card .line strong { color: var(--card-ink, var(--color-ink)); font-weight: 500; }
-.card .art { width: min(42vh, 340px); }
+.card .art { width: min(34vh, 340px); }
 .card-split { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl); align-items: center; }
 .card-list { display: grid; gap: var(--space-sm); font-size: var(--text-xl); }
 .card-list li { display: grid; grid-template-columns: 2rem 56px minmax(0, 1fr); gap: var(--space-md); align-items: center; }
@@ -208,22 +209,40 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .story.on-field { background: var(--color-accent); color: var(--color-accent-ink); --card-ink: var(--color-accent-ink); --card-muted: var(--color-accent-muted); --card-ground: var(--color-accent); }
 .story.on-field :focus-visible { outline-color: var(--color-accent-ink); }
 .story { transition: background-color var(--dur-long) var(--ease-out), color var(--dur-long) var(--ease-out); }
-.tap { position: absolute; top: 0; bottom: 0; width: 30%; z-index: 1; border: 0; padding: 0; background: transparent; cursor: pointer; }
-.tap:focus-visible { outline-offset: -4px; }
-.tap--prev { left: 0; cursor: w-resize; }
-.tap--next { right: 0; width: 70%; cursor: e-resize; }
-.card .btn, .card a { position: relative; z-index: 2; }
 .story-hint { position: absolute; left: var(--gutter); bottom: var(--space-lg); z-index: 2; font-size: var(--text-sm); color: var(--card-muted, var(--color-muted)); pointer-events: none; }
 body.story-open { overflow: hidden; }
 
 @media (max-width: 60rem) {
 	.sleeve-grid, .headliner, .months, .debuts, .versus { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-	.cover { max-width: 360px; }
+	/* a strip of the four covers, so the year and its button make the first screen of a phone */
+	.sleeve { padding-top: var(--space-lg); }
+	.years { margin-bottom: var(--space-lg); }
+	.cover { grid-template-columns: repeat(4, minmax(0, 1fr)); aspect-ratio: auto; max-width: 100%; }
+	.cover--one { grid-template-columns: minmax(0, 1fr); max-width: 96px; }
 	.headliner .art { max-width: 280px; }
 	.fives { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
 	.debut-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.clock-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.card-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 34rem) {
+	.story .card-split { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-lg); }
+	.card .art { width: min(40vh, 200px); }
+	.card .glow span { height: 36px; }
+	.card-list { font-size: var(--text-lg); gap: var(--space-xs); }
+	.card-list li { grid-template-columns: 1.5rem 36px minmax(0, 1fr); }
+	.card-list .art { width: 36px; }
+	.story-hint { display: none; }
+}
+/* a phone on its side: the covers go back beside the year, the top five in two columns */
+@media (max-height: 34rem) and (min-width: 40rem) {
+	.sleeve { padding-top: var(--space-md); }
+	.sleeve-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-xl); align-items: center; }
+	.cover { grid-template-columns: repeat(2, minmax(0, 1fr)); aspect-ratio: 1; max-width: 220px; }
+	.cover--one { grid-template-columns: minmax(0, 1fr); }
+	.sleeve h1 { font-size: min(var(--text-year), 30vh); }
+	.sleeve .actions { margin-top: var(--space-lg); }
+	.card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-xl); }
 }
 @media (max-width: 40rem) {
 	body.wrapped-page { --space-3xl: 80px; }
