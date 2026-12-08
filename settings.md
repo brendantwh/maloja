@@ -75,6 +75,8 @@ Settings File			| Environment Variable			| Type			| Description
 **Web Interface**
 `default_range_startpage`	| `MALOJA_DEFAULT_RANGE_STARTPAGE`  | Choice | Default Range for Startpage Stats
 `default_step_pulse`	| `MALOJA_DEFAULT_STEP_PULSE`  | Choice | Default Pulse Step
+`wrapped_start`	| `MALOJA_WRAPPED_START`  | String | First day (MM-DD) of each year's Wrapped. Single years can be changed in the admin area under Wrapped
+`wrapped_end`	| `MALOJA_WRAPPED_END`  | String | Last day (MM-DD) of each year's Wrapped. The new Wrapped shows up the day after
 `charts_display_tiles`	| `MALOJA_CHARTS_DISPLAY_TILES`  | Boolean | Display Chart Tiles
 `album_showcase`	| `MALOJA_ALBUM_SHOWCASE`  | Boolean | Display a graphical album showcase for artist overview pages instead of a chart list
 `display_art_icons`	| `MALOJA_DISPLAY_ART_ICONS`  | Boolean | Display Album/Artist Icons
