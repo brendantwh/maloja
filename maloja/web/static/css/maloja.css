@@ -379,8 +379,12 @@ div#notification_area div.notification:hover {
 
 @media (max-width: 1000px) {
 
-	div#footer #left-side {
+	/* only the Wrapped link stays on small screens, it's made for phones */
+	div#footer #left-side > span:not(.nav-wrapped) {
 		display:none;
+	}
+	div#footer #left-side .nav-wrapped {
+		padding-left:0 !important;
 	}
 	div#footer #right-side {
 		text-align:right;

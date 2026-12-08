@@ -1023,9 +1023,6 @@ def set_settings(**keys):
 
 
 def wrapped_changed():
-	# the pages show the latest Wrapped, which is worked out once a day otherwise
-	from ..jinjaenv.context import refresh_jinja_environment
-	refresh_jinja_environment()
 	return {"status":"success", **database.wrapped.describe_ranges()}
 
 @api.get("wrapped_ranges")

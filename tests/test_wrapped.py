@@ -116,7 +116,6 @@ def test_comparison_follows_a_change_to_last_years_period(year_of_scrobbles):
 
 
 def test_changing_a_period_updates_the_pages_right_away(api, monkeypatch, no_overrides):
-	from maloja.jinjaenv import context
 	from maloja.pkg_global.conf import auth
 	monkeypatch.setattr(auth, "check_request", lambda request: {"user": "admin"})
 	year = datetime.now(tz=malojatime.TIMEZONE).year
@@ -125,8 +124,7 @@ def test_changing_a_period_updates_the_pages_right_away(api, monkeypatch, no_ove
 	status, _, body = api("POST", "/apis/mlj_1/wrapped_range", json={"year": year, "first_day": f"{year}-01-01", "last_day": f"{year}-12-31"})
 	assert status == 200
 	assert next(row for row in json.loads(body)["years"] if row["year"] == year)["custom"]
-	wrapped = next(entry for entry in context.JINJA_CONTEXT["xcurrent"] if entry["identifier"] == "wrapped")
-	assert wrapped["localisation"] == f"{year - 1} Wrapped"
+	assert database.wrapped.get_wrapped()["year"] == year - 1
 
 	status, _, body = api("POST", "/apis/mlj_1/wrapped_range", json={"year": year, "first_day": f"{year}-12-01", "last_day": f"{year}-01-01"})
 	assert status == 400 and json.loads(body)["error"]["desc"] == "The end can't be before the start"

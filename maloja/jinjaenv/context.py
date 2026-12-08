@@ -43,13 +43,7 @@ jinja_environment.globals["asset_version"] = ASSET_VERSION
 
 @repeatdaily
 def update_jinja_environment():
-	refresh_jinja_environment()
-
-# also called directly when something the context depends on changes, e.g. the Wrapped dates
-def refresh_jinja_environment():
 	global JINJA_CONTEXT
-
-	wrapped_year = malojatime.wrapped_year()
 
 	JINJA_CONTEXT = {
 		# maloja
@@ -81,11 +75,6 @@ def refresh_jinja_environment():
 			{"identifier":"week","localisation":"This Week","range":malojatime.thisweek()},
 			{"identifier":"month","localisation":"This Month","range":malojatime.thismonth()},
 			{"identifier":"year","localisation":"This Year","range":malojatime.thisyear()},
-			{
-				"identifier": "wrapped",
-				"localisation": f"{wrapped_year} Wrapped",
-				"range": malojatime.wrapped_range(wrapped_year)
-			},
 			{"identifier":"alltime","localisation":"All Time","range":malojatime.alltime()}
 		],
 		"xdelimiters": [
