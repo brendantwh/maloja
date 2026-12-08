@@ -61,7 +61,8 @@
 	}
 
 	const hueKey = `wrapped-hue-${W.year}`;
-	const setHue = hue => document.body.style.setProperty('--hue', hue);
+	// --cover-hue, so a --wrapped-hue set in custom css still wins over the cover
+	const setHue = hue => document.body.style.setProperty('--cover-hue', hue);
 	if (store.get(hueKey)) { setHue(store.get(hueKey)); }
 	const coverUrl = (W.top_albums[0] || W.top_artists[0] || {}).image;
 	if (coverUrl) {

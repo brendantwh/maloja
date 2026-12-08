@@ -8,9 +8,11 @@
 @font-face { font-family: 'Ubuntu'; font-style: normal; font-weight: 300; font-display: swap; src: local('Ubuntu Light'), local('Ubuntu-Light'), url('/static/ttf/Ubuntu-Light.ttf') format('truetype'); }
 @font-face { font-family: 'Ubuntu'; font-style: normal; font-weight: 500; font-display: swap; src: local('Ubuntu Medium'), local('Ubuntu-Medium'), url('/static/ttf/Ubuntu-Medium.ttf') format('truetype'); }
 
-/* the theme block: every colour of the page comes from one hue, set by wrapped.js from the year's top cover */
-body.wrapped-page {
-	--hue: 25;
+/* the theme block: every colour of the page comes from one hue, set by wrapped.js from the year's top cover
+ * :where() keeps it at zero specificity, so any custom css that sets one of these tokens wins.
+ * --wrapped-hue (0 to 360) fixes the colour instead of taking it from the cover */
+:where(body.wrapped-page) {
+	--hue: var(--wrapped-hue, var(--cover-hue, 25));
 	--color-paper: oklch(17% 0.028 var(--hue));
 	--color-paper-2: oklch(21% 0.034 var(--hue));
 	--color-paper-3: oklch(26% 0.04 var(--hue));
@@ -247,7 +249,7 @@ body.story-open { overflow: hidden; }
 	.card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-xl); }
 }
 @media (max-width: 40rem) {
-	body.wrapped-page { --space-3xl: 80px; }
+	:where(body.wrapped-page) { --space-3xl: 80px; }
 	.clock { grid-template-columns: 2.25rem minmax(0, 1fr); }
 	.clock .row { gap: 1px; }
 	.clock .day-long { display: none; }
