@@ -115,6 +115,13 @@ def test_comparison_follows_a_change_to_last_years_period(year_of_scrobbles):
 	assert year_of_scrobbles.wrapped.get_wrapped(2026)["previous"]["scrobbles"] == 2
 
 
+@pytest.mark.parametrize("year", [2024, 2027, 4000])
+def test_no_wrapped_for_years_without_scrobbles(year_of_scrobbles, year):
+	# the page and api are public, so a year without scrobbles mustn't cost a run over the database
+	with pytest.raises(year_of_scrobbles.wrapped.WrappedError):
+		year_of_scrobbles.wrapped.get_wrapped(year, today=date(2026, 12, 8))
+
+
 def test_year_in_progress_is_compared_with_the_same_days_last_year(year_of_scrobbles):
 	# on 2 March, 2025 counts up to 2 March too: the plays on 1 and 2 March, not the one on 3 March
 	w = year_of_scrobbles.wrapped.get_wrapped(2026, today=date(2026, 3, 2))
@@ -131,7 +138,7 @@ def test_changing_a_period_updates_the_pages_right_away(api, monkeypatch, no_ove
 	status, _, body = api("POST", "/apis/mlj_1/wrapped_range", json={"year": year, "first_day": f"{year}-01-01", "last_day": f"{year}-12-31"})
 	assert status == 200
 	assert next(row for row in json.loads(body)["years"] if row["year"] == year)["custom"]
-	assert database.wrapped.get_wrapped()["year"] == year - 1
+	assert malojatime.wrapped_year() == year - 1
 
 	status, _, body = api("POST", "/apis/mlj_1/wrapped_range", json={"year": year, "first_day": f"{year}-12-01", "last_day": f"{year}-01-01"})
 	assert status == 400 and json.loads(body)["error"]["desc"] == "The end can't be before the start"

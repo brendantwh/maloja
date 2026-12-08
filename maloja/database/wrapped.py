@@ -259,6 +259,10 @@ def get_wrapped(year=None, today=None):
 	"""Everything about the Wrapped of one year, by default the latest one that is over"""
 	if today is None: today = datetime.now(tz=malojatime.TIMEZONE).date()
 	year = malojatime.wrapped_year(today) if year is None else _parse_year(year)
+	# anyone can ask for any year, so only the ones that can have scrobbles get the stats worked out
+	years = available_years(today)
+	if year not in years and year not in malojatime.wrapped_overrides:
+		raise WrappedError("There is no Wrapped for that year")
 	rng = malojatime.wrapped_range(year)
 	since, to = rng.timestamps()
 	first_day, last_day = malojatime.wrapped_dates(year)
@@ -272,5 +276,5 @@ def get_wrapped(year=None, today=None):
 	return {
 		**_stats(year, since, prev_since, prev_to, malojaconfig["WEEK_OFFSET"], to=to),
 		"in_progress": in_progress,
-		"years": available_years(today),
+		"years": years,
 	}
