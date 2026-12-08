@@ -1,8 +1,8 @@
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
-from maloja import malojatime
+from maloja import database, malojatime
 
 
 @pytest.fixture
@@ -54,3 +54,61 @@ def test_invalid_single_year_period_is_refused(db, no_overrides, first, last):
 	with pytest.raises(db.wrapped.WrappedError):
 		db.wrapped.set_range(2026, first, last)
 	assert db.wrapped.list_ranges() == {}
+
+
+def ts(*parts):
+	return int(datetime(*parts, tzinfo=malojatime.TIMEZONE).timestamp())
+
+
+def scrobble(time, artist, title, duration=None):
+	# the way real scrobbles come in, which also clears the cached stats
+	database.incoming_scrobble({"track_artists": [artist], "track_title": title, "scrobble_time": time, "scrobble_duration": duration}, fix=False)
+
+
+@pytest.fixture
+def year_of_scrobbles(db, no_overrides):
+	scrobble(ts(2025, 3, 1, 12), "Old Artist", "Hit")
+	scrobble(ts(2025, 3, 2, 12), "Old Artist", "Hit")
+	scrobble(ts(2025, 3, 3, 12), "Old Artist", "Hit")
+	scrobble(ts(2026, 2, 2, 10), "Old Artist", "Hit", 200)
+	scrobble(ts(2026, 2, 2, 11), "Old Artist", "Hit", 200)
+	scrobble(ts(2026, 5, 1, 21), "New Artist", "Fresh", 200)
+	scrobble(ts(2026, 5, 2, 21), "New Artist", "Fresh", 200)
+	scrobble(ts(2026, 5, 3, 21), "New Artist", "Fresh", 200)
+	scrobble(ts(2026, 12, 1, 12), "Late Artist", "After The Period")
+	return db
+
+
+def test_wrapped_stats(year_of_scrobbles):
+	w = year_of_scrobbles.wrapped.get_wrapped(2026, today=date(2026, 12, 8))
+
+	assert w["totals"] == {"scrobbles": 5, "artists": 2, "tracks": 2, "albums": 0}
+	assert w["minutes"] == 17
+	assert [(e["artist"], e["scrobbles"]) for e in w["top_artists"]] == [("New Artist", 3), ("Old Artist", 2)]
+	assert w["top_artist_share"] == 60
+	assert w["top_artist_track"]["track"]["title"] == "Fresh"
+	assert [m["month"] for m in w["months"]] == list(range(1, 12))
+	assert {m["month"]: m["scrobbles"] for m in w["months"] if m["scrobbles"]} == {2: 2, 5: 3}
+	assert w["busiest_day"] == {"date": "2026-02-02", "scrobbles": 2}
+	assert w["streak"] == {"days": 3, "first": "2026-05-01", "last": "2026-05-03"}
+	assert w["top_hour"] == 21
+	assert w["discoveries"]["artists"] == 1 and w["discoveries"]["tracks"] == 1
+	assert w["discoveries"]["top_artists"][0]["artist"] == "New Artist"
+	assert w["previous"]["year"] == 2025 and w["previous"]["change"] == 67
+	assert [(e["artist"], e["previous_rank"]) for e in w["previous"]["artists"]] == [("New Artist", None), ("Old Artist", 1)]
+	assert w["years"] == [2026, 2025]
+	assert w["in_progress"] is False
+
+
+def test_wrapped_stats_follow_earlier_scrobbles(year_of_scrobbles):
+	# the stats are cached, but an earlier first play of the new artist still changes the discoveries
+	assert year_of_scrobbles.wrapped.get_wrapped(2026)["discoveries"]["artists"] == 1
+	scrobble(ts(2024, 6, 1, 12), "New Artist", "Fresh")
+	assert year_of_scrobbles.wrapped.get_wrapped(2026)["discoveries"]["artists"] == 0
+
+
+@pytest.mark.parametrize("known,minutes", [(9, 20), (8, None)])
+def test_minutes_only_with_enough_known_lengths(db, no_overrides, known, minutes):
+	for i in range(10):
+		scrobble(ts(2026, 3, 1, i), "Artist", "Track", 120 if i < known else None)
+	assert db.wrapped.get_wrapped(2026)["minutes"] == minutes

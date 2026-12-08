@@ -118,6 +118,14 @@ errors = {
 			'desc':str(e)
 		}
 	}),
+	database.wrapped.WrappedError: lambda e: (400,{
+		"status":"failure",
+		"error":{
+			'type':'invalid_request',
+			'value':None,
+			'desc':str(e)
+		}
+	}),
 	duplicates.DuplicateError: lambda e: (400,{
 		"status":"failure",
 		"error":{
@@ -680,6 +688,18 @@ def album_info_external(k_filter, k_limit, k_delimit, k_amount):
 
 	ckeys = {**k_filter}
 	return database.album_info(**ckeys)
+
+
+@api.get("wrapped")
+@catch_exceptions
+def get_wrapped_external(year=None):
+	"""Returns a summary of one year of listening
+
+	:param int year: Year, by default the latest one whose Wrapped period is over
+	:return: year (Integer), totals (Mapping), top_artists (List), top_tracks (List), top_albums (List), months (List), clock (List), discoveries (Mapping), previous (Mapping), years (List)
+	:rtype: Dictionary"""
+
+	return {"status":"ok", **database.wrapped.get_wrapped(year)}
 
 
 def string_list(value):
