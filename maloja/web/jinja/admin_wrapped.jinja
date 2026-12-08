@@ -32,32 +32,51 @@
 		const monthDay = md => fmt(new Date(`2001-${md}T00:00`), false);
 
 		function render() {
+			// a save redraws every row, so focus goes back to whichever date was being edited
+			const focused = document.activeElement && document.activeElement.closest('#wrapped-rows input');
+			const refocus = focused && `input[data-year="${focused.dataset.year}"][data-edge="${focused.dataset.edge}"]`;
 			$('wrapped-default').textContent = `${monthDay(data.default.first_day)} to ${monthDay(data.default.last_day)}`;
 			$('wrapped-rows').innerHTML = data.years.map(y => {
 				const appears = dayAfter(y.last_day);
 				const when = appears > new Date() ? `Shows up ${fmt(appears)}` : `Since ${fmt(appears)}`;
 				return `<tr>
 					<td><a class="textlink" href="/wrapped?year=${y.year}">${y.year}</a>${y.year === data.current ? ' <span class="tag scope">Latest</span>' : ''}</td>
-					<td data-label="Start"><input type="date" aria-label="Start of ${y.year}" value="${y.first_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-change="save" data-year="${y.year}" data-edge="first"></td>
-					<td data-label="End"><input type="date" aria-label="End of ${y.year}" value="${y.last_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-change="save" data-year="${y.year}" data-edge="last"></td>
+					<td data-label="Start"><input type="date" aria-label="Start of ${y.year}" value="${y.first_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-year="${y.year}" data-edge="first"></td>
+					<td data-label="End"><input type="date" aria-label="End of ${y.year}" value="${y.last_day}" min="${y.year}-01-01" max="${y.year}-12-31" data-year="${y.year}" data-edge="last"></td>
 					<td class="dim">${esc(when)}</td>
 					<td>${y.custom ? '<span class="tag">Custom</span>' : '<span class="hint" style="margin:0">Default</span>'}</td>
 					<td style="text-align:right">${y.custom ? `<button type="button" class="btn ghost" data-click="reset" data-year="${y.year}">Use default</button>` : ''}</td>
 				</tr>`;
 			}).join('');
+			if (refocus) { const el = document.querySelector(refocus); if (el) { el.focus(); } }
 		}
 
+		// a row is saved once both of its days are done: when focus leaves the row, or on Enter
+		// not on change, which a date field sends for every typed part of the date
+		let sent = {};
+		async function save(row) {
+			const input = row.querySelector('[data-edge=first]'), year = +input.dataset.year;
+			const first_day = input.value;
+			const last_day = row.querySelector('[data-edge=last]').value;
+			const saved = data.years.find(y => y.year === year);
+			if (!first_day || !last_day || sent[year] === first_day + last_day) { return; }
+			if (saved && saved.first_day === first_day && saved.last_day === last_day) { return; }
+			sent[year] = first_day + last_day;
+			try { data = await api('wrapped_range', { year, first_day, last_day }); }
+			catch (e) { render(); return; }
+			finally { delete sent[year]; }
+			render();
+			toast(`${year} Wrapped now covers ${fmt(day(first_day), false)} to ${fmt(day(last_day))}.`);
+		}
+		$('wrapped-rows').addEventListener('focusout', e => {
+			const row = e.target.closest('tr');
+			if (e.target.matches('input') && !(e.relatedTarget && row.contains(e.relatedTarget))) { save(row); }
+		});
+		$('wrapped-rows').addEventListener('keydown', e => {
+			if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); save(e.target.closest('tr')); }
+		});
+
 		Lib.actions({
-			async save(el) {
-				const row = el.closest('tr'), year = +el.dataset.year;
-				const first_day = row.querySelector('[data-edge=first]').value;
-				const last_day = row.querySelector('[data-edge=last]').value;
-				if (!first_day || !last_day) { return; }
-				try { data = await api('wrapped_range', { year, first_day, last_day }); }
-				catch (e) { render(); return; }
-				render();
-				toast(`${year} Wrapped now covers ${fmt(day(first_day), false)} to ${fmt(day(last_day))}.`);
-			},
 			async reset(el) {
 				const year = +el.dataset.year;
 				try { data = await api('delete_wrapped_range', { year }); }
