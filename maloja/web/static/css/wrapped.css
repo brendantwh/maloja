@@ -189,6 +189,8 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .story .btn { min-height: 44px; border-color: color-mix(in oklch, currentColor 35%, transparent); background: transparent; color: inherit; }
 .story .btn:hover { border-color: currentColor; background: color-mix(in oklch, currentColor 10%, transparent); color: inherit; }
 .story .btn:disabled:hover { border-color: color-mix(in oklch, currentColor 35%, transparent); background: transparent; }
+/* sideways drags are swipes for wrapped.js, not pans, so the browser doesn't cancel them; the cards scroll themselves, so they need it too */
+.story-stage, .card { touch-action: pan-y pinch-zoom; }
 .story-stage { position: relative; display: grid; min-height: 0; overflow: hidden; cursor: pointer; }
 .card { grid-area: 1 / 1; display: grid; align-content: safe center; gap: var(--space-lg); padding: clamp(var(--space-md), 5vh, var(--space-xl)) var(--gutter) clamp(var(--space-2xl), 10vh, var(--space-3xl)); width: 100%; max-width: 980px; height: 100%; margin-inline: auto; overflow-y: auto; overscroll-behavior: contain; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 /* the cards only exist once wrapped.js has built them, it marks the body so the waiting ones can hide */

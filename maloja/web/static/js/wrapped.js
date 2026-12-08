@@ -226,8 +226,9 @@
 	});
 
 	// swipe: left for the next card, right for the previous one
-	let startX = null, startY = null;
+	let startX = null, startY = null, swipedAt = -Infinity;
 	story.addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; });
+	story.addEventListener('pointercancel', () => { startX = null; });
 	story.addEventListener('pointerup', e => {
 		if (startX === null) { return; }
 		const dx = e.clientX - startX, dy = e.clientY - startY;
@@ -235,12 +236,13 @@
 		if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
 			e.preventDefault();
 			if (dx < 0) { next(); } else { prev(); }
-			story.dataset.swiped = '1';
+			swipedAt = e.timeStamp;
 		}
 	});
-	// a swipe ends in a click on the card, which shouldn't move a second time
+	// a mouse swipe ends in a click on the card, which shouldn't move a second time
+	// a touch swipe ends without one, so only a click right after the swipe is dropped
 	story.addEventListener('click', e => {
-		if (story.dataset.swiped) { delete story.dataset.swiped; e.stopImmediatePropagation(); }
+		if (e.timeStamp - swipedAt < 300) { swipedAt = -Infinity; e.stopImmediatePropagation(); }
 	}, true);
 
 	root.querySelectorAll('[data-story-open]').forEach(b => b.addEventListener('click', () => open(b)));
