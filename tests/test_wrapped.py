@@ -115,6 +115,13 @@ def test_comparison_follows_a_change_to_last_years_period(year_of_scrobbles):
 	assert year_of_scrobbles.wrapped.get_wrapped(2026)["previous"]["scrobbles"] == 2
 
 
+def test_year_in_progress_is_compared_with_the_same_days_last_year(year_of_scrobbles):
+	# on 2 March, 2025 counts up to 2 March too: the plays on 1 and 2 March, not the one on 3 March
+	w = year_of_scrobbles.wrapped.get_wrapped(2026, today=date(2026, 3, 2))
+	assert w["in_progress"] is True
+	assert w["previous"]["scrobbles"] == 2
+
+
 def test_changing_a_period_updates_the_pages_right_away(api, monkeypatch, no_overrides):
 	from maloja.pkg_global.conf import auth
 	monkeypatch.setattr(auth, "check_request", lambda request: {"user": "admin"})

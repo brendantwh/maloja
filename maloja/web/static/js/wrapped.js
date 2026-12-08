@@ -122,7 +122,9 @@
 		const p = W.previous;
 		cards.push({ field: true, label: `Against ${p.year}`, html: `
 			<p class="huge">${p.change > 0 ? '+' : ''}${p.change}%</p>
-			<p class="line">${p.change >= 0 ? 'more' : 'less'} than ${p.year}, when you played <strong>${fmt(p.scrobbles)}</strong>.</p>` });
+			<p class="line">${W.in_progress
+				? `${p.change >= 0 ? 'more' : 'less'} than at this point in ${p.year}, when you'd played <strong>${fmt(p.scrobbles)}</strong>.`
+				: `${p.change >= 0 ? 'more' : 'less'} than ${p.year}, when you played <strong>${fmt(p.scrobbles)}</strong>.`}</p>` });
 	}
 
 	cards.push({ label: 'Your top five', html: `

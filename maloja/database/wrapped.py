@@ -2,7 +2,7 @@
 # the period of each year is 1 January to 15 November unless changed in the settings,
 # single years can have their own period, which is stored here
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 import sqlalchemy as sql
 
@@ -257,12 +257,20 @@ def _stats(year, since, prev_since, prev_to, week_offset, to=None, dbconn=None):
 
 def get_wrapped(year=None, today=None):
 	"""Everything about the Wrapped of one year, by default the latest one that is over"""
+	if today is None: today = datetime.now(tz=malojatime.TIMEZONE).date()
 	year = malojatime.wrapped_year(today) if year is None else _parse_year(year)
 	rng = malojatime.wrapped_range(year)
 	since, to = rng.timestamps()
+	first_day, last_day = malojatime.wrapped_dates(year)
+	in_progress = first_day <= today <= last_day
 	prev_since, prev_to = malojatime.wrapped_range(year - 1).timestamps()
+	if in_progress:
+		# a year that isn't over yet is compared with last year up to the same day
+		try: same_day = today.replace(year=year - 1)
+		except ValueError: same_day = today.replace(year=year - 1, day=28) # 29 February
+		prev_to = min(prev_to, int(datetime.combine(same_day, time.max, malojatime.TIMEZONE).timestamp()))
 	return {
 		**_stats(year, since, prev_since, prev_to, malojaconfig["WEEK_OFFSET"], to=to),
-		"in_progress": rng.active(),
+		"in_progress": in_progress,
 		"years": available_years(today),
 	}

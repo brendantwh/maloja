@@ -198,7 +198,11 @@
 			<div>
 				<h2>Against {{ p.year }}</h2>
 				<p class="figure" style="margin-top: var(--space-lg)">{{ '+' if p.change > 0 }}{{ p.change }}%</p>
+				{% if w.in_progress %}
+				<p>{{ plays(w.totals.scrobbles) }} so far, {{ 'up' if p.change >= 0 else 'down' }} from {{ n(p.scrobbles) }} at this point in <a href="/wrapped?year={{ p.year }}">{{ p.year }}</a>.</p>
+				{% else %}
 				<p>{{ plays(w.totals.scrobbles) }}, {{ 'up' if p.change >= 0 else 'down' }} from {{ n(p.scrobbles) }} in <a href="/wrapped?year={{ p.year }}">{{ p.year }}</a>.</p>
+				{% endif %}
 			</div>
 			<table class="movers">
 				<thead><tr><th scope="col">Rank</th><th scope="col">Artist</th><th scope="col">Since {{ p.year }}</th></tr></thead>
