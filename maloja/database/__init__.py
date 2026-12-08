@@ -72,6 +72,7 @@ def waitfordb(func):
 
 
 from . import rules
+from . import wrapped
 # the one parser for scrobbles, imports and reparsing, rules come from the database
 cla = CleanerAgent(rules_loader=rules.load_rules, known_artist=sqldb.is_known_artist)
 
@@ -986,6 +987,55 @@ def get_predefined_rulesets(dbconn=None):
 		{**ruleset, "active": states.get(ruleset["file"], False) or ruleset["file"] in pending}
 		for ruleset in rules.list_ruleset_files()
 	]
+
+def get_wrapped_page(dbconn=None,**keys):
+	"""The Wrapped of one year with pictures, links and dates in words, or why there is none"""
+	from ..malojauri import create_uri
+	from ..malojatime import wrapped_range, wrapped_dates
+
+	try:
+		w = wrapped.get_wrapped(keys.get('year'))
+	except wrapped.WrappedError as e:
+		return {"error": str(e), "years": wrapped.available_years()}
+
+	def artist(e):
+		return {**e, "image": images.get_artist_image(artist_id=e['artist_id']), "link": create_uri("/artist", {'artist': e['artist']})}
+	def track(e):
+		return {**e, "image": images.get_track_image(track_id=e['track_id']), "link": create_uri("/track", {'track': e['track']})}
+	def album(e):
+		return {**e, "image": images.get_album_image(album_id=e['album_id']), "link": create_uri("/album", {'album': e['album']})}
+
+	def day(iso, weekday=False):
+		d = datetime.date.fromisoformat(iso)
+		return (d.strftime("%A ") if weekday else "") + f"{d.day} {d:%B}"
+	def hour(h):
+		return {0: "midnight", 12: "noon"}.get(h, f"{h % 12} {'am' if h < 12 else 'pm'}")
+
+	first, last = wrapped_dates(w['year'])
+	rng = wrapped_range(w['year'])
+	return {
+		**w,
+		"top_artists": [artist(e) for e in w['top_artists']],
+		"top_tracks": [track(e) for e in w['top_tracks']],
+		"top_albums": [album(e) for e in w['top_albums']],
+		"top_artist_track": track(w['top_artist_track']) if w['top_artist_track'] else None,
+		"discoveries": {**w['discoveries'], "top_artists": [artist(e) for e in w['discoveries']['top_artists']]},
+		"previous": {**w['previous'], "artists": [artist(e) for e in w['previous']['artists']]} if w['previous'] else None,
+		"links": {
+			kind: create_uri(f"/charts_{kind}", {'timerange': rng}) for kind in ("artists", "tracks", "albums")
+		} | {"scrobbles": create_uri("/scrobbles", {'timerange': rng})},
+		"words": {
+			"period": f"{first.day} {first:%B} to {last.day} {last:%B}",
+			"end": f"{last.day} {last:%B}",
+			"busiest_day": day(w['busiest_day']['date'], weekday=True) if w['busiest_day'] else None,
+			"streak": f"{day(w['streak']['first'])} to {day(w['streak']['last'])}" if w['streak']['days'] > 1 else None,
+			"top_hour": hour(w['top_hour']) if w['top_hour'] is not None else None,
+			"hours": [hour(h) for h in range(24)],
+		},
+	}
+
+def get_wrapped_ranges(dbconn=None):
+	return wrapped.describe_ranges()
 
 
 ####

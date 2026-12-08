@@ -102,6 +102,8 @@ If you would like to import your previous scrobbles, copy them into the import f
 
 * If you have activated admin mode in your web interface, you can upload custom images for artists or tracks by simply dragging them onto the existing image on the artist or track page. You can also manage custom images directly in the file system - consult `images.info` in the `/var/lib/maloja/images` folder.
 
+* To restyle the web interface, put `.css` files in the `custom_css` folder of your config directory (e.g. `/etc/maloja/custom_css`). They load after Maloja's own styles, so your rules win. The Wrapped page takes its colour from your top album cover; set `--wrapped-hue` (0 to 360) on `body.wrapped-page` to fix it, or override its tokens (`--color-paper`, `--color-ink`, `--color-accent`, `--font-display`, `--font-body`, …) the same way.
+
 * To specify custom rules, consult the `rules.info` file in `/etc/maloja/rules`. You can also apply some predefined rules on the `/admin_setup` page of your server.
 
 

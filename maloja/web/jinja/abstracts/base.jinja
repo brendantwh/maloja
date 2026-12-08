@@ -19,9 +19,6 @@
 		<link rel="preload" href="/grisonsfont.css" as="style" />
 		<link rel="stylesheet" href="/maloja.css?v={{ asset_version }}" />
 		<link rel="stylesheet" href="/static/css/themes/{{ settings.theme }}.css?v={{ asset_version }}" />
-		{% for cssf in conf.custom_css_files %}
-			<link rel="stylesheet" href="/static_custom/css/{{ cssf }}" />
-		{% endfor %}
 
 		<!-- deferred scripts run in order after the page is parsed, before DOMContentLoaded -->
 		<script src="/search.js?v={{ asset_version }}" defer></script>
@@ -43,6 +40,11 @@
 		<link rel="preload" href="/static/ttf/Ubuntu-Regular.ttf" as="font" type="font/ttf" crossorigin />
 
 		{% block scripts %}{% endblock %}
+
+		<!-- after the pages' own stylesheets, so custom css wins over them -->
+		{% for cssf in conf.custom_css_files %}
+			<link rel="stylesheet" href="/static_custom/css/{{ cssf }}" />
+		{% endfor %}
 	</head>
 
 	<body class="{% block custombodyclasses %}{% endblock %}">
@@ -75,6 +77,7 @@
       <div id="footer">
         <div id="left-side">
           <span><a href="/about">About</a></span>
+          <span class="nav-wrapped" style="padding-left: 25px;"><a href="/wrapped">Wrapped</a></span>
           {% if adminmode %}
           {% set multi_scrobbler_url = "http://192.168.0.83:9078" if request.get_header('host') == "192.168.0.26:42010" else "https://multiscrobbler.sheep-minnow.ts.net" %}
           <span style="padding-left: 25px;"><a href="{{ multi_scrobbler_url }}">Multi Scrobbler</a></span>

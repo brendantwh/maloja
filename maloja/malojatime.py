@@ -370,28 +370,48 @@ def thismonth():
 def thisyear():
 	tod = datetime.now(tz=TIMEZONE)
 	return MTRangeGregorian(tod.year)
+# per-year Wrapped periods set in the admin area, {year: (first day, last day)}
+# filled from the database at startup and whenever they are changed
+wrapped_overrides = {}
+
+def _month_day(setting,fallback):
+	try:
+		month,day = (int(part) for part in malojaconfig[setting].split("-"))
+		date(2001,month,day) # not a leap year, so 02-29 is refused instead of breaking some years
+		return month,day
+	except Exception:
+		return fallback
+
+def wrapped_dates(year):
+	"""First and last day of the Wrapped period of this year (1 January to 15 November by default)"""
+	if year in wrapped_overrides:
+		return wrapped_overrides[year]
+	return wrapped_default_dates(year)
+
+def wrapped_default_dates(year):
+	first = date(year,*_month_day("WRAPPED_START",(1,1)))
+	last = date(year,*_month_day("WRAPPED_END",(11,15)))
+	if last < first:
+		first,last = date(year,1,1),date(year,11,15)
+	return first,last
+
+def wrapped_range(year):
+	first,last = wrapped_dates(year)
+	return MTRangeComposite(
+		MTRangeGregorian(first.year,first.month,first.day),
+		MTRangeGregorian(last.year,last.month,last.day)
+	)
+
+def wrapped_year(today=None):
+	"""The latest year whose Wrapped period is over, it switches over the day after the period ends"""
+	if today is None: today = datetime.now(tz=TIMEZONE).date()
+	year = today.year
+	if today <= wrapped_dates(year)[1]:
+		year -= 1
+	return year
+
 def wrapped():
-	"""
-	Determines the time range for the 'Wrapped' feature based on the current date.
-
-	This function calculates the year for the 'wrapped' feature by checking the current month.
-	If the current month is before November, it uses the previous year; otherwise, it uses the current year.
-	It then creates a time range from January to October of the determined year.
-
-	Returns:
-		MTRangeComposite: A composite time range from January to October of the calculated year.
-	"""
-	tod = datetime.now(tz=TIMEZONE)
-	year = tod.year
-	month = tod.month
-
-	# If we're before November, show previous year's wrapped
-	if month < 11:
-		year = year - 1
-		
-	start = MTRangeGregorian(year, 1)  # January of target year
-	end = MTRangeGregorian(year, 10)   # October of target year
-	return MTRangeComposite(start, end)
+	return wrapped_range(wrapped_year())
 def alltime():
 	return MTRangeComposite(None,None)
 

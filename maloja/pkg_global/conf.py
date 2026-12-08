@@ -225,6 +225,8 @@ malojaconfig = Configuration(
 		"Web Interface":{
 			"default_range_startpage":(tp.Choice({'alltime':'All Time','year':'Year','month':"Month",'week':'Week'}),	"Default Range for Startpage Stats",	"year"),
 			"default_step_pulse":(tp.Choice({'year':'Year','month':"Month",'week':'Week','day':'Day'}),						"Default Pulse Step",			"month"),
+			"wrapped_start":(tp.String(),										"Wrapped Start",				"01-01",				"First day (MM-DD) of each year's Wrapped. Single years can be changed in the admin area under Wrapped"),
+			"wrapped_end":(tp.String(),											"Wrapped End",					"11-15",				"Last day (MM-DD) of each year's Wrapped. The new Wrapped shows up the day after"),
 			"charts_display_tiles":(tp.Boolean(),								"Display Chart Tiles",			False),
 			"album_showcase":(tp.Boolean(),										"Display Album Showcase",		True,		"Display a graphical album showcase for artist overview pages instead of a chart list"),
 			"display_art_icons":(tp.Boolean(),									"Display Album/Artist Icons",	True),

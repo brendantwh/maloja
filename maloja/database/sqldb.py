@@ -186,6 +186,15 @@ DBTABLES = {
 		'extraargs':(
 			sql.UniqueConstraint('entity_type', 'member_ids'),
 		),'extrakwargs':{}
+	},
+	# Wrapped periods that differ from the default one (see wrapped.py)
+	'wrapped_ranges':{
+		'columns':[
+			("year",                sql.Integer,                                  {'primary_key':True}),
+			("first_day",           sql.String,                                   {}), # ISO date
+			("last_day",            sql.String,                                   {})
+		],
+		'extraargs':(),'extrakwargs':{}
 	}
 }
 

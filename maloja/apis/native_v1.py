@@ -118,6 +118,14 @@ errors = {
 			'desc':str(e)
 		}
 	}),
+	database.wrapped.WrappedError: lambda e: (400,{
+		"status":"failure",
+		"error":{
+			'type':'invalid_request',
+			'value':None,
+			'desc':str(e)
+		}
+	}),
 	duplicates.DuplicateError: lambda e: (400,{
 		"status":"failure",
 		"error":{
@@ -682,6 +690,18 @@ def album_info_external(k_filter, k_limit, k_delimit, k_amount):
 	return database.album_info(**ckeys)
 
 
+@api.get("wrapped")
+@catch_exceptions
+def get_wrapped_external(year=None):
+	"""Returns a summary of one year of listening
+
+	:param int year: Year, by default the latest one whose Wrapped period is over
+	:return: year (Integer), totals (Mapping), top_artists (List), top_tracks (List), top_albums (List), months (List), clock (List), discoveries (Mapping), previous (Mapping), years (List)
+	:rtype: Dictionary"""
+
+	return {"status":"ok", **database.wrapped.get_wrapped(year)}
+
+
 def string_list(value):
 	# json bodies send a real list, form-encoded requests a single string.
 	# nimrodel calls the annotation as a converter, and list("Daft Punk") would split it into letters
@@ -998,6 +1018,35 @@ def reload_rules(**keys):
 def set_settings(**keys):
 	"""Internal Use Only"""
 	malojaconfig.update(keys)
+	if any(k.lower() in ("wrapped_start","wrapped_end") for k in keys):
+		wrapped_changed()
+
+
+def wrapped_changed():
+	return {"status":"success", **database.wrapped.describe_ranges()}
+
+@api.get("wrapped_ranges")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def get_wrapped_ranges():
+	"""Internal Use Only"""
+	return {"status":"ok", **database.wrapped.describe_ranges()}
+
+@api.post("wrapped_range")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def set_wrapped_range(year, first_day, last_day):
+	"""Internal Use Only"""
+	database.wrapped.set_range(year, first_day, last_day)
+	return wrapped_changed()
+
+@api.post("delete_wrapped_range")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def delete_wrapped_range(year):
+	"""Internal Use Only"""
+	database.wrapped.delete_range(year)
+	return wrapped_changed()
 
 @api.post("apikeys")
 @auth.authenticated_function(api=True)

@@ -1,0 +1,234 @@
+{% extends "abstracts/base.jinja" %}
+{% set w = dbc.get_wrapped_page({'year': request.query.get('year') or None}) %}
+{% set has_data = not w.error and w.totals.scrobbles > 0 %}
+{% macro n(value) %}{{ '{:,}'.format(value) }}{% endmacro %}
+{% macro plays(value) %}{{ n(value) }} {{ 'play' if value == 1 else 'plays' }}{% endmacro %}
+{% macro art(url, cls='') %}<span class="art {{ cls }}" style="background-image:url('{{ url }}')" aria-hidden="true"></span>{% endmacro %}
+{% macro years_nav(label) %}
+	{% if w.years %}
+	<nav class="years" aria-label="{{ label }}">
+		{% for y in w.years %}
+			<a href="/wrapped?year={{ y }}" {% if y == w.year %}aria-current="page"{% endif %}>{{ y }}</a>
+		{% endfor %}
+	</nav>
+	{% endif %}
+{% endmacro %}
+
+{% block title %}{{ w.year ~ ' Wrapped' if not w.error else 'Wrapped' }} - Maloja{% endblock %}
+{% block custombodyclasses %}wrapped-page{% endblock %}
+
+{% block scripts %}
+	<link rel="stylesheet" href="/wrapped.css?v={{ asset_version }}" />
+	{% if has_data %}
+		<script type="application/json" id="wrapped-data">{{ w | tojson }}</script>
+		<script src="/wrapped.js?v={{ asset_version }}" defer></script>
+	{% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="wrapped" id="wrapped">
+
+{% if w.error %}
+	<section class="nothing container">
+		{{ years_nav("Years with a Wrapped") }}
+		<h1>There's no Wrapped for that year.</h1>
+		<p>{{ 'Pick one of the years above.' if w.years else 'Once you have scrobbles, your first one shows up here.' }}</p>
+	</section>
+
+{% elif not has_data %}
+	<section class="nothing container">
+		{{ years_nav("Other years") }}
+		<h1>Nothing scrobbled from {{ w.words.period }} {{ w.year }}.</h1>
+		<p>{{ 'This Wrapped is still running, so there may be some soon.' if w.in_progress else 'Try one of the other years.' }}</p>
+	</section>
+
+{% else %}
+	{% set covers = (w.top_albums if w.top_albums | length >= 4 else w.top_artists)[:4] %}
+	{% set top = w.top_artists[0] %}
+
+	{# the sleeve: four covers of the year, its number and how much it held #}
+	<header class="sleeve container">
+		{{ years_nav("Other years") }}
+		<div class="sleeve-grid">
+			<div class="cover {{ 'cover--one' if covers | length < 4 }}">
+				{% for c in (covers if covers | length >= 4 else covers[:1]) %}{{ art(c.image) }}{% endfor %}
+			</div>
+			<div>
+				<h1 tabindex="-1"><span class="visually-hidden">Your </span>{{ w.year }}<span class="visually-hidden"> Wrapped</span></h1>
+				<p class="lead"><strong>{{ plays(w.totals.scrobbles) }}</strong> from {{ w.words.period }}{% if w.minutes %}, about <strong>{{ n((w.minutes / 60) | round | int) }} hours</strong> of music{% endif %}.</p>
+				{% if w.in_progress %}
+					<p class="notice">Still running until {{ w.words.end }}, so these are the numbers so far.</p>
+				{% endif %}
+				<div class="actions">
+					<button type="button" class="btn btn--primary" data-js data-story-open>Play your year</button>
+					<a class="btn" href="{{ w.links.scrobbles }}">Every scrobble</a>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<section class="container" aria-label="Totals">
+		<dl class="totals">
+			<div><dt>Scrobbles</dt><dd>{{ n(w.totals.scrobbles) }}</dd></div>
+			{% if w.minutes %}<div><dt>Minutes</dt><dd>{{ n(w.minutes) }}</dd></div>{% endif %}
+			<div><dt>Artists</dt><dd>{{ n(w.totals.artists) }}</dd></div>
+			<div><dt>Tracks</dt><dd>{{ n(w.totals.tracks) }}</dd></div>
+			<div><dt>Albums</dt><dd>{{ n(w.totals.albums) }}</dd></div>
+			<div><dt>Days with music</dt><dd>{{ n(w.listening_days) }}</dd></div>
+		</dl>
+	</section>
+
+	{# the headliner #}
+	<section class="band container">
+		<div class="headliner">
+			<a href="{{ top.link }}" tabindex="-1" aria-hidden="true">{{ art(top.image) }}</a>
+			<div>
+				<h2 class="name"><a href="{{ top.link }}">{{ top.artist }}</a></h2>
+				<p class="facts">Your most played artist, with <strong>{{ plays(top.scrobbles) }}</strong>, {{ w.top_artist_share }}% of everything you played{% if w.top_artist_track %}. Most of all <a href="{{ w.top_artist_track.link }}">{{ w.top_artist_track.track.title }}</a>, {{ plays(w.top_artist_track.scrobbles) }}{% endif %}.</p>
+			</div>
+		</div>
+	</section>
+
+	{# the top fives #}
+	<section class="band container">
+		<div class="band-head"><h2>What you played most</h2></div>
+		<div class="fives">
+			<div class="five">
+				<h3>Artists</h3>
+				<ol>
+					{% for e in w.top_artists %}
+					<li><a href="{{ e.link }}"><span class="pos">{{ e.rank }}</span>{{ art(e.image, 'art--round') }}<span class="title">{{ e.artist }}</span><span class="plays">{{ n(e.scrobbles) }}</span></a></li>
+					{% endfor %}
+				</ol>
+				<a class="more" href="{{ w.links.artists }}">All {{ n(w.totals.artists) }} artists</a>
+			</div>
+			<div class="five">
+				<h3>Tracks</h3>
+				<ol>
+					{% for e in w.top_tracks %}
+					<li><a href="{{ e.link }}"><span class="pos">{{ e.rank }}</span>{{ art(e.image) }}<span><span class="title">{{ e.track.title }}</span><span class="by">{{ e.track.artists | join(', ') }}</span></span><span class="plays">{{ n(e.scrobbles) }}</span></a></li>
+					{% endfor %}
+				</ol>
+				<a class="more" href="{{ w.links.tracks }}">All {{ n(w.totals.tracks) }} tracks</a>
+			</div>
+			{% if w.top_albums %}
+			<div class="five">
+				<h3>Albums</h3>
+				<ol>
+					{% for e in w.top_albums %}
+					<li><a href="{{ e.link }}"><span class="pos">{{ e.rank }}</span>{{ art(e.image) }}<span><span class="title">{{ e.album.albumtitle }}</span><span class="by">{{ (e.album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') }}</span></span><span class="plays">{{ n(e.scrobbles) }}</span></a></li>
+					{% endfor %}
+				</ol>
+				<a class="more" href="{{ w.links.albums }}">All {{ n(w.totals.albums) }} albums</a>
+			</div>
+			{% endif %}
+		</div>
+	</section>
+
+	{# month by month #}
+	{% set monthmax = w.months | map(attribute='scrobbles') | max %}
+	{% set peak = (w.months | sort(attribute='scrobbles', reverse=True))[0] %}
+	<section class="band container">
+		<div class="band-head"><h2>{{ peak.name }} was your biggest month</h2></div>
+		<div class="months">
+			<div>
+				<ol class="bars" aria-hidden="true">
+					{% for m in w.months %}
+					<li class="{{ 'peak' if m.month == peak.month }}" style="--v: {{ (m.scrobbles / monthmax) if monthmax else 0 }}" title="{{ m.name }}: {{ plays(m.scrobbles) }}">
+						<span class="value">{{ n(m.scrobbles) }}</span><span class="bar"></span>
+					</li>
+					{% endfor %}
+				</ol>
+				<div class="bar-labels" aria-hidden="true">{% for m in w.months %}<span>{{ m.name[:3] }}</span>{% endfor %}</div>
+				<table class="visually-hidden">
+					<caption>Scrobbles per month</caption>
+					{% for m in w.months %}<tr><th scope="row">{{ m.name }}</th><td>{{ m.scrobbles }}</td></tr>{% endfor %}
+				</table>
+			</div>
+			<dl class="facts-list">
+				<div><dt>{{ peak.name }}</dt><dd>{{ plays(peak.scrobbles) }}</dd></div>
+				{% if w.busiest_day %}<div><dt>Busiest day</dt><dd>{{ w.words.busiest_day }}, {{ plays(w.busiest_day.scrobbles) }}</dd></div>{% endif %}
+				{% if w.words.streak %}<div><dt>Longest run of days in a row</dt><dd>{{ w.streak.days }} days, {{ w.words.streak }}</dd></div>{% endif %}
+			</dl>
+		</div>
+	</section>
+
+	{# the listening clock #}
+	{% set clockmax = w.clock | map(attribute='hours') | map('max') | max %}
+	<section class="band container">
+		<div class="band-head">
+			<h2>Mostly {{ w.top_weekday }}s, around {{ w.words.top_hour }}</h2>
+			<p>Every hour of the week, brighter when you played more.</p>
+		</div>
+		<div class="clock" role="img" aria-label="Scrobbles by weekday and hour. You listened most on {{ w.top_weekday }}s and most around {{ w.words.top_hour }}.">
+			{% for row in w.clock %}
+				<span class="day" aria-hidden="true"><span class="day-long">{{ row.weekday }}</span><span class="day-short">{{ row.weekday[:2] }}</span></span>
+				<span class="row" aria-hidden="true">
+					{% for count in row.hours %}<span class="cell" style="--v: {{ ((count / clockmax) ** 0.7) | round(3) if clockmax else 0 }}" title="{{ row.weekday }}, {{ w.words.hours[loop.index0] }}: {{ plays(count) }}"></span>{% endfor %}
+				</span>
+			{% endfor %}
+			<span class="hours" aria-hidden="true">{% for h in range(0, 24, 3) %}<span>{{ w.words.hours[h] }}</span>{% endfor %}</span>
+		</div>
+		<div class="clock-key" aria-hidden="true"><span>Fewer</span><span class="ramp"></span><span>More</span></div>
+	</section>
+
+	{# artists heard for the first time #}
+	{% if w.discoveries.artists %}
+	<section class="band container">
+		<div class="debuts">
+			<div>
+				<h2>New to you in {{ w.year }}</h2>
+				<p class="figure" style="margin-top: var(--space-lg)">{{ n(w.discoveries.artists) }}</p>
+				<p>{{ 'artist' if w.discoveries.artists == 1 else 'artists' }} you played for the first time, and {{ n(w.discoveries.tracks) }} new {{ 'track' if w.discoveries.tracks == 1 else 'tracks' }}.</p>
+			</div>
+			<ol class="debut-grid">
+				{% for e in w.discoveries.top_artists %}
+				<li><a href="{{ e.link }}">{{ art(e.image) }}<span class="title">{{ e.artist }}</span><span class="plays">{{ plays(e.scrobbles) }}</span></a></li>
+				{% endfor %}
+			</ol>
+		</div>
+	</section>
+	{% endif %}
+
+	{# against the year before #}
+	{% if w.previous %}
+	{% set p = w.previous %}
+	<section class="band container">
+		<div class="versus">
+			<div>
+				<h2>Against {{ p.year }}</h2>
+				<p class="figure" style="margin-top: var(--space-lg)">{{ '+' if p.change > 0 }}{{ p.change }}%</p>
+				{% if w.in_progress %}
+				<p>{{ plays(w.totals.scrobbles) }} so far, {{ 'up' if p.change >= 0 else 'down' }} from {{ n(p.scrobbles) }} at this point in <a href="/wrapped?year={{ p.year }}">{{ p.year }}</a>.</p>
+				{% else %}
+				<p>{{ plays(w.totals.scrobbles) }}, {{ 'up' if p.change >= 0 else 'down' }} from {{ n(p.scrobbles) }} in <a href="/wrapped?year={{ p.year }}">{{ p.year }}</a>.</p>
+				{% endif %}
+			</div>
+			<table class="movers">
+				<thead><tr><th scope="col">Rank</th><th scope="col">Artist</th><th scope="col">Since {{ p.year }}</th></tr></thead>
+				<tbody>
+					{% for e in p.artists %}
+					{% set d = (e.previous_rank - e.rank) if e.previous_rank else none %}
+					<tr>
+						<td class="num">{{ e.rank }}</td>
+						<td><a href="{{ e.link }}">{{ e.artist }}</a></td>
+						{% if d is none %}<td class="move new">New</td>
+						{% elif d > 0 %}<td class="move up num">Up {{ d }}</td>
+						{% elif d < 0 %}<td class="move num">Down {{ -d }}</td>
+						{% else %}<td class="move">Same place</td>{% endif %}
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
+	{% endif %}
+
+	<footer class="closing container">
+		<p class="quiet">Wrapped {{ w.year }} counts {{ w.words.period }}.{% if adminmode %} <a href="/admin_wrapped">Change which days count</a>{% endif %}</p>
+		{{ years_nav("Other years") }}
+	</footer>
+{% endif %}
+
+</main>
+{% endblock %}
