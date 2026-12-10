@@ -2,6 +2,7 @@ import io
 import os
 from wsgiref.util import setup_testing_defaults
 
+import pytest
 from PIL import Image
 
 from maloja.pkg_global.conf import data_dir
@@ -35,8 +36,19 @@ def test_cached_image_is_served_with_its_type():
 	assert headers["Content-Type"] == "image/png"
 
 
-def test_missing_page_shows_error_page_in_admin_mode():
+def admin_cookie():
+	from maloja.pkg_global.conf import auth
+
+	auth.change_pw("server-test")
+	token = auth.login("admin", "server-test")
+	return f"{auth.cookie_token_name}={token}; adminmode=true"
+
+
+@pytest.mark.parametrize("logged_in", [False, True], ids=["admin_cookie_only", "logged_in_admin"])
+def test_missing_page_shows_error_page_in_admin_mode(logged_in):
 	from maloja.server import webserver
 
-	status, _, _ = get(webserver, "/this_does_not_exist", cookie="adminmode=true")
+	cookie = admin_cookie() if logged_in else "adminmode=true"
+	status, _, body = get(webserver, "/this_does_not_exist", cookie=cookie)
 	assert status == 404
+	assert "Not found: &#39;this_does_not_exist&#39;" in body

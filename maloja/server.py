@@ -73,6 +73,7 @@ def customerror(error):
 		traceback=traceback,
 		error_full_desc=body,
 		adminmode=adminmode,
+		request=request,
 	)
 
 
