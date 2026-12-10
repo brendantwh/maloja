@@ -1,0 +1,61 @@
+{# PROTOTYPE D · the shell every page shares: masthead, main, footer. Pages set `nav` before extending. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>{% block title %}Maloja{% endblock %}</title>
+	<meta name="description" content="{% block description %}Your listening, day by day and as a chart.{% endblock %}" />
+	<meta name="color-scheme" content="light dark" />
+	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+	<link rel="preload" href="/static/fonts/MartianGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="stylesheet" href="/static/css/proto_d.css?v=7" />
+	{# PROTOTYPE ONLY: ?font=flexa (remembered in a cookie) loads the licensed face the way an instance's own custom css would #}
+	{% set fontpref = request.query.get('font') or request.cookies.get('proto_font') or 'martian' %}
+	{% if fontpref == 'flexa' %}<link rel="stylesheet" href="/static_custom/css/fonts/proto-gt-flexa.css?v=1" />{% endif %}
+	{% if request.query.get('font') in ['flexa', 'martian'] %}<script>document.cookie = "proto_font={{ request.query.get('font') }}; path=/; SameSite=Lax";</script>{% endif %}
+	{% for cssf in conf.custom_css_files %}<link rel="stylesheet" href="/static_custom/css/{{ cssf }}" />{% endfor %}
+	<script src="/search.js?v={{ asset_version }}" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="mast">
+	<div class="container mast-row">
+		<a class="wordmark" href="/proto_d_home" aria-label="Maloja, home">Maloja</a>
+		<nav class="nav" aria-label="Main">
+			{% for id, url, name in [('home','/proto_d_home','Home'), ('charts','/proto_d_charts','Charts'), ('scrobbles','/scrobbles','Scrobbles'), ('wrapped','/wrapped','Wrapped')] %}
+			<a href="{{ url }}" {% if nav == id %}aria-current="page"{% endif %}>{{ name }}</a>
+			{% endfor %}
+		</nav>
+		<div class="search">
+			<label class="visually-hidden" for="searchinput">Search artists, tracks and albums</label>
+			<input id="searchinput" type="search" placeholder="Search artists, tracks, albums" autocomplete="off" oninput="search(this)" onblur="clearresults()" />
+			<div id="resultwrap" class="hide searchwrap">
+				<div class="searchresults">
+					<span>Artists</span><table class="searchresults_artists" id="searchresults_artists"></table>
+					<span>Tracks</span><table class="searchresults_tracks searchresults_extrainfo" id="searchresults_tracks"></table>
+					<span>Albums</span><table class="searchresults_albums searchresults_extrainfo" id="searchresults_albums"></table>
+				</div>
+			</div>
+		</div>
+		<a class="admin" href="/admin_overview">Admin</a>
+	</div>
+</header>
+
+<main id="main" class="container">
+{% block main %}{% endblock %}
+</main>
+
+<footer class="foot">
+	<div class="container foot-row">
+		<a href="/about">About Maloja</a>
+		<a href="/wrapped">Wrapped</a>
+		{% set keepqs = request.query_string | replace('font=flexa','') | replace('font=martian','') %}
+		<span class="proto-font">Prototype font: <a href="{{ request.path }}?{{ keepqs }}&amp;font=martian" {% if fontpref != 'flexa' %}aria-current="true"{% endif %}>Martian Grotesk</a> <a href="{{ request.path }}?{{ keepqs }}&amp;font=flexa" {% if fontpref == 'flexa' %}aria-current="true"{% endif %}>GT Flexa</a></span>
+	</div>
+</footer>
+
+</body>
+</html>

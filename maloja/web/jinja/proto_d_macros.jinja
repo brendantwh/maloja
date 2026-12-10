@@ -1,0 +1,86 @@
+{# PROTOTYPE D · shared pieces: numbers, certifications, the cover frame and the day strip. Import "with context". #}
+{% import 'snippets/links.jinja' as links %}
+
+{% macro fmt(n) -%}{{ '{:,}'.format(n) }}{%- endmacro %}
+
+{% macro trackcert(plays) -%}{%- if plays >= settings.scrobbles_diamond -%}diamond{%- elif plays >= settings.scrobbles_platinum -%}platinum{%- elif plays >= settings.scrobbles_gold -%}gold{%- endif -%}{%- endmacro %}
+{% macro albumcert(plays) -%}{%- if plays >= settings.scrobbles_diamond_album -%}diamond{%- elif plays >= settings.scrobbles_platinum_album -%}platinum{%- elif plays >= settings.scrobbles_gold_album -%}gold{%- endif -%}{%- endmacro %}
+{% macro certchip(cert) -%}
+	{%- if cert -%}<span class="cert cert-{{ cert }}"><span class="disc" aria-hidden="true"></span>{{ cert.capitalize() }}</span>{%- endif -%}
+{%- endmacro %}
+
+{# True when the image cache knows there is no artwork for this /image?…_id=N url, so a frame can set the title in type instead of
+   showing the placeholder. The real build gets a small images.has_image() helper; the prototype reads the cache directly. #}
+{% macro noart(url) -%}
+	{%- set q = url.split('?')[-1].split('=') -%}
+	{%- if q | length == 2 and q[0] in ['track_id','album_id','artist_id'] -%}
+		{%- set cached = images.get_image_from_cache(**{q[0]: q[1] | int}) -%}
+		{%- if cached and cached.value is none -%}yes{%- endif -%}
+	{%- endif -%}
+{%- endmacro %}
+
+{# a cover: the image, or the title set in type when there is no art #}
+{% macro cover(url, title, size, eager=false, high=false) -%}
+	{%- if noart(url) -%}
+	<span class="print type" aria-hidden="true"><span>{{ title | e }}</span></span>
+	{%- else -%}
+	<span class="print"><img src="{{ url }}" alt="" width="{{ size }}" height="{{ size }}" {% if eager %}loading="eager"{% if high %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %} decoding="async"></span>
+	{%- endif -%}
+{%- endmacro %}
+
+{# One day as a strip of frames. scrobbles come newest first, as dbc.get_scrobbles returns them.
+   Plays in a row from the same cover (an album played through, a track on repeat) share one frame, sized by the count.
+   A long day stops after `cap` frames and links to the rest. #}
+{% macro day(dateobj, scrobbles, timerange, label, idprefix, eager=false, cap=24, heading='h2', show_artist=true) -%}
+	{%- set f = namespace(frames=[], last=None, top=None, topn=0) -%}
+	{%- set counts = {} -%}
+	{%- for s in scrobbles | reverse -%}
+		{%- set key = s.track.artists | join(', ') if show_artist else s.track.title -%}
+		{%- if counts.update({key: counts.get(key, 0) + 1}) -%}{%- endif -%}
+		{%- set img = images.get_track_image(s.track) -%}
+		{%- if f.frames and f.last == img -%}
+			{%- if f.frames[-1].update({'n': f.frames[-1].n + 1}) -%}{%- endif -%}
+		{%- else -%}
+			{%- if f.frames.append({'img': img, 'track': s.track, 'n': 1, 'start': s.time}) -%}{%- endif -%}
+			{%- set f.last = img -%}
+		{%- endif -%}
+	{%- endfor -%}
+	{%- for a, n in counts.items() -%}{%- if n > f.topn -%}{%- set f.top = a -%}{%- set f.topn = n -%}{%- endif -%}{%- endfor -%}
+	{%- set plays = scrobbles | length -%}
+	{%- set shown = f.frames[:cap] -%}
+	{%- set ns = namespace(shownplays=0) -%}{%- for fr in shown -%}{%- set ns.shownplays = ns.shownplays + fr.n -%}{%- endfor -%}
+	<article class="day{{ ' is-today' if label == 'Today' }}" aria-labelledby="{{ idprefix }}">
+		<{{ heading }} class="day-date" id="{{ idprefix }}">
+			<span class="d num">{{ dateobj.day }}</span>
+			<span class="dm"><span class="mo">{{ dateobj.strftime('%b') }}{{ ' ' ~ dateobj.year if dateobj.year != malojatime.today().dateobject.year }}</span><span class="w">{{ label }}</span></span>
+		</{{ heading }}>
+		<p class="day-plays num">{% if plays %}<a href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': timerange}) }}">{{ fmt(plays) }} {{ 'play' if plays == 1 else 'plays' }}</a>{% endif %}</p>
+		{%- if plays %}
+		<div class="strip">
+			<ol class="frames">
+				{%- for fr in shown %}
+				{%- set t0 = malojatime.datetime.fromtimestamp(fr.start, tz=malojatime.TIMEZONE).strftime('%H:%M') %}
+				{%- set album = fr.track.album %}
+				<li>
+					<a class="frame{{ ' s3' if fr.n >= 5 else (' s2' if fr.n >= 2 else '') }}"
+						href="{% if album and fr.n > 1 %}{{ links.url(album) | trim }}{% else %}{{ links.url(fr.track) | trim }}{% endif %}">
+						{{ cover(fr.img, (album.albumtitle if album and fr.n > 1 else fr.track.title), 144, eager=eager, high=(eager and loop.first)) }}
+						<span class="t num"><span>{{ t0 }}</span>{% if fr.n > 1 %}<b>&times;{{ fr.n }}</b>{% endif %}</span>
+						<span class="cap">
+							{%- if album and fr.n > 1 %}{{ album.albumtitle | e }} <span class="by">by {{ (album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') | e }}, {{ fr.n }} plays from {{ t0 }}</span>
+							{%- else %}{{ fr.track.title | e }} <span class="by">{% if show_artist %}by {{ fr.track.artists | join(', ') | e }}, {% endif %}{{ t0 }}</span>{% endif -%}
+						</span>
+					</a>
+				</li>
+				{%- endfor %}
+				{%- if f.frames | length > cap %}
+				<li><a class="frame rest" href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': timerange}) }}"><span class="print"><span>and {{ plays - ns.shownplays }} more</span></span></a></li>
+				{%- endif %}
+			</ol>
+			<p class="loupe">{% if f.topn >= 2 %}Most played: {{ f.top | e }} <span class="by num">({{ f.topn }} of {{ plays }})</span>{% endif %}</p>
+		</div>
+		{%- else %}
+		<p class="loupe quiet">{{ 'Nothing played yet today.' if label == 'Today' else 'Nothing played.' }}</p>
+		{%- endif %}
+	</article>
+{%- endmacro %}

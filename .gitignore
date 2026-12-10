@@ -11,3 +11,6 @@
 *.xcf
 *.note
 *-old
+
+# Hallmark working files (screenshots, before/after records)
+.hallmark/

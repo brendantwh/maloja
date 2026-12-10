@@ -1,0 +1,140 @@
+{# PROTOTYPE D · home: the last days as strips of covers, newest first, with the chart in the margin #}
+{% extends "proto_d_base.jinja" %}
+{% set nav = 'home' %}
+{% import 'proto_d_macros.jinja' as d with context %}
+{% import 'snippets/links.jinja' as links %}
+
+{# how many days the diary shows: the startpage_days setting, 7 by default #}
+{% set DAYS = settings['STARTPAGE_DAYS'] or 7 %}
+{% set DAYS = [[DAYS | int, 1] | max, 31] | min %}
+
+{# the margin chart: ?in= and ?chart= like the charts page, the startpage range setting otherwise #}
+{% set defaults = {'alltime':malojatime.alltime(),'year':malojatime.thisyear(),'month':malojatime.thismonth(),'week':malojatime.thisweek(),'day':malojatime.today()} %}
+{% set thisrange = limitkeys.get('timerange') if request.query.get('in') else defaults.get(settings['DEFAULT_RANGE_STARTPAGE'], malojatime.thisweek()) %}
+{% set prevrange = thisrange.next(step=-1) %}
+{% set kind = request.query.get('chart') or 'tracks' %}
+{% if kind not in ['tracks','artists','albums'] %}{% set kind = 'tracks' %}{% endif %}
+{% set kindnames = {'tracks':'Top tracks','artists':'Top artists','albums':'Top albums'} %}
+
+{% block title %}Maloja, the last {{ DAYS }} days{% endblock %}
+{% block description %}What you played each of the last {{ DAYS }} days, with your {{ kindnames[kind] | lower }} for {{ thisrange.desc() | lower }}.{% endblock %}
+
+{% macro with_kind(url, k) -%}{{ url }}{{ '&' if '?' in url else '?' }}chart={{ k }}{%- endmacro %}
+{# an unlimited range encodes as no range at all, which would fall back to the default, so all time is spelled out #}
+{% macro range_url(base, r) -%}{{ base ~ '?in=alltime' if r == malojatime.alltime() else mlj_uri.create_uri(base, {'timerange': r}) }}{%- endmacro %}
+
+{% block main %}
+{# ---------- the days ---------- #}
+{% set days = [] %}
+{% set roll = namespace(total=0) %}
+{% for i in range(DAYS) %}
+	{% set day = malojatime.today().next(-i) %}
+	{% set sc = dbc.get_scrobbles({}, {'timerange': day}, {}) %}
+	{% set roll.total = roll.total + sc | length %}
+	{% if days.append({'i': i, 'range': day, 'scrobbles': sc}) %}{% endif %}
+{% endfor %}
+
+{# ---------- the chart for the margin ---------- #}
+{% if kind == 'tracks' %}
+	{% set charts = dbc.get_charts_tracks({'timerange':thisrange}) %}
+	{% set prev = dbc.get_charts_tracks({'timerange':prevrange}) if prevrange else [] %}
+{% elif kind == 'artists' %}
+	{% set charts = dbc.get_charts_artists({'timerange':thisrange},{}) %}
+	{% set prev = dbc.get_charts_artists({'timerange':prevrange},{}) if prevrange else [] %}
+{% else %}
+	{% set charts = dbc.get_charts_albums({'timerange':thisrange}) %}
+	{% set prev = dbc.get_charts_albums({'timerange':prevrange}) if prevrange else [] %}
+{% endif %}
+{% macro key(e) -%}
+	{%- if kind == 'tracks' -%}{{ e.track.artists | join('|') }}||{{ e.track.title }}
+	{%- elif kind == 'artists' -%}{{ e.artist }}
+	{%- else -%}{{ (e.album.artists or []) | join('|') }}||{{ e.album.albumtitle }}{%- endif -%}
+{%- endmacro %}
+{% set lastranks = {} %}
+{% for e in prev %}{% if lastranks.update({key(e): e.rank}) %}{% endif %}{% endfor %}
+{% macro move(e) -%}
+	{%- set k = key(e) -%}
+	{%- if not prevrange -%}
+	{%- elif k not in lastranks -%}<span class="move new">New</span>
+	{%- elif lastranks[k] > e.rank -%}<span class="move up" title="Up from No. {{ lastranks[k] }}"><span aria-hidden="true">▲</span>{{ lastranks[k] - e.rank }}<span class="visually-hidden"> up from {{ lastranks[k] }}</span></span>
+	{%- elif lastranks[k] < e.rank -%}<span class="move down" title="Down from No. {{ lastranks[k] }}"><span aria-hidden="true">▼</span>{{ e.rank - lastranks[k] }}<span class="visually-hidden"> down from {{ lastranks[k] }}</span></span>
+	{%- else -%}<span class="move same" title="Same as last time"><span aria-hidden="true">=</span><span class="visually-hidden">no change</span></span>{%- endif -%}
+{%- endmacro %}
+{% macro ent_url(e) -%}{{ (links.url(e.track) if kind == 'tracks' else links.url(e.artist) if kind == 'artists' else links.url(e.album)) | trim }}{%- endmacro %}
+{% macro ent_img(e) -%}{{ images.get_track_image(e.track) if kind == 'tracks' else images.get_artist_image(e.artist) if kind == 'artists' else images.get_album_image(e.album) }}{%- endmacro %}
+{% macro ent_name(e) -%}{{ (e.track.title if kind == 'tracks' else e.artist if kind == 'artists' else e.album.albumtitle) | e }}{%- endmacro %}
+{% macro ent_by(e) -%}
+	{%- if kind == 'tracks' -%}{{ links.links(e.track.artists, restrict_amount=True) }}
+	{%- elif kind == 'albums' -%}{{ links.links(e.album.artists, restrict_amount=True) }}{%- endif -%}
+{%- endmacro %}
+
+<div class="home">
+
+	<section class="diary" aria-labelledby="diary-title">
+		<div class="page-head">
+			<h1 id="diary-title">The last {{ DAYS }} days</h1>
+			<p class="page-figure num"><a href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': malojatime.thisweek()}) }}">{{ d.fmt(roll.total) }} plays</a></p>
+		</div>
+		{% for day in days %}
+			{% set label = 'Today' if day.i == 0 else ('Yesterday' if day.i == 1 else day.range.dateobject.strftime('%A')) %}
+			{{ d.day(day.range.dateobject, day.scrobbles, day.range, label, 'day-' ~ day.i, eager=(day.i <= 1)) }}
+		{% endfor %}
+		<p class="more"><a href="/scrobbles">Every scrobble, newest first</a></p>
+	</section>
+
+	<aside class="margin" aria-labelledby="chart-title">
+		<div class="margin-head">
+			<h2 id="chart-title"><a href="{{ with_kind(range_url('/proto_d_charts', thisrange), kind) }}">{{ kindnames[kind] }}</a></h2>
+			<p class="period">{{ thisrange.desc() }}</p>
+		</div>
+		<nav class="kinds small" aria-label="Chart">
+			{% for k in ['tracks','artists','albums'] %}
+			<a href="{{ with_kind(range_url('/proto_d_home', thisrange), k) }}" {% if k == kind %}aria-current="page"{% endif %}>{{ k.capitalize() }}</a>
+			{% endfor %}
+		</nav>
+		<nav class="ranges" aria-label="Period">
+			{% for r, label in [(malojatime.today(),'Today'),(malojatime.thisweek(),'Week'),(malojatime.thismonth(),'Month'),(malojatime.thisyear(),'Year'),(malojatime.alltime(),'All time')] %}
+			<a href="{{ with_kind(range_url('/proto_d_home', r), kind) }}" {% if r == thisrange %}aria-current="page"{% endif %}>{{ label }}</a>
+			{% endfor %}
+		</nav>
+
+		{% if charts | length == 0 %}
+			<p class="quiet empty-note">Nothing played {{ thisrange.desc() | lower }} yet.</p>
+		{% else %}
+			{% set top = charts[0] %}
+			{% if kind == 'tracks' %}{% set topinfo = dbc.track_info({'track':top.track}) %}
+			{% elif kind == 'artists' %}{% set topinfo = dbc.artist_info({'artist':top.artist}) %}
+			{% else %}{% set topinfo = dbc.album_info({'album':top.album}) %}{% endif %}
+			<article class="number-one compact">
+				<p class="numeral" aria-hidden="true">1</p>
+				<a class="cover" href="{{ ent_url(top) }}" tabindex="-1" aria-hidden="true">{{ d.cover(ent_img(top), ent_name(top), 132) }}</a>
+				<div class="lockup">
+					<h3 class="visually-hidden">Number one</h3>
+					<p class="top-title"><a href="{{ ent_url(top) }}">{{ ent_name(top) }}</a></p>
+					<p class="top-by">{{ ent_by(top) }}</p>
+					<dl class="facts">
+						<div><dt>Plays</dt><dd class="num">{{ d.fmt(top.scrobbles) }}</dd></div>
+						{% if prevrange %}<div><dt>Last chart</dt><dd class="num">{% set k = key(top) %}{% if k in lastranks %}No. {{ lastranks[k] }}{% else %}New{% endif %}</dd></div>{% endif %}
+						{% if topinfo.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num">{{ topinfo.topweeks }}</dd></div>{% endif %}
+					</dl>
+				</div>
+			</article>
+			<table class="ranking compact">
+				<caption class="visually-hidden">{{ kindnames[kind] }}, {{ thisrange.desc() }}, numbers 2 to {{ [charts | length, 10] | min }}</caption>
+				<thead><tr><th scope="col" class="c-rank">No.</th><th scope="col" class="c-title">{{ kind[:-1].capitalize() }}</th><th scope="col" class="c-plays">Plays</th></tr></thead>
+				<tbody>
+				{% for e in charts[1:10] %}
+					<tr>
+						<td class="c-rank"><div class="rankcell"><span class="rank num">{% if loop.changed(e.rank) %}{{ e.rank }}{% else %}<span class="visually-hidden">{{ e.rank }}, tied</span>{% endif %}</span>{{ move(e) }}</div></td>
+						<td class="c-title"><a class="name" href="{{ ent_url(e) }}">{{ ent_name(e) }}</a><span class="by">{{ ent_by(e) }}</span></td>
+						<td class="c-plays num">{{ d.fmt(e.scrobbles) }}</td>
+					</tr>
+				{% endfor %}
+				</tbody>
+			</table>
+			<p class="more"><a href="{{ with_kind(range_url('/proto_d_charts', thisrange), kind) }}">Full chart, all {{ charts | length }} {{ kind }}</a></p>
+		{% endif %}
+	</aside>
+
+</div>
+{% endblock %}
