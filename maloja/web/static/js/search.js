@@ -15,7 +15,7 @@ function search(searchfield) {
             xhttp.open("GET","/apis/mlj_1/search?max=5&query=" + encodeURIComponent(txt), true);
             xhttp.send();
         }
-    }, 1000);
+    }, 250);
 
 
 }

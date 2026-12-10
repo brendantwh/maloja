@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="en">
 
 	<head>
 		<meta charset="UTF-8" />
@@ -11,14 +11,13 @@
 		<meta name="description" content='Maloja is a self-hosted music scrobble server.' />
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
-		<meta name="color-scheme" content="dark" />
+		<meta name="color-scheme" content="light dark" />
 		<meta name="darkreader" content="wat" />
 
-		<!-- maloja.css @imports these, so start downloading them right away instead of one after another -->
-		<link rel="preload" href="/grisons.css" as="style" />
-		<link rel="preload" href="/grisonsfont.css" as="style" />
+		<!-- maloja.css @imports the tokens, so start downloading them and the face right away instead of one after another -->
+		<link rel="preload" href="/tokens.css" as="style" />
+		<link rel="preload" href="/static/fonts/MartianGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="stylesheet" href="/maloja.css?v={{ asset_version }}" />
-		<link rel="stylesheet" href="/static/css/themes/{{ settings.theme }}.css?v={{ asset_version }}" />
 
 		<!-- deferred scripts run in order after the page is parsed, before DOMContentLoaded -->
 		<script src="/search.js?v={{ asset_version }}" defer></script>
@@ -37,8 +36,6 @@
 		}
 		</script>
 
-		<link rel="preload" href="/static/ttf/Ubuntu-Regular.ttf" as="font" type="font/ttf" crossorigin />
-
 		{% block scripts %}{% endblock %}
 
 		<!-- after the pages' own stylesheets, so custom css wins over them -->
@@ -49,6 +46,39 @@
 
 	<body class="{% block custombodyclasses %}{% endblock %}">
 
+		<a class="skip" href="#main">Skip to content</a>
+
+		{% set path = request.path %}
+		{% set section = 'home' if path in ['/', '/start'] else 'charts' if path.startswith('/charts_') or path.startswith('/top_') else 'scrobbles' if path == '/scrobbles' else 'wrapped' if path == '/wrapped' else none %}
+		<header class="mast">
+			<div class="container mast-row">
+				<a class="wordmark" href="/" aria-label="Maloja, home">Maloja</a>
+				<nav class="nav" aria-label="Main">
+					{% for id, url, name in [('home', '/', 'Home'), ('charts', '/charts_tracks', 'Charts'), ('scrobbles', '/scrobbles', 'Scrobbles'), ('wrapped', '/wrapped', 'Wrapped')] %}
+					<a href="{{ url }}" {% if section == id %}aria-current="page"{% endif %}>{{ name }}</a>
+					{% endfor %}
+				</nav>
+				<div class="search">
+					<label class="visually-hidden" for="searchinput">Search artists, tracks and albums</label>
+					<input id="searchinput" type="search" placeholder="Search artists, tracks, albums" autocomplete="off" oninput="search(this)" onblur="clearresults()" />
+					<div id="resultwrap" class="hide searchwrap">
+						<div class="searchresults">
+							<span>Artists</span>
+							<table class="searchresults_artists" id="searchresults_artists"></table>
+							<span>Tracks</span>
+							<table class="searchresults_tracks searchresults_extrainfo" id="searchresults_tracks"></table>
+							<span>Albums</span>
+							<table class="searchresults_albums searchresults_extrainfo" id="searchresults_albums"></table>
+						</div>
+					</div>
+				</div>
+				<a class="admin" href="/admin_overview" {% if path.startswith('/admin') %}aria-current="page"{% endif %}>Admin</a>
+			</div>
+		</header>
+
+		<div id="icon_bar" class="container toolbar">{% block icon_bar %}{% endblock %}</div>
+
+		<main id="main" class="container">
 		{% block content %}
 
 		<table class="top_info">
@@ -71,51 +101,22 @@
 
 			{% endblock %}
 		{% endblock %}
+		</main>
+
+		<footer id="footer" class="foot">
+			<div class="container foot-row">
+				<a href="/about">About Maloja</a>
+				{% if adminmode %}
+				{% set multi_scrobbler_url = "http://192.168.0.83:9078" if request.get_header('host') == "192.168.0.26:42010" else "https://multiscrobbler.sheep-minnow.ts.net" %}
+				<a href="{{ multi_scrobbler_url }}">Multi Scrobbler</a>
+				{% set homepage_url = "http://192.168.0.5:3000" if request.get_header('host') == "192.168.0.26:42010" else "https://homepage.sheep-minnow.ts.net/#tailnet" %}
+				<a href="{{ homepage_url }}">Homepage</a>
+				{% endif %}
+			</div>
+		</footer>
 
 
-
-      <div id="footer">
-        <div id="left-side">
-          <span><a href="/about">About</a></span>
-          <span class="nav-wrapped" style="padding-left: 25px;"><a href="/wrapped">Wrapped</a></span>
-          {% if adminmode %}
-          {% set multi_scrobbler_url = "http://192.168.0.83:9078" if request.get_header('host') == "192.168.0.26:42010" else "https://multiscrobbler.sheep-minnow.ts.net" %}
-          <span style="padding-left: 25px;"><a href="{{ multi_scrobbler_url }}">Multi Scrobbler</a></span>
-          {% set homepage_url = "http://192.168.0.5:3000" if request.get_header('host') == "192.168.0.26:42010" else "https://homepage.sheep-minnow.ts.net/#tailnet" %}
-          <span style="padding-left: 25px;"><a href="{{ homepage_url }}">Homepage</a></span>
-          {% endif %}
-        </div>
-        <div id="notch">
-          <a href="/"><img style="display:block;" src="/favicon.png" /></a>
-        </div>
-        <div id="right-side">
-          <span><input id="searchinput" placeholder="Search for an album, artist or track..." oninput="search(this)" onblur="clearresults()" /></span>
-        </div>
-
-        <div id="resultwrap" class="hide">
-          <div class="searchresults">
-            <span>Artists</span>
-            <table class="searchresults_artists" id="searchresults_artists">
-            </table>
-            <br/><br/>
-            <span>Tracks</span>
-            <table class="searchresults_tracks searchresults_extrainfo" id="searchresults_tracks">
-            </table>
-            <br/><br/>
-            <span>Albums</span>
-            <table class="searchresults_albums searchresults_extrainfo" id="searchresults_albums">
-            </table>
-          </div>
-        </div>
-		</div>
-
-		<div id="icon_bar">
-			{% block icon_bar %}{% endblock %}
-			{% include 'icons/settings.jinja' %}
-		</div>
-
-
-		<div id="notification_area">
+		<div id="notification_area" aria-live="polite">
 
 		</div>
 

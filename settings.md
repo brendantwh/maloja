@@ -87,4 +87,3 @@ Settings File			| Environment Variable			| Type			| Description
 `discourage_cpu_heavy_stats`	| `MALOJA_DISCOURAGE_CPU_HEAVY_STATS`  | Boolean | Prevent visitors from mindlessly clicking on CPU-heavy options. Does not actually disable them for malicious actors!
 `use_local_images`	| `MALOJA_USE_LOCAL_IMAGES`  | Boolean | Use Local Images
 `time_format`	| `MALOJA_TIME_FORMAT`  | String | Time Format
-`theme`	| `MALOJA_THEME`  | String | Theme

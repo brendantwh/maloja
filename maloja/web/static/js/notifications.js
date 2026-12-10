@@ -1,15 +1,9 @@
 // JS for feedback to the user whenever any XHTTP action is taken
 
-const colors = {
-    'error': 'red',
-	'warning':'#8ACC26',
-	'info':'green'
-}
-
+// the stylesheet colours each type: info, warning, error
 function notification_template(info) {
 	const div = document.createElement('div');
-	div.className = 'notification';
-	div.style.setProperty('--notification-color', colors[info.notification_type]);
+	div.className = 'notification ' + info.notification_type;
 
 	const b = document.createElement('b');
 	b.textContent = info.title;
