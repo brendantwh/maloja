@@ -7,8 +7,10 @@ from PIL import Image
 from maloja.pkg_global.conf import data_dir
 
 
-def get(app, path):
+def get(app, path, cookie=None):
 	environ = {"REQUEST_METHOD": "GET", "PATH_INFO": path, "wsgi.input": io.BytesIO()}
+	if cookie is not None:
+		environ["HTTP_COOKIE"] = cookie
 	setup_testing_defaults(environ)
 	result = {}
 
@@ -30,3 +32,10 @@ def test_cached_image_is_served_with_its_type():
 	status, headers = get(webserver, "/cacheimages/cached-image")
 	assert status == 200
 	assert headers["Content-Type"] == "image/png"
+
+
+def test_missing_page_shows_error_page_in_admin_mode():
+	from maloja.server import webserver
+
+	status, _ = get(webserver, "/this_does_not_exist", cookie="adminmode=true")
+	assert status == 404

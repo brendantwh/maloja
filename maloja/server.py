@@ -64,7 +64,7 @@ def customerror(error):
 	traceback = error.traceback
 	body = error.body or ""
 	traceback = traceback.strip() if traceback is not None else "No Traceback"
-	adminmode = request.cookies.get("adminmode") == "true" and auth.check(request)
+	adminmode = request.cookies.get("adminmode") == "true" and auth.check_request(request)
 
 	template = jinja_environment.get_template('error.jinja')
 	return template.render(
