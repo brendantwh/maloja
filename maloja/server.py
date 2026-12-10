@@ -199,6 +199,9 @@ def set_static_cache_header(response):
 	versioned = request.query.get("v") and not malojaconfig["DEV_MODE"]
 	if versioned and response.status_code in (200, 304):
 		response.set_header("Cache-Control", "public, max-age=31536000, immutable")
+	elif malojaconfig["DEV_MODE"]:
+		# the fingerprint is taken at startup, so in dev mode browsers check every file again to see edits
+		response.set_header("Cache-Control", "no-cache")
 	else:
 		response.set_header("Cache-Control", "public, max-age=3600")
 	return response
