@@ -16,8 +16,8 @@
 
 <section class="block" aria-labelledby="days-title">
 	<div class="block-head">
-		<h2 id="days-title">Last played</h2>
-		<a class="note" href="{{ mlj_uri.create_uri('/scrobbles', days_filter) }}">Every play</a>
+		<h2 id="days-title">Last scrobbles</h2>
+		<a class="note" href="{{ mlj_uri.create_uri('/scrobbles', days_filter) }}">All scrobbles</a>
 	</div>
 	<div class="diary in-entity">
 	{% for day in g.days %}

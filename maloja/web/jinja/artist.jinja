@@ -20,7 +20,7 @@
 {% set encodedartist = mlj_uri.uriencode({'artist':artist}) %}
 
 {% block title %}{{ info.artist }}, Maloja{% endblock %}
-{% block description %}{{ info.artist }}: {{ '{:,}'.format(info.scrobbles) }} plays, honours, plays over time and the days you played them.{% endblock %}
+{% block description %}{{ info.artist }}: {{ '{:,}'.format(info.scrobbles) }} plays.{% endblock %}
 
 {% block icon_bar %}
 	{% if adminmode %}
@@ -107,8 +107,7 @@
 
 {% else %}
 <section class="block empty">
-	<h2>No plays yet</h2>
-	<p>{{ info.artist | e }} shows up in the charts after the first scrobble.</p>
+	<h2>No scrobbles yet</h2>
 </section>
 {% endif %}
 

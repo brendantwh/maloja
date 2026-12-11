@@ -15,8 +15,8 @@
 {% if kind not in ['tracks','artists','albums'] %}{% set kind = 'tracks' %}{% endif %}
 {% set kindnames = {'tracks':'Top tracks','artists':'Top artists','albums':'Top albums'} %}
 
-{% block title %}Maloja, the last {{ DAYS }} days{% endblock %}
-{% block description %}What you played each of the last {{ DAYS }} days, with your {{ kindnames[kind] | lower }} for {{ period | lower }}.{% endblock %}
+{% block title %}Maloja{% endblock %}
+{% block description %}The last {{ DAYS }} days of scrobbles and the {{ kindnames[kind] | lower }} for {{ period | lower }}.{% endblock %}
 
 {% macro with_kind(url, k) -%}{{ url }}{{ '&' if '?' in url else '?' }}chart={{ k }}{%- endmacro %}
 
@@ -71,7 +71,7 @@
 			{{ ui.day(day.range.dateobject, day.scrobbles, day.range, label, 'day-' ~ day.i, eager=(seen.days < 2)) }}
 			{% if day.scrobbles %}{% set seen.days = seen.days + 1 %}{% endif %}
 		{% endfor %}
-		<p class="more"><a href="/scrobbles">Every scrobble, newest first</a></p>
+		<p class="more"><a href="/scrobbles">All scrobbles</a></p>
 	</section>
 
 	<aside class="margin" id="margin" data-swap aria-labelledby="chart-title">
@@ -91,7 +91,7 @@
 		</nav>
 
 		{% if charts | length == 0 %}
-			<p class="quiet empty-note">Nothing played {{ period | lower }} yet.</p>
+			<p class="quiet empty-note">No scrobbles yet.</p>
 		{% else %}
 			{% set top = charts[0] %}
 			{% if kind == 'tracks' %}{% set topinfo = dbc.track_info({'track':top.track}) %}
@@ -125,7 +125,7 @@
 				{% endfor %}
 				</tbody>
 			</table>
-			<p class="more"><a href="{{ ui.range_url('/charts_' ~ kind, thisrange) }}">Full chart, all {{ charts | length }} {{ kind }}</a></p>
+			<p class="more"><a href="{{ ui.range_url('/charts_' ~ kind, thisrange) }}">See charts</a></p>
 		{% endif %}
 	</aside>
 

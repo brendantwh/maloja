@@ -310,8 +310,6 @@ td.c-plays { width: 64px; text-align: right; font-family: var(--font-mono); font
 .number-one.wide .top-title { font-size: var(--text-4xl); }
 .empty { padding-block: var(--space-2xl); display: grid; gap: var(--space-sm); }
 .empty h2 { margin: 0; font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-3xl); line-height: 1; }
-.empty p { margin: 0; }
-.empty a { text-decoration: underline; }
 
 /* the ranking's thumbnails, admin icons and certifications */
 .c-art { width: 60px; }

@@ -18,7 +18,7 @@
 		{% with artistchart = (kind == 'artists') %}
 		{% include 'snippets/timeselection.jinja' %}
 		{% endwith %}
-		<p class="toplink"><a href="{{ mlj_uri.create_uri('/charts_' ~ kind, {} if kind == 'artists' else filterkeys) }}">The {{ kind }} chart</a></p>
+		<p class="toplink"><a href="{{ mlj_uri.create_uri('/charts_' ~ kind, {} if kind == 'artists' else filterkeys) }}">Top {{ kind }}</a></p>
 	</div>
 </section>
 

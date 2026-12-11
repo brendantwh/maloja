@@ -18,7 +18,7 @@
 	<li>
 		<a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_album_image(entry.album), entry.album.albumtitle, 140, has_art=images.has_image(album=entry.album)) }}</a>
 		<a class="name" href="{{ url }}">{{ entry.album.albumtitle | e }}</a>
-		<span class="appears">Appears on, by {{ links.links(entry.album.artists) }}</span>
+		<span class="appears">By {{ links.links(entry.album.artists) }}</span>
 	</li>
 	{% endif %}
 {% endfor %}

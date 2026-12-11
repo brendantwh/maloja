@@ -1,7 +1,7 @@
 {
 	"name": "Maloja",
 	"short_name": "Maloja",
-	"description": "Your listening, day by day and as a chart.",
+	"description": "Maloja is a self-hosted music scrobble server.",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",

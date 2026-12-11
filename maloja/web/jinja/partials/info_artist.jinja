@@ -23,9 +23,9 @@
 	<div class="ident">
 		<h1 id="main_entity_name">{{ info.artist | e }}</h1>
 		{% if competes and included %}
-			<p class="sub">Counts plays of {{ links.links(included) }}</p>
+			<p class="sub">Including {{ links.links(included) }}</p>
 		{% elif not competes %}
-			<p class="sub">Charts as part of {{ links.link(credited) }}{% if info.position %} (No. {{ info.position }}){% endif %}</p>
+			<p class="sub">Part of {{ links.link(credited) }}{% if info.position %} (No. {{ info.position }}){% endif %}</p>
 		{% endif %}
 		<dl class="facts">
 			{% if competes and info['scrobbles'] > 0 and info.position %}<div><dt>All-time rank</dt><dd class="num"><a href="/charts_artists?max=100">No. {{ info.position }}</a></dd></div>{% endif %}

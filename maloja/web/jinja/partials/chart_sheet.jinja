@@ -33,7 +33,7 @@
 		{% with delimitkeys = {}, artistchart = (kind == 'artists') %}
 		{% include 'snippets/timeselection.jinja' %}
 		{% endwith %}
-		<p class="toplink"><a href="{{ toppage }}">No. 1 {{ kind }} by period</a></p>
+		<p class="toplink"><a href="{{ toppage }}">No. 1 {{ kind }}</a></p>
 	</div>
 </section>
 
@@ -41,8 +41,7 @@
 	<section class="chart" aria-label="{{ kindnames[kind] }}, {{ period }}">
 	{% if charts | length == 0 %}
 		<div class="empty">
-			<h2>Nothing played {{ period | lower }} yet</h2>
-			<p>Plays show up here as soon as a scrobbler sends them. Try <a href="{{ mlj_uri.create_uri('/charts_' ~ kind, filterkeys) }}">all time</a>.</p>
+			<h2>No scrobbles yet</h2>
 		</div>
 	{% else %}
 		{% if amountkeys.page == 0 %}
@@ -95,7 +94,7 @@
 	</section>
 
 	{% if not filterkeys %}
-	<aside class="side" aria-label="The other charts, {{ period }}">
+	<aside class="side" aria-label="Other charts">
 		{% for other in ['tracks','artists','albums'] if other != kind %}
 		<section class="mini">
 			<h2><a href="{{ kind_url(other) }}">{{ kindnames[other] }}</a></h2>
@@ -116,7 +115,7 @@
 				</li>
 				{% endfor %}
 			</ol>
-			{% else %}<p class="quiet">Nothing yet.</p>{% endif %}
+			{% else %}<p class="quiet">No scrobbles yet.</p>{% endif %}
 		</section>
 		{% endfor %}
 	</aside>

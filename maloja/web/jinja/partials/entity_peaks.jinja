@@ -79,7 +79,7 @@
 		{% endfor %}
 	</ul>
 </figure>
-<p class="ridge-note">{% if name_peaks %}Each peak is named after the track you played most {{ 'that month' if monthly else 'in that period' }}. {% endif %}{% if points[-1].range.active() %}The last {{ 'month' if monthly else 'period' }} is still running.{% endif %}</p>
+<p class="ridge-note">{% if name_peaks %}Peaks are named after the most played track. {% endif %}{% if points[-1].range.active() %}This {{ 'month' if monthly else 'period' }} isn't over yet.{% endif %}</p>
 <div class="summit-list">
 	{% set ph = peaks_heading | default("h3") %}<{{ ph }}>Peaks</{{ ph }}>
 	<ol>

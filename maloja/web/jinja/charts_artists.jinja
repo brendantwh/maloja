@@ -5,7 +5,7 @@
 {% set toppage = mlj_uri.create_uri('/top_artists', filterkeys) if filterkeys else '/top_artists' %}
 
 {% block title %}Top artists, {{ limitkeys.timerange.desc() or 'all time' }}, Maloja{% endblock %}
-{% block description %}Your top artists for {{ limitkeys.timerange.desc() or 'all time' }}, with movement since the last chart.{% endblock %}
+{% block description %}Top artists, {{ limitkeys.timerange.desc() or 'all time' }}.{% endblock %}
 
 {% block content %}
 {% include 'partials/chart_sheet.jinja' %}

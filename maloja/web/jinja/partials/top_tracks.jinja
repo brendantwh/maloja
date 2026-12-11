@@ -22,7 +22,7 @@
 			<td class="c-period"><a href="{{ mlj_uri.create_uri("/charts_tracks",{'timerange':thisrange}) }}">{{ thisrange.desc() }}</a></td>
 			{% if track is none %}
 			{% if settings['DISPLAY_ART_ICONS'] %}<td class="c-art"></td>{% endif %}
-			<td class="c-title quiet">Nothing played</td>
+			<td class="c-title quiet">No scrobbles</td>
 			<td class="c-plays num">0</td>
 			{% else %}
 			{% set url = links.url(track) | trim %}

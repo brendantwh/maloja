@@ -8,7 +8,7 @@
 {% set encodedtrack = mlj_uri.uriencode({'track':track}) %}
 
 {% block title %}{{ info.track.title }}, Maloja{% endblock %}
-{% block description %}{{ info.track.title }} by {{ info.track.artists | join(', ') }}: {{ '{:,}'.format(info.scrobbles) }} plays, honours and plays over time.{% endblock %}
+{% block description %}{{ info.track.title }} by {{ info.track.artists | join(', ') }}: {{ '{:,}'.format(info.scrobbles) }} plays.{% endblock %}
 
 {% block scripts %}
 	<script>
@@ -81,8 +81,7 @@
 
 {% else %}
 <section class="block empty">
-	<h2>No plays yet</h2>
-	<p>{{ info.track.title | e }} shows up in the charts after the first scrobble.</p>
+	<h2>No scrobbles yet</h2>
 </section>
 {% endif %}
 

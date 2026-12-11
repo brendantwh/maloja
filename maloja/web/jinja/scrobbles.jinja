@@ -10,7 +10,7 @@
 {% set period = limitkeys.timerange.desc() or 'All time' %}
 
 {% block title %}Scrobbles, {{ period }}, Maloja{% endblock %}
-{% block description %}Every play {{ limitkeys.timerange.desc(prefix=True) or 'of all time' }}, newest first.{% endblock %}
+{% block description %}Scrobbles {{ limitkeys.timerange.desc(prefix=True) or 'of all time' }}.{% endblock %}
 
 {% block content %}
 

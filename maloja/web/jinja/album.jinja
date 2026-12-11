@@ -8,7 +8,7 @@
 {% set encodedalbum = mlj_uri.uriencode({'album':album}) %}
 
 {% block title %}{{ info.album.albumtitle }}, Maloja{% endblock %}
-{% block description %}{{ info.album.albumtitle }} by {{ (info.album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') }}: {{ '{:,}'.format(info.scrobbles) }} plays, honours, its tracks and plays over time.{% endblock %}
+{% block description %}{{ info.album.albumtitle }} by {{ (info.album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') }}: {{ '{:,}'.format(info.scrobbles) }} plays.{% endblock %}
 
 {% block icon_bar %}
 	{% if adminmode %}
@@ -73,8 +73,7 @@
 
 {% else %}
 <section class="block empty">
-	<h2>No plays yet</h2>
-	<p>{{ info.album.albumtitle | e }} shows up in the charts after the first scrobble.</p>
+	<h2>No scrobbles yet</h2>
 </section>
 {% endif %}
 

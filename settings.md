@@ -75,7 +75,7 @@ Settings File			| Environment Variable			| Type			| Description
 **Web Interface**
 `default_range_startpage`	| `MALOJA_DEFAULT_RANGE_STARTPAGE`  | Choice | Default Range for Startpage Stats
 `default_step_pulse`	| `MALOJA_DEFAULT_STEP_PULSE`  | Choice | Default Pulse Step
-`startpage_days`	| `MALOJA_STARTPAGE_DAYS`  | Integer | How many days of listening the start page shows, newest first
+`startpage_days`	| `MALOJA_STARTPAGE_DAYS`  | Integer | How many days the start page shows
 `wrapped_start`	| `MALOJA_WRAPPED_START`  | String | First day (MM-DD) of each year's Wrapped. Single years can be changed in the admin area under Wrapped
 `wrapped_end`	| `MALOJA_WRAPPED_END`  | String | Last day (MM-DD) of each year's Wrapped. The new Wrapped shows up the day after
 `album_showcase`	| `MALOJA_ALBUM_SHOWCASE`  | Boolean | Display a graphical album showcase for artist overview pages instead of a chart list

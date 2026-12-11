@@ -34,12 +34,12 @@
 				</ul>
 				{% else %}<p class="quiet">Not in a year-end top three yet.</p>{% endif %}
 				{% if show_medals and topweeks %}
-				<p class="weeks"><span class="big num">{{ topweeks }}</span><a href="{{ weeks_url }}">{{ 'week' if topweeks == 1 else 'weeks' }} as your No. 1 {{ kind }}</a></p>
+				<p class="weeks"><span class="big num">{{ topweeks }}</span><a href="{{ weeks_url }}">{{ 'week' if topweeks == 1 else 'weeks' }} at No. 1</a></p>
 				{% endif %}
 			</div>
 			{% if kind != 'track' %}
 			<div>
-				<h3>Certified, all time</h3>
+				<h3>Certifications</h3>
 				{% if certified %}
 				<ul class="certlist">
 					{% for c in certified | sort(attribute='plays', reverse=true) %}
@@ -87,7 +87,7 @@
 	{%- elif last is none -%}<span class="move new">New</span>
 	{%- elif last > rank -%}<span class="move up" title="Up from No. {{ last }}"><span aria-hidden="true">▲</span>{{ last - rank }}<span class="visually-hidden"> up from {{ last }}</span></span>
 	{%- elif last < rank -%}<span class="move down" title="Down from No. {{ last }}"><span aria-hidden="true">▼</span>{{ rank - last }}<span class="visually-hidden"> down from {{ last }}</span></span>
-	{%- else -%}<span class="move same" title="Same as last time"><span aria-hidden="true">=</span><span class="visually-hidden">no change</span></span>{%- endif -%}
+	{%- else -%}<span class="move same" title="Unchanged"><span aria-hidden="true">=</span><span class="visually-hidden">no change</span></span>{%- endif -%}
 {%- endmacro %}
 
 {# One day as a strip of frames. scrobbles come newest first, as dbc.get_scrobbles returns them.
@@ -143,7 +143,7 @@
 			<p class="loupe">{% if f.topn >= 2 %}Most played: {{ f.top | e }} <span class="by num">({{ f.topn }} of {{ plays }})</span>{% endif %}</p>
 		</div>
 		{%- else %}
-		<p class="loupe quiet">{{ 'Nothing played yet today.' if label == 'Today' else 'Nothing played.' }}</p>
+		<p class="loupe quiet">{{ 'No scrobbles yet.' if label == 'Today' else 'No scrobbles.' }}</p>
 		{%- endif %}
 	</article>
 {%- endmacro %}
