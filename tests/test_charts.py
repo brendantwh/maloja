@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from maloja import malojatime, thirdparty
@@ -42,3 +44,9 @@ def test_number_one_leads_the_page_and_not_the_ranking(chart):
 	assert ">Track A<" in lockup
 	assert '<dt>Last chart</dt><dd class="num">No. 1</dd>' in lockup  # A led last week too
 	assert ">Track A<" not in ranking(chart)
+
+
+def test_number_one_plays_link_to_its_scrobbles(chart):
+	# the old ranking linked every play count, the No. 1's included, to those scrobbles
+	lockup = chart.split('<article class="number-one wide">')[1].split("</article>")[0]
+	assert re.search(r'<dt>Plays</dt><dd class="num"><a href="/scrobbles\?trackartist=Bruno\+Kastell&amp;title=Track\+A&amp;in=[^"]+">4</a>', lockup)

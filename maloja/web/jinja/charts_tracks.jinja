@@ -1,7 +1,7 @@
 {% extends "abstracts/base.jinja" %}
 {% set kind = 'tracks' %}
 {% set charts = dbc.get_charts_tracks(filterkeys,limitkeys) %}
-{% set toppage = mlj_uri.create_uri('/top_tracks', filterkeys) %}
+{% set toppage = mlj_uri.create_uri('/top_tracks', filterkeys) if filterkeys else '/top_tracks' %}
 
 {% block title %}Top tracks, {{ limitkeys.timerange.desc() or 'all time' }}, Maloja{% endblock %}
 {% block description %}Your top tracks for {{ limitkeys.timerange.desc() or 'all time' }}, with movement since the last chart.{% endblock %}

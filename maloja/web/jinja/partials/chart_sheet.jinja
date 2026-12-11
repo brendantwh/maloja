@@ -51,14 +51,17 @@
 			{% set topinfo = dbc.track_info({'track':top.track}) %}
 			{% set prev = dbc.get_charts_tracks(filterkeys,{'timerange':prevrange}) if prevrange else [] %}
 			{% set topurl, topname, topimg, topart = links.url(top.track) | trim, top.track.title, images.get_track_image(top.track), images.has_image(track=top.track) %}
+			{% set topplays = mlj_uri.create_uri("/scrobbles", {"track": top.track, "timerange": limitkeys.timerange}) %}
 		{% elif kind == 'artists' %}
 			{% set topinfo = dbc.artist_info({'artist':top.artist}) %}
 			{% set prev = dbc.get_charts_artists({'timerange':prevrange},specialkeys) if prevrange else [] %}
 			{% set topurl, topname, topimg, topart = links.url(top.artist) | trim, top.artist, images.get_artist_image(top.artist), images.has_image(artist=top.artist) %}
+			{% set topplays = mlj_uri.create_uri("/scrobbles", {"artist": top.artist, "associated": (not specialkeys.separate), "timerange": limitkeys.timerange}) %}
 		{% else %}
 			{% set topinfo = dbc.album_info({'album':top.album}) %}
 			{% set prev = dbc.get_charts_albums(filterkeys,{'timerange':prevrange}) if prevrange else [] %}
 			{% set topurl, topname, topimg, topart = links.url(top.album) | trim, top.album.albumtitle, images.get_album_image(top.album), images.has_image(album=top.album) %}
+			{% set topplays = mlj_uri.create_uri("/scrobbles", {"album": top.album, "timerange": limitkeys.timerange}) %}
 		{% endif %}
 		{% set topkey = key(top) %}
 		{% set ns = namespace(last=none) %}
@@ -75,7 +78,7 @@
 					{%- elif top.associated_artists and not specialkeys.separate %}including {{ links.links(top.associated_artists) }}{% endif -%}
 				</p>
 				<dl class="facts">
-					<div><dt>Plays</dt><dd class="num">{{ ui.fmt(top.scrobbles) }}</dd></div>
+					<div><dt>Plays</dt><dd class="num"><a href="{{ topplays }}">{{ ui.fmt(top.scrobbles) }}</a></dd></div>
 					{% if prevrange %}<div><dt>Last chart</dt><dd class="num">{% if ns.last is not none %}No. {{ ns.last }}{% else %}New{% endif %}</dd></div>{% endif %}
 					{% if topinfo.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num">{{ topinfo.topweeks }}</dd></div>{% endif %}
 					{% if topinfo.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(topinfo.certification) }}</dd></div>{% endif %}

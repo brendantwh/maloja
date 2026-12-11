@@ -1,7 +1,7 @@
 {% extends "abstracts/base.jinja" %}
 {% set kind = 'albums' %}
 {% set charts = dbc.get_charts_albums(filterkeys,limitkeys,{'only_own_albums':False}) %}
-{% set toppage = mlj_uri.create_uri('/top_albums', filterkeys) %}
+{% set toppage = mlj_uri.create_uri('/top_albums', filterkeys) if filterkeys else '/top_albums' %}
 
 {% block title %}Top albums, {{ limitkeys.timerange.desc() or 'all time' }}, Maloja{% endblock %}
 {% block description %}Your top albums for {{ limitkeys.timerange.desc() or 'all time' }}, with movement since the last chart.{% endblock %}
