@@ -1,5 +1,5 @@
 # Seeds a throwaway Maloja data directory with fictional scrobbles and generated cover art
-# for the frontend redesign. Run with MALOJA_DATA_DIRECTORY pointing at an EMPTY directory:
+# for UI work. Run with MALOJA_DATA_DIRECTORY pointing at an EMPTY directory:
 #   MALOJA_DATA_DIRECTORY=<dir> MALOJA_SKIP_SETUP=yes uv run python <this file>
 
 import datetime

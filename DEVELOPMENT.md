@@ -18,6 +18,11 @@ Your IDE should let you run the file directly, otherwise you can execute `docker
 Use the environment variable `MALOJA_DATA_DIRECTORY` to force all user files into one central directory - this way, you can also quickly change between multiple configurations.
 
 
+## Working on the web UI
+
+Read [`DESIGN.md`](DESIGN.md) (the design language) and [`dev/ui/README.md`](dev/ui/README.md) (the decisions behind it, the wiring scripts rely on, and a seeded dev server) first.
+
+
 ## Further help
 
 Feel free to [ask](https://github.com/krateng/maloja/discussions) if you need some help!

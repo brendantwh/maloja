@@ -1,6 +1,6 @@
 # Builds the home screen icons from the logo: opaque, on the light paper colour, with the logo inside the
 # safe zone so Android's round mask keeps it whole. Prints the paper colours in hex for the manifest and theme-color.
-# usage: uv run python dev/redesign/make-icons.py
+# usage: uv run python dev/ui/make-icons.py
 import math
 from pathlib import Path
 

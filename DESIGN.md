@@ -2,6 +2,8 @@
 
 The locked system. Every Hallmark run reads this first and pages share it. Change it on purpose; the file is the rule.
 
+The decisions behind it, the wiring scripts rely on, and the dev tools for UI work are in [`dev/ui/README.md`](dev/ui/README.md).
+
 ## System
 - Genre: editorial
 - Shape of the first page: app screen; the home page is the diary of the last days (the `startpage_days` setting, 7 by default) with the chart in the margin
