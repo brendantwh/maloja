@@ -172,7 +172,8 @@ def weight(tr, when):
 	return era * strength * fav
 
 
-now = datetime.datetime(2026, 12, 9, 17, 0, tzinfo=datetime.timezone.utc)
+# the seed ends now, so the home page and the entity pages always have recent days to show
+now = datetime.datetime.now(datetime.timezone.utc).replace(minute=0, second=0, microsecond=0)
 start = datetime.datetime(2018, 3, 1, tzinfo=datetime.timezone.utc)
 scrobbles = []
 t = start
