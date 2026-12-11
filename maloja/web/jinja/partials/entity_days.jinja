@@ -13,6 +13,10 @@
 	{% endif %}
 	{% if not g.full and k == g.key %}{% if g.days[-1].scrobbles.append(s) %}{% endif %}{% endif %}
 {% endfor %}
+{# the 120 ran out inside the oldest day, so it holds only some of that day's plays: load the whole day #}
+{% if recent | length == 120 and not g.full %}
+	{% if g.days[-1].update({'scrobbles': dbc.get_scrobbles(days_filter, {'timerange': malojatime.day_from_timestamp(g.days[-1].scrobbles[0].time)}, {})}) %}{% endif %}
+{% endif %}
 
 <section class="block" aria-labelledby="days-title">
 	<div class="block-head">

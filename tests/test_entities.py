@@ -57,3 +57,19 @@ def test_admin_icons_are_named_buttons(artist_page):
 	acting = re.findall(r"<(\w+)(?=[^>]*clickable_icon)(?=[^>]*onclick)[^>]*>", body)
 	assert acting and set(acting) == {"button"}
 	assert re.search(r'<button type="button" title="Mark for merging" aria-label="Mark for merging"', body)
+
+
+def test_last_scrobbles_count_the_whole_oldest_day(db, monkeypatch):
+	# the newest 120 plays end partway through the fourth day back, which still has to show all 50 of its plays
+	from maloja.server import webserver
+
+	monkeypatch.setitem(thirdparty.services, "metadata", [])
+	for days_ago, n in {4: 50, 3: 30, 2: 40, 1: 40}.items():
+		noon = malojatime.today().next(-days_ago).first_stamp() + 12 * 3600
+		for minute in range(n):
+			malojatime.register_scrobbletime(noon + minute * 60)
+			sqldb.add_scrobble({"time": noon + minute * 60, "track": {"artists": ["Ines Morel"], "title": f"Track {minute % 2}"}, "origin": "client:test", "rawscrobble": None})
+	status, _, body = get(webserver, "/artist?artist=Ines+Morel")
+	assert status == 200, body
+	days = body.split('<section class="block" aria-labelledby="days-title">')[1].split("</section>")[0]
+	assert re.findall(r">(\d+) plays</a>", days) == ["40", "40", "30", "50"]
