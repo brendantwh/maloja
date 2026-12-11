@@ -1,0 +1,17 @@
+{# the rank in each year's chart since the first year it charted, the top three in their honour colours.
+   Set by the includer: run_filter (the performance filter), run_chart (the chart page, e.g. '/charts_artists') #}
+{% set perf = dbc.get_performance(run_filter,{'since':malojatime.year_from_timestamp(malojatime.FIRST_SCROBBLE)},{'step':'year','trail':1}) %}
+{% set pns = namespace(first=none) %}
+{% for t in perf %}{% if pns.first is none and t.rank is not none %}{% set pns.first = loop.index0 %}{% endif %}{% endfor %}
+
+{% if pns.first is not none %}
+<h3 class="run-title"><a href="{{ mlj_uri.create_uri('/performance', run_filter, {'step':'year'}) }}">Rank by year</a></h3>
+<ol class="run" style="--n: {{ perf | length - pns.first }}">
+	{% for t in perf[pns.first:] %}
+	<li class="{{ 'p1' if t.rank == 1 else ('p2' if t.rank == 2 else ('p3' if t.rank == 3 else '')) }}">
+		<span class="when">{{ t.range.desc() }}</span>
+		<span class="pos num {{ 'none' if t.rank is none }}">{% if t.rank is not none %}<a href="{{ mlj_uri.create_uri(run_chart,{'timerange':t.range}) }}" aria-label="No. {{ t.rank }} in {{ t.range.desc() }}">{{ t.rank }}</a>{% else %}<span aria-label="Not charted in {{ t.range.desc() }}">&minus;</span>{% endif %}</span>
+	</li>
+	{% endfor %}
+</ol>
+{% endif %}

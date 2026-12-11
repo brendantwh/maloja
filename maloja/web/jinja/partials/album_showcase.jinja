@@ -1,56 +1,25 @@
+{# an artist's albums as a grid of covers: their own first, then the ones they appear on #}
 {% import 'snippets/links.jinja' as links %}
+{% import 'snippets/ui.jinja' as ui with context %}
 
-
-<div id="showcase_container">
-
-
+<ul class="albums">
 {% for entry in dbc.get_charts_albums(filterkeys,limitkeys,{'only_own_albums':True}) %}
-
-{%- set cert = None -%}
-{%- if entry.scrobbles >= settings.scrobbles_gold_album -%}{% set cert = 'gold' %}{%- endif -%}
-{%- if entry.scrobbles >= settings.scrobbles_platinum_album -%}{% set cert = 'platinum' %}{%- endif -%}
-{%- if entry.scrobbles >= settings.scrobbles_diamond_album -%}{% set cert = 'diamond' %}{%- endif -%}
-
-<table class="album">
-	<tr><td>&nbsp</td></tr>
-	<tr><td>
-		<a href="{{ links.url(entry.album) }}">
-			<div class="shiny alwaysshiny certified_{{ cert }} lazy" data-bg="{{ images.get_album_image(entry.album) }}"'></div>
-		</a>
-	</td></tr>
-	<tr><td>
-		<span class="album_artists">{{ links.links(entry.album.artists) }}</span><br/>
-		<span class="album_title">{{ links.link(entry.album) }}</span>
-	</td></tr>
-
-</table>
+	{% set url = links.url(entry.album) | trim %}
+	<li>
+		<a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_album_image(entry.album), entry.album.albumtitle, 140, has_art=images.has_image(album=entry.album)) }}</a>
+		<a class="name" href="{{ url }}">{{ entry.album.albumtitle | e }}</a>
+		<span class="num quiet">{{ ui.fmt(entry.scrobbles) }} plays</span>
+		{{ ui.certchip(ui.albumcert(entry.scrobbles)) }}
+	</li>
 {% endfor %}
-
 {% for entry in dbc.get_charts_albums(filterkeys,limitkeys,{'only_own_albums':False}) %}
-
-
-{% if info.artist not in (entry.album.artists or []) %}
-
-{%- set cert = None -%}
-{%- if entry.scrobbles >= settings.scrobbles_gold_album -%}{% set cert = 'gold' %}{%- endif -%}
-{%- if entry.scrobbles >= settings.scrobbles_platinum_album -%}{% set cert = 'platinum' %}{%- endif -%}
-{%- if entry.scrobbles >= settings.scrobbles_diamond_album -%}{% set cert = 'diamond' %}{%- endif -%}
-
-<table class="album">
-	<tr><td>Appears on</td></tr>
-	<tr><td>
-		<a href="{{ links.url(entry.album) }}">
-			<div class="shiny alwaysshiny certified_{{ cert }} lazy" data-bg="{{ images.get_album_image(entry.album) }}"'></div>
-		</a>
-	</td></tr>
-	<tr><td>
-		<span class="album_artists">{{ links.links(entry.album.artists) }}</span><br/>
-		<span class="album_title">{{ links.link(entry.album) }}</span>
-	</td></tr>
-
-</table>
-
-{% endif %}
+	{% if info.artist not in (entry.album.artists or []) %}
+	{% set url = links.url(entry.album) | trim %}
+	<li>
+		<a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_album_image(entry.album), entry.album.albumtitle, 140, has_art=images.has_image(album=entry.album)) }}</a>
+		<a class="name" href="{{ url }}">{{ entry.album.albumtitle | e }}</a>
+		<span class="appears">Appears on, by {{ links.links(entry.album.artists) }}</span>
+	</li>
+	{% endif %}
 {% endfor %}
-
-</div>
+</ul>

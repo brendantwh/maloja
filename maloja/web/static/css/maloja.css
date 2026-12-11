@@ -5,7 +5,7 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the pages still carry their old bodies under the new shell; each later step replaces one group of pages and deletes its legacy rules */
 /* Hallmark · waive 24b · off-scale values sit only below the LEGACY marker · the old chart, scrobble and entity bodies keep their own spacing until their step rebuilds them on the scale */
 /* Hallmark · dismissed 23 · the accent numeral is the No. 1 lockup's single figure in the home margin, the page's one display use of the magenta, as DESIGN.md sets it */
-/* Hallmark · dismissed F4 · button.warning is a legacy rule for the old admin bodies; the login page has one filled button, its Login */
+/* Hallmark · dismissed F4 · one primary look: .button, and its twin on doreah's login page, whose markup cannot take the class; button.warning is a legacy rule for the old admin bodies */
 /* Hallmark · dismissed F1 · the straight quote is in a track title from the scrobble database, the owner's data rather than copy */
 
 @import url("/tokens.css");
@@ -362,6 +362,132 @@ td.c-plays .by { font-family: var(--font-body); font-weight: var(--weight-body);
 .list tr.marked_for_merge, .ranking tr.marked_for_merge { background-color: var(--color_bg_merge); color: var(--color_fg_merge); }
 .list tr.marked_for_associate.marked_for_merge, .ranking tr.marked_for_associate.marked_for_merge { background: linear-gradient(to left, var(--color_bg_associate), var(--color_bg_merge)); }
 
+/* ---------- controls: the primary button ---------- */
+.button {
+	display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-chip);
+	background: var(--color-ink); color: var(--color-paper); font-weight: var(--weight-strong); cursor: pointer;
+	transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.button:hover { background: var(--color-accent); color: var(--color-accent-ink); }
+.button:active { background: var(--color-ink-2); color: var(--color-paper); }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ---------- entity pages: artist, track, album ---------- */
+.entity-head { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-xl); align-items: end; padding-block: var(--space-lg) var(--space-xl); border-bottom: var(--rule-heavy) solid var(--color-rule-strong); }
+.portrait .print { width: 240px; }
+.portrait .print.type span { font-size: var(--text-xl); }
+/* admin mode: a dropped image previews as the element's background, so the old picture steps aside */
+.portrait.changeable-image { background-size: cover; background-position: center; border-radius: var(--radius-art); }
+.portrait.changeable-image[style*="background-image"] > .print { visibility: hidden; }
+.ident { min-width: 0; }
+.ident p { margin: 0; }
+.ident .over { margin-bottom: var(--space-xs); font-size: var(--text-lg); color: var(--color-ink-2); }
+.entity-head h1 {
+	margin: 0; font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display);
+	font-size: clamp(var(--text-4xl), 7vw, 7.5rem); line-height: 0.9; letter-spacing: -0.02em;
+}
+.ident .sub { margin-top: var(--space-sm); color: var(--color-ink-2); font-size: var(--text-lg); }
+.ident .over a, .ident .sub a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.entity-head .facts { margin-top: var(--space-lg); }
+.entity-head .facts dd { font-size: var(--text-xl); }
+.entity-head .facts dd a:hover { color: var(--color-accent); text-decoration: none; }
+.ident .actions { margin-top: var(--space-lg); }
+
+.block { padding-block: var(--space-xl); border-bottom: var(--rule) solid var(--color-rule); }
+.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-lg); }
+.block-head h2 { margin: 0; font-variation-settings: "wdth" var(--wdth-head); font-weight: var(--weight-head); font-size: var(--text-xl); line-height: 1.1; letter-spacing: -0.01em; }
+.block-head h2 a:hover { color: var(--color-accent); text-decoration: none; }
+.block-head .note { margin: 0; display: flex; gap: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+.block-head .note a, a.note { color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.block-head .note a:hover, a.note:hover { color: var(--color-accent); }
+
+/* Honours: medals as pills in gold, silver and bronze, certifications as a disc and a word */
+.honours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); }
+.honours:has(> div:only-child) { grid-template-columns: minmax(0, 1fr); }
+.honours h3 { margin: 0 0 var(--space-sm); font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-weight: var(--weight-strong); font-size: var(--text-md); color: var(--color-muted); }
+.honours p { margin: 0; }
+.medals { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.medals .medal {
+	display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 40px; margin: 0; padding: var(--space-2xs) var(--space-md) var(--space-2xs) var(--space-2xs); font-size: var(--text-md);
+	border-radius: var(--radius-chip); background: var(--medal); color: var(--color-honour-ink);
+	transition: transform var(--dur-micro) var(--ease-out);
+}
+.medals .medal:hover { text-decoration: none; transform: translateY(-1px); }
+.medals .medal:active { transform: translateY(0); }
+.medal .place {
+	display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-honour-ink); color: var(--medal);
+	font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-lg); line-height: 1;
+}
+.medal .yr { font-family: var(--font-mono); font-weight: var(--weight-strong); }
+.medal-gold { --medal: var(--color-gold); }
+.medal-silver { --medal: var(--color-silver); }
+.medal-bronze { --medal: var(--color-bronze); }
+.weeks { display: flex; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-md) !important; }
+.weeks .big { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-4xl); line-height: 1; }
+.weeks a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.certlist { margin: 0; padding: 0; list-style: none; }
+.certlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-md); align-items: baseline; padding-block: var(--space-xs); border-bottom: var(--rule) solid var(--color-rule); }
+.certlist .what { font-weight: var(--weight-strong); min-width: 0; overflow-wrap: break-word; }
+.certlist .what .kindnote { font-weight: var(--weight-body); color: var(--color-muted); font-size: var(--text-sm); }
+.certlist .cert { margin-left: 0; }
+.certlist .num { font-family: var(--font-mono); color: var(--color-ink-2); font-size: var(--text-sm); }
+
+/* plays over time: one line in the accent over a tinted fill, zero baseline, hairline grid, the top three peaks named */
+.ridge { position: relative; height: clamp(200px, 24vw, 300px); margin: var(--space-2xl) 0 var(--space-xl) 3.25rem; }
+.ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ridge .terrain { fill: var(--color-paper-3); }
+.ridge .line { fill: none; stroke: var(--color-accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ridge .grid line { stroke: var(--color-rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ridge .grid line.base { stroke: var(--color-ink); }
+.ridge ul { margin: 0; padding: 0; list-style: none; }
+.ridge .ylabels li, .ridge .xlabels li, .ridge .summits li { position: absolute; }
+.ridge .ylabels li { right: calc(100% + var(--space-xs)); transform: translateY(50%); font-size: var(--text-xs); color: var(--color-muted); }
+.ridge .xlabels { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-xs)); height: 1.25rem; }
+.ridge .xlabels li { transform: translateX(-50%); font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
+.ridge .xlabels li:first-child { transform: none; }
+.ridge .xlabels li:last-child { transform: translateX(-100%); }
+.ridge .summits li { transform: translateX(-50%); padding-bottom: var(--space-xs); display: flex; flex-direction: column; align-items: center; width: max-content; max-width: 11rem; text-align: center; }
+.ridge .summits li.edge-l { transform: translateX(-6px); align-items: flex-start; text-align: left; }
+.ridge .summits li.edge-r { transform: translateX(calc(-100% + 6px)); align-items: flex-end; text-align: right; }
+.ridge .summits li::after { content: ""; width: 9px; height: 9px; margin-top: var(--space-2xs); margin-bottom: calc(-1 * var(--space-2xs)); border-radius: 50%; background: var(--color-paper); box-shadow: 0 0 0 2px var(--color-accent); }
+.ridge .summits .who { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-mid); font-weight: var(--weight-display); font-size: var(--text-md); line-height: 1.1; overflow-wrap: break-word; max-width: 100%; }
+.ridge .summits .when { font-size: var(--text-xs); color: var(--color-ink-2); }
+.ridge .summits .k { display: none; }
+.ridge-note { margin: 0 0 0 3.25rem; padding-top: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
+.summit-list { display: none; }
+
+/* rank by year: the top three in their honour colours */
+.run-title { margin: var(--space-xl) 0 var(--space-sm); font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-weight: var(--weight-strong); font-size: var(--text-md); color: var(--color-muted); }
+.run-title a:hover { color: var(--color-accent); }
+.run { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr)); border-top: var(--rule) solid var(--color-ink); }
+.run li { display: grid; grid-template-rows: auto auto; gap: var(--space-2xs); padding: var(--space-xs); border-right: var(--rule) solid var(--color-rule); min-width: 0; }
+.run li:last-child { border-right: 0; }
+.run .when { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run .pos { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-3xl); line-height: 1; }
+.run .pos.none { color: var(--color-rule); }
+.run .pos a:hover { text-decoration: none; color: var(--color-accent); }
+.run .p1 .pos { color: var(--color-accent); }
+.run .p1 .pos a, .run .p2 .pos a, .run .p3 .pos a { box-shadow: inset 0 -4px 0 var(--medal); }
+.run .p1 { --medal: var(--color-gold); }
+.run .p2 { --medal: var(--color-silver); }
+.run .p3 { --medal: var(--color-bronze); }
+
+/* the last days played use the home page's strip */
+.diary.in-entity .day:first-child { padding-top: 0; }
+.diary.in-entity .day:last-child { border-bottom: 0; }
+
+/* tracks and albums side by side */
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--gap-columns); }
+.two.block { border-bottom: 0; }
+.albums { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: var(--space-md); }
+.albums li { min-width: 0; display: grid; gap: var(--space-2xs); align-content: start; }
+.albums .print { width: 100%; }
+.albums .print.type span { font-size: var(--text-lg); }
+.albums .name { font-weight: var(--weight-strong); line-height: 1.25; overflow-wrap: break-word; }
+.albums .num { font-family: var(--font-mono); font-size: var(--text-sm); }
+.albums .cert { margin-left: 0; }
+.albums .appears { font-size: var(--text-xs); color: var(--color-muted); }
+
 /* counts, times and stats in the mono: the columns line up and they read as measurements */
 .frame .t, .day-plays { font-family: var(--font-mono); font-variation-settings: "wdth" var(--wdth-mono); letter-spacing: 0; }
 
@@ -399,6 +525,13 @@ div.centered_box button:active { background: var(--color-ink-2); color: var(--co
 	.number-one.wide { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "numeral cover" "lockup lockup"; gap: var(--space-sm); }
 	.number-one.wide .numeral { font-size: 13rem; font-variant-numeric: tabular-nums lining-nums; }
 	.number-one.wide .cover .print { width: min(208px, 46vw); }
+	.entity-head { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+	.portrait .print { width: min(240px, 60vw); }
+	.honours, .two { grid-template-columns: minmax(0, 1fr); }
+	.run { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	.run li:nth-child(6n) { border-right: 0; }
+	.run li:nth-child(n+7) { border-top: var(--rule) solid var(--color-rule); }
+	.ridge, .ridge-note { margin-left: var(--space-xl); }
 }
 @media (max-width: 40rem) {
 	.nav a, .admin { min-height: 44px; padding-inline: var(--space-xs); }
@@ -418,6 +551,32 @@ div.centered_box button:active { background: var(--color-ink-2); color: var(--co
 	.c-rank { width: 56px; }
 	td.c-rank .rankcell { flex-direction: column; align-items: flex-end; gap: 0; }
 	.ranking td { padding-inline: var(--space-2xs); }
+	.entity-head { grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: var(--space-md); }
+	.entity-head .ident { display: contents; }
+	.entity-head .ident > :not(h1) { grid-column: 1 / -1; }
+	.ident .over { order: -1; margin-bottom: 0; }
+	.portrait .print { width: 112px; }
+	.portrait .print.type span { font-size: var(--text-md); }
+	.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.facts > div, .facts > div:first-child { padding: var(--space-xs) 0; border-left: 0; border-top: var(--rule) solid var(--color-rule); }
+	.run { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.run li:nth-child(6n) { border-right: var(--rule) solid var(--color-rule); }
+	.run li:nth-child(4n) { border-right: 0; }
+	.run li:nth-child(n+5) { border-top: var(--rule) solid var(--color-rule); }
+	/* on a phone the chart drops its labels and the peaks become a numbered list under it */
+	.ridge { height: 170px; margin-top: var(--space-xl); }
+	.ridge .summits li, .ridge .summits li.edge-l, .ridge .summits li.edge-r { transform: translateX(-50%); align-items: center; padding-bottom: var(--space-2xs); }
+	.ridge .summits .who, .ridge .summits .when { display: none; }
+	.ridge .summits .k { display: block; font-size: var(--text-xs); line-height: 1; color: var(--color-accent); font-weight: var(--weight-strong); }
+	.ridge .summits li::after { width: 7px; height: 7px; }
+	.ridge .xlabels li:nth-child(2), .ridge .xlabels li:nth-child(4) { display: none; }
+	.summit-list { display: block; margin-top: var(--space-lg); }
+	.summit-list h3 { margin: 0 0 var(--space-xs); font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-weight: var(--weight-strong); font-size: var(--text-md); color: var(--color-muted); }
+	.summit-list ol { margin: 0; padding: 0; list-style: none; }
+	.summit-list li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--space-sm); align-items: baseline; padding-block: var(--space-xs); border-bottom: var(--rule) solid var(--color-rule); }
+	.summit-list .k { font-size: var(--text-sm); color: var(--color-accent); font-weight: var(--weight-strong); }
+	.summit-list .who { font-weight: var(--weight-strong); overflow-wrap: break-word; min-width: 0; }
+	.summit-list .when { font-size: var(--text-sm); color: var(--color-ink-2); text-align: right; }
 }
 @media (max-width: 22.5rem) {
 	.nav a { font-size: var(--text-sm); padding-inline: var(--space-2xs); }
@@ -462,7 +621,6 @@ table.top_info td.image div { margin-right: 20px; margin-bottom: 20px; backgroun
 table.top_info td.text { vertical-align: top; }
 table.top_info td.text h1 { display: inline; padding-right: 5px; font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); }
 
-span.spacer { width: 9px; display: inline-block; }
 a.textlink { color: var(--color-accent); }
 a.hidelink:hover { text-decoration: none; }
 
@@ -480,57 +638,15 @@ button.warning:hover { background-color: var(--color-ink); color: var(--color-pa
 button.locked { background-color: var(--color-paper-3); color: var(--color-muted); cursor: not-allowed; }
 button.smallbutton { padding: 1px 2px; font-size: 80%; }
 
-/* certifications: whenever anything is certified this variable is set, how it's used is up to the element */
-.certified_diamond { --certification-color: var(--color-diamond); }
-.certified_platinum { --certification-color: var(--color-platinum); }
-.certified_gold { --certification-color: var(--color-gold); }
-.certified_None { --certification-color: transparent; }
-body.certified {
-	background: radial-gradient(circle at top left, color-mix(in oklch, var(--certification-color) 35%, transparent) 0%, var(--color-paper) 20%) no-repeat fixed 0 0;
-}
-.certified.smallcerticon svg { fill: var(--certification-color); }
-
-.medal { font-size: 80%; padding: 3px 6px; margin: 2px; border-radius: var(--radius-chip); color: var(--color-honour-ink); background-color: var(--rank-color); --shine-color: var(--color-platinum); }
-.medal.gold { --rank-color: var(--color-gold); }
-.medal.silver { --rank-color: var(--color-silver); }
-.medal.bronze { --rank-color: var(--color-bronze); }
-
-/* the shine sweeps across with a transform, never by moving top or left */
-.shiny { overflow: hidden; position: relative; display: inline-block; }
-.alwaysshiny { --shine-color: var(--certification-color); }
-.shiny:after {
-	content: ""; position: absolute; top: -110%; left: -210%; width: 200%; height: 200%; opacity: 0;
-	transform: rotate(30deg);
-	background: linear-gradient(to right,
-		color-mix(in oklch, var(--shine-color) 0%, transparent) 0%,
-		color-mix(in oklch, var(--shine-color) 13%, transparent) 77%,
-		color-mix(in oklch, var(--shine-color) 50%, transparent) 92%,
-		color-mix(in oklch, var(--shine-color) 0%, transparent) 100%);
-}
-.shiny.hovershiny:hover:after {
-	opacity: 1; transform: translate(90%, 40%) rotate(30deg);
-	transition: transform 0.7s ease, opacity 0.15s ease;
-}
-.shiny.hovershiny:active:after { opacity: 0; }
-.shiny.alwaysshiny:after { animation: shiny 9s infinite linear; }
-@keyframes shiny {
-	0% { transform: rotate(30deg); opacity: 0; }
-	50% { transform: translate(90%, 40%) rotate(30deg); opacity: 1; }
-	100% { transform: translate(90%, 40%) rotate(30deg); opacity: 0; }
-}
 
 .stats { color: var(--color-muted); }
 .rank { text-align: right; color: var(--color-muted); }
 .extra { color: var(--color-muted); font-size: 80%; }
 .blocked { opacity: 0.2; cursor: not-allowed; }
-span.stat_selector_pulse, span.stat_selector_topartists, span.stat_selector_toptracks { cursor: pointer; }
 h2.headerwithextra { display: inline-block; padding-right: 5px; margin-bottom: 10px; margin-top: 15px; }
-h2.headerwithextra + span.afterheader { color: var(--color-muted); }
 
 
 /* lists */
-table.twopart { width: 100%; }
-table.twopart > tbody > tr > td { width: 50%; vertical-align: top; }
 section table.list { max-width: 100%; width: 100%; table-layout: fixed; }
 table.list { border-collapse: collapse; }
 table.list tr { --current-bg-color: transparent; background-color: var(--current-bg-color); height: 1.45em; transition: opacity 2s; }
@@ -580,18 +696,5 @@ table.list tr td.chart div.gold { background-image: url("/media/chartpos_gold.pn
 table.list tr td.chart div.silver { background-image: url("/media/chartpos_silver.png"); }
 table.list tr td.chart div.bronze { background-image: url("/media/chartpos_bronze.png"); }
 
-/* album showcase */
-div#showcase_container { display: flex; margin-top: -15px; padding-bottom: 20px; align-items: flex-start; flex-wrap: wrap; }
-div#showcase_container table.album { width: 180px; }
-div#showcase_container table.album tr td { padding-left: 15px; padding-right: 15px; }
-div#showcase_container table.album tr:nth-child(1) td { height: 8px; opacity: 0.3; text-align: center; }
-div#showcase_container table.album tr:nth-child(2) td { height: 150px; padding-top: 2px; padding-bottom: 2px; }
-div#showcase_container table.album tr:nth-child(3) td { height: 15px; }
-div#showcase_container div { height: 150px; width: 150px; background-size: cover; background-position: top; border-radius: var(--radius-art); }
-div#showcase_container table:hover div { outline: 2px solid var(--color-accent); }
-div#showcase_container span.album_artists { font-size: 80%; }
-div#showcase_container span.album_title { font-weight: var(--weight-strong); }
 
 
-/* pulse and performance modules */
-span.stat_module_pulse { display: inline-block; vertical-align: top; }

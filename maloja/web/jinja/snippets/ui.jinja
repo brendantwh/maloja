@@ -14,6 +14,46 @@
 	{%- if cert -%}<span class="cert cert-{{ cert }}"><span class="disc" aria-hidden="true"></span>{{ cert.capitalize() }}</span>{%- endif -%}
 {%- endmacro %}
 
+{# Honours: year-end medals as pills, weeks at No. 1, and the certified tracks and albums.
+   medals is info.medals; kind names the chart ('artist', 'track', 'album'); certified is a list of
+   {kind, cert, plays, url, name}; medals and weeks are left out when show_medals is false (an artist charting as part of another) #}
+{% macro honours(medals, kind, topweeks, weeks_url, certified=[], show_medals=true) -%}
+	{%- set pills = [] -%}
+	{%- for place, colour in [(1,'gold'),(2,'silver'),(3,'bronze')] -%}{%- for y in (medals or {}).get(colour, []) -%}{%- if pills.append((y, place, colour)) -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+	{%- if (show_medals and (pills or topweeks)) or certified %}
+	<section class="block" aria-labelledby="honours-title">
+		<div class="block-head"><h2 id="honours-title">Honours</h2></div>
+		<div class="honours">
+			<div>
+				<h3>Year-end charts</h3>
+				{% if show_medals and pills %}
+				<ul class="medals">
+					{% for year, place, colour in pills | sort(attribute='0', reverse=true) %}
+					<li><a class="medal medal-{{ colour }}" href="/charts_{{ kind }}s?max=50&amp;in={{ year }}" title="No. {{ place }} {{ kind }} of {{ year }}"><span class="place" aria-hidden="true">{{ place }}</span><span class="yr num">{{ year }}</span><span class="visually-hidden">, number {{ place }} of the year</span></a></li>
+					{% endfor %}
+				</ul>
+				{% else %}<p class="quiet">Not in a year-end top three yet.</p>{% endif %}
+				{% if show_medals and topweeks %}
+				<p class="weeks"><span class="big num">{{ topweeks }}</span><a href="{{ weeks_url }}">{{ 'week' if topweeks == 1 else 'weeks' }} as your No. 1 {{ kind }}</a></p>
+				{% endif %}
+			</div>
+			{% if kind != 'track' %}
+			<div>
+				<h3>Certified, all time</h3>
+				{% if certified %}
+				<ul class="certlist">
+					{% for c in certified | sort(attribute='plays', reverse=true) %}
+					<li><a class="what" href="{{ c.url }}">{{ c.name | e }} <span class="kindnote">{{ c.kind }}</span></a>{{ certchip(c.cert) }}<span class="num">{{ fmt(c.plays) }}</span></li>
+					{% endfor %}
+				</ul>
+				{% else %}<p class="quiet">No {{ 'track or album' if kind == 'artist' else 'track' }} has reached Gold yet.</p>{% endif %}
+			</div>
+			{% endif %}
+		</div>
+	</section>
+	{%- endif -%}
+{%- endmacro %}
+
 {# a rank, shown once for a run of ties; movement beside it when there is a last chart to compare with #}
 {% macro rankcell(e, shown, compare=false) -%}
 	<td class="c-rank"><div class="rankcell"><span class="rank num">{% if shown %}{{ e.rank }}{% else %}<span class="visually-hidden">{{ e.rank }}, tied</span>{% endif %}</span>{% if compare %}{{ move(e.rank, e.last_rank if e.last_rank is defined else none) }}{% endif %}</div></td>

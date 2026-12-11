@@ -1,0 +1,49 @@
+import datetime
+
+import pytest
+
+from maloja import malojatime, thirdparty
+from maloja.database import sqldb
+from test_server import admin_cookie, get
+
+
+def month_start(months_ago):
+	today = datetime.date.today().replace(day=1)
+	year, month = divmod(today.year * 12 + today.month - 1 - months_ago, 12)
+	return int(datetime.datetime(year, month + 1, 2, 12, tzinfo=malojatime.TIMEZONE).timestamp())
+
+
+@pytest.fixture
+def artist_page(db, monkeypatch):
+	# a peak 8 months ago led by "Early Hit" and a bigger one 2 months ago led by "Late Hit"; Filler is played first in both
+	from maloja.server import webserver
+
+	monkeypatch.setitem(thirdparty.services, "metadata", [])
+	plays = {8: {"Filler": 1, "Early Hit": 5}, 7: {"Filler": 1}, 5: {"Filler": 1}, 4: {"Filler": 1}, 2: {"Filler": 2, "Late Hit": 9}, 1: {"Filler": 1}}
+	minute = 0
+	for months_ago, tracks in plays.items():
+		for title, n in tracks.items():
+			for _ in range(n):
+				minute += 1
+				timestamp = month_start(months_ago) + minute * 60
+				malojatime.register_scrobbletime(timestamp)
+				sqldb.add_scrobble({"time": timestamp, "track": {"artists": ["Ines Morel"], "title": title}, "origin": "client:test", "rawscrobble": None})
+
+	def page(cookie=None):
+		status, _, body = get(webserver, "/artist?artist=Ines+Morel", cookie=cookie)
+		assert status == 200, body
+		return body
+
+	return page
+
+
+def test_peaks_are_named_after_the_most_played_track(artist_page):
+	peaks = artist_page().split('<ul class="summits"')[1].split("</ul>")[0]
+	assert ">Late Hit<" in peaks
+	assert ">Early Hit<" in peaks
+
+
+@pytest.mark.parametrize("admin", [False, True], ids=["public", "admin"])
+def test_only_admins_can_drop_a_new_picture(artist_page, admin):
+	body = artist_page(admin_cookie() if admin else None)
+	assert ('class="portrait changeable-image" data-uploader="b64=>upload(' in body) == admin

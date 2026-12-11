@@ -1,0 +1,27 @@
+{# the last four days with plays, as day strips. Set by the includer: days_filter, days_show_artist #}
+{% import 'snippets/ui.jinja' as ui with context %}
+
+{% set recent = dbc.get_scrobbles(days_filter, {'timerange': malojatime.alltime()}, {'perpage': 120, 'page': 0}) %}
+{% set g = namespace(days=[], key=None, full=False) %}
+{% for s in recent %}
+	{% set dto = malojatime.datetime.fromtimestamp(s.time, tz=malojatime.TIMEZONE) %}
+	{% set k = dto.strftime('%Y-%m-%d') %}
+	{% if k != g.key and not g.full %}
+		{% if g.days | length >= 4 %}{% set g.full = True %}{% else %}
+		{% if g.days.append({'date': dto, 'scrobbles': []}) %}{% endif %}
+		{% set g.key = k %}{% endif %}
+	{% endif %}
+	{% if not g.full and k == g.key %}{% if g.days[-1].scrobbles.append(s) %}{% endif %}{% endif %}
+{% endfor %}
+
+<section class="block" aria-labelledby="days-title">
+	<div class="block-head">
+		<h2 id="days-title">Last played</h2>
+		<a class="note" href="{{ mlj_uri.create_uri('/scrobbles', days_filter) }}">Every play</a>
+	</div>
+	<div class="diary in-entity">
+	{% for day in g.days %}
+		{{ ui.day(day.date, day.scrobbles, malojatime.day_from_timestamp(day.scrobbles[0].time), day.date.strftime('%A'), 'aday-' ~ loop.index, heading='h3', show_artist=days_show_artist) }}
+	{% endfor %}
+	</div>
+</section>

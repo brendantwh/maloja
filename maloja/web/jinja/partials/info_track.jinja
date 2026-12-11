@@ -1,49 +1,25 @@
+{# a track's header: the cover (drop an image on it in admin mode), the artists, the title, its album and the facts #}
 {% import 'snippets/links.jinja' as links %}
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% set track = filterkeys.track %}
 {% set info = dbc.track_info({'track':track}) %}
 {% set encodedtrack = mlj_uri.uriencode({'track':track}) %}
 
-{% import 'partials/awards_track.jinja' as awards with context %}
-
-<table class="top_info">
-	<tr>
-		<td class="image">
-			{% if adminmode %}
-			<div
-				class="shiny alwaysshiny changeable-image" data-uploader="b64=>upload('{{ encodedtrack }}',b64)"
-				style="background-image:url('{{ images.get_track_image(info.track) }}');"
-				title="Drag & Drop to upload new image"
-			></div>
-			{% else %}
-			<div class="shiny alwaysshiny" style="background-image:url('{{ images.get_track_image(track) }}');">
-			</div>
-			{% endif %}
-		</td>
-		<td class="text">
-			<span>{{ links.links(track.artists) }}</span><br/>
-			{% if condensed %}<a href="/track?{{ encodedtrack }}">{% endif %}
-			<h1 id="main_entity_name" class="headerwithextra">{{ info.track.title | e }}</h1>
-			{%- if condensed -%}</a>{% endif %}
-				{% if info.position %}<span class="rank"><a href="/charts_tracks?max=100">#{{ info.position }}</a></span>{% endif %}
-				<br/>
-				{% if info.track.album %}
-				from {{ links.link(info.track.album) }}<br/>
-				{% endif %}
-
-			<p class="stats">
-				{% if adminmode %}<button type="button" onclick="scrobbleThisTrack()">Scrobble now</button>{% endif %}
-				<a href="{{ mlj_uri.create_uri("/scrobbles",filterkeys) }}">{{ info['scrobbles'] }} Scrobbles</a>
-			</p>
-
-
-
-
-
-			{{ awards.medals(info) }}
-			{{ awards.topweeks(info) }}
-
-
-		</td>
-	</tr>
-</table>
+<section class="entity-head" aria-labelledby="main_entity_name">
+	<div class="portrait{{ ' changeable-image' if adminmode }}"{% if adminmode %} data-uploader="b64=>upload('{{ encodedtrack }}',b64)" title="Drop an image here to replace this one"{% endif %}>
+		{{ ui.cover(images.get_track_image(info.track), info.track.title, 240, has_art=images.has_image(track=info.track), eager=true, high=true) }}
+	</div>
+	<div class="ident">
+		<p class="over">{{ links.links(track.artists) }}</p>
+		<h1 id="main_entity_name">{{ info.track.title | e }}</h1>
+		{% if info.track.album %}<p class="sub">From {{ links.link(info.track.album) }}</p>{% endif %}
+		<dl class="facts">
+			{% if info.position %}<div><dt>All-time rank</dt><dd class="num"><a href="/charts_tracks?max=100">No. {{ info.position }}</a></dd></div>{% endif %}
+			<div><dt>Plays</dt><dd class="num"><a href="{{ mlj_uri.create_uri('/scrobbles',filterkeys) }}">{{ ui.fmt(info['scrobbles']) }}</a></dd></div>
+			{% if info.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num"><a href="/performance?{{ encodedtrack }}&amp;step=week">{{ info.topweeks }}</a></dd></div>{% endif %}
+			{% if info.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(info.certification) }}</dd></div>{% endif %}
+		</dl>
+		{% if adminmode %}<p class="actions"><button type="button" class="button" onclick="scrobbleThisTrack()">Scrobble now</button></p>{% endif %}
+	</div>
+</section>

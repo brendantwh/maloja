@@ -1,10 +1,16 @@
+{# a track: its honours, its plays per month, its rank by year and the last days you played it #}
 {% extends "abstracts/base.jinja" %}
-{% block title %}Maloja - {{ info.track.title }}{% endblock %}
-
 {% import 'snippets/links.jinja' as links %}
+{% import 'partials/awards_track.jinja' as awards with context %}
+
+{% set track = filterkeys.track %}
+{% set info = dbc.track_info({'track':track}) %}
+{% set encodedtrack = mlj_uri.uriencode({'track':track}) %}
+
+{% block title %}{{ info.track.title }}, Maloja{% endblock %}
+{% block description %}{{ info.track.title }} by {{ info.track.artists | join(', ') }}: {{ '{:,}'.format(info.scrobbles) }} plays, honours and plays over time.{% endblock %}
 
 {% block scripts %}
-	<script src="/statselect.js?v={{ asset_version }}"></script>
 	<script>
 		function scrobbleThisTrack() {
 		    var payload = {
@@ -15,18 +21,6 @@
             neo.xhttprequest("/apis/mlj_1/newscrobble",data=payload,method="POST",callback=notifyCallback,json=true).then(response=>{window.location.reload()});
 		}
 	</script>
-{% endblock %}
-
-{% set track = filterkeys.track %}
-{% set info = dbc.track_info({'track':track}) %}
-
-{% set initialrange ='month' %}
-
-
-{% set encodedtrack = mlj_uri.uriencode({'track':track}) %}
-
-{% block custombodyclasses %}
-    {% if info.certification %}certified certified_{{ info.certification }}{% endif %}
 {% endblock %}
 
 {% block icon_bar %}
@@ -62,85 +56,34 @@
 	const entity_name = {{ track.title | tojson }};
 </script>
 
-
-{% import 'partials/awards_track.jinja' as awards %}
-
-
 {% include 'partials/info_track.jinja' %}
 
+{% if info['scrobbles'] > 0 %}
 
-<table class="twopart">
+{{ awards.honours(info) }}
 
-	<tr>
-		<td>
-			<h2 class="headerwithextra"><a href='{{ mlj_uri.create_uri("/pulse",filterkeys) }}'>Pulse</a></h2>
-			<br/>
-			{% for r in xranges %}
-			<span
-				onclick="showStatsManual('pulseperformancecombined','{{ r.identifier }}')"
-				class="stat_selector_pulseperformancecombined selector_pulseperformancecombined_{{ r.identifier }}"
-				style="{{ 'opacity:0.5;' if initialrange==r.identifier else '' }}">
-				{{ r.localisation }}
-			</span>
-			{% if not loop.last %}|{% endif %}
-			{% endfor %}
+<section class="block" aria-labelledby="ridge-title">
+	<div class="block-head">
+		<h2 id="ridge-title">Plays per month</h2>
+		<p class="note"><a href='{{ mlj_uri.create_uri("/pulse",filterkeys) }}'>Pulse</a> <a href='{{ mlj_uri.create_uri("/performance",filterkeys) }}'>Performance</a></p>
+	</div>
+	{% with peaks_filter = {'track': track}, peaks_name = info.track.title, name_peaks = false %}
+	{% include 'partials/entity_peaks.jinja' %}
+	{% endwith %}
+	{% with run_filter = {'track': track}, run_chart = '/charts_tracks' %}
+	{% include 'partials/entity_run.jinja' %}
+	{% endwith %}
+</section>
 
-      		<br/><br/>
-
-			{% for r in xranges %}
-
-			<span
-				class="stat_module_pulseperformancecombined pulseperformancecombined_{{ r.identifier }}"
-				style="{{ 'display:none;' if initialrange!=r.identifier else '' }}"
-				>
-
-			{% with limitkeys={"since":r.firstrange},delimitkeys={'step':r.identifier,'trail':1} %}
-			{% include 'partials/pulse.jinja' %}
-			{% endwith %}
-			</span>
-
-			{% endfor %}
-		</td>
-		<td>
-			<!-- We use the same classes / function calls here because we want it to switch together with pulse -->
-			<h2 class="headerwithextra"><a href='{{ mlj_uri.create_uri("/performance",filterkeys) }}'>Performance</a></h2>
-			<br/>
-			{% for r in xranges %}
-				<span
-					onclick="showStatsManual('pulseperformancecombined','{{ r.identifier }}')"
-					class="stat_selector_pulseperformancecombined selector_pulseperformancecombined_{{ r.identifier }}"
-					style="{{ 'opacity:0.5;' if initialrange==r.identifier else '' }}">
-					{{ r.localisation }}
-				</span>
-				{% if not loop.last %}|{% endif %}
-			{% endfor %}
-
-      		<br/><br/>
-
-			{% for r in xranges %}
-
-			<span
-				class="stat_module_pulseperformancecombined pulseperformancecombined_{{ r.identifier }}"
-				style="{{ 'display:none;' if initialrange!=r.identifier else '' }}"
-				>
-
-			{% with limitkeys={"since":r.firstrange},delimitkeys={'step':r.identifier,'trail':1} %}
-			{% include 'partials/performance.jinja' %}
-			{% endwith %}
-			</span>
-
-			{% endfor %}
-
-		</td>
-	</tr>
-</table>
-
-
-<h2><a href='{{ mlj_uri.create_uri("/scrobbles",filterkeys) }}'>Last Scrobbles</a></h2>
-
-{% with amountkeys = {"perpage":16,"page":0} %}
-{% include 'partials/scrobbles.jinja' %}
+{% with days_filter = filterkeys, days_show_artist = true %}
+{% include 'partials/entity_days.jinja' %}
 {% endwith %}
 
+{% else %}
+<section class="block empty">
+	<h2>No plays yet</h2>
+	<p>{{ info.track.title | e }} shows up in the charts after the first scrobble.</p>
+</section>
+{% endif %}
 
 {% endblock %}
