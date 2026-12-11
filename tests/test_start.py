@@ -49,8 +49,11 @@ def test_long_day_stops_after_24_frames(home):
 	assert "and 2 more" in body
 
 
-def test_track_without_art_shows_its_title(home):
+@pytest.mark.parametrize("fancy", [False, True], ids=["title", "fancy-placeholder"])
+def test_track_without_art_shows_its_title(home, settings, fancy):
+	# with fancy placeholder art on, /image serves a generated picture, so the page asks for it instead
 	scrobble, page = home
+	settings(FANCY_PLACEHOLDER_ART=fancy)
 	scrobble(1, "Nachtzug")
 	track_id = sqldb.get_track_id({"artists": ["Bruno Kastell"], "title": "Nachtzug"})
 	images.set_image_in_cache(url=None, track_id=track_id)
@@ -58,4 +61,4 @@ def test_track_without_art_shows_its_title(home):
 		body = page()
 	finally:
 		images.remove_image_from_cache(track_id=track_id)
-	assert '<span class="print type" aria-hidden="true"><span>Nachtzug</span></span>' in body
+	assert ('<span class="print type" aria-hidden="true"><span>Nachtzug</span></span>' in body) != fancy

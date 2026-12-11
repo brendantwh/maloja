@@ -270,7 +270,10 @@ def get_album_image(album=None,album_id=None):
 
 # whether a page can show artwork for this entity: False only when the cache knows there is none,
 # so the page shows the title instead of a placeholder. Not looked up yet counts as artwork.
+# With fancy placeholder art on, /image always has a picture to serve, so there is always artwork.
 def has_image(track=None,artist=None,album=None):
+	if malojaconfig["FANCY_PLACEHOLDER_ART"]:
+		return True
 	if artist is not None:
 		return _cached_state(artist_id=database.sqldb.get_artist_id(artist,create_new=False)) is not False
 	if album is not None:
