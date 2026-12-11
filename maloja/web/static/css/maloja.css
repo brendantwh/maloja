@@ -6,6 +6,20 @@
 /* Hallmark · waive 24b · off-scale values sit only in admin.css · the Library's dense rule, alias and reparse lists keep tight paddings, tools read at a glance that the 4px scale would loosen */
 /* Hallmark · dismissed 23 · the accent numeral is the No. 1 lockup's single figure in the home margin, the page's one display use of the magenta, as DESIGN.md sets it */
 /* Hallmark · dismissed F4 · one primary look, .button; button.warning is a legacy rule for the old admin bodies and goes with them */
+/* Hallmark · dismissed F6 · .number-one.wide .top-title holds the name of the No. 1 track, artist or album, words rather than a figure that compares */
+/* Hallmark · dismissed F7 · every pill is a control (the skip link, the nav and Admin links, the icon buttons, range and page links); the shared recipe on input selectors is one role, the text fields of the admin forms */
+/* Hallmark · dropped /scrobbles?in=, /charts_tracks?in=, /charts_albums?in=, /charts_artists?in=, /pulse?trail=1&step=month, title=Sunday+Rice, startpage.css · the start page's Featured module, 12-year Pulse, chart modules and cover mosaics, approved by the owner; the range totals moved to /scrobbles and the chart sits in the home margin */
+/* Hallmark · dropped /scrobbles?artist=, /scrobbles?albumartist=, /scrobbles?trackartist= · the per-period links of the entity pages' inline pulse and performance tables, which live on /pulse and /performance, and the artist charts' "alone" link where it equals the total */
+/* Hallmark · dropped theme, charts_display_tiles, show_play_number_on_tiles · settings the owner removed, with their fields and handlers on the settings page; the redesign has no themes and no tiles */
+/* Hallmark · dropped lazyload17-8-2.min.js · images load with loading="lazy" now */
+/* Hallmark · dropped left-side, right-side, notch, settingsicon, showcase_container, start_page_module_, Layer_1 · ids of the old footer, gear icon, album showcase, start page modules and cert icon, replaced by the masthead, footer, Admin link and the new sections */
+/* Hallmark · dropped in=2026/12/9 · not a loss: the before record was taken on 9 December, and the links to today's period carry today's date */
+/* Hallmark · dropped deleteScrobble(, reparseScrobble( · the entity and start pages' scrobble lists became day strips, and reparse and delete live on /scrobbles; nine more there belong to scrobbles of 9 December that are no longer in the dev data */
+/* Hallmark · dropped showStatsManual(, statselect.js · the range tabs that switched embedded pulse and performance tables; those tables left the entity pages and the ranges are links now */
+/* Hallmark · dropped /album? · not a loss: the old album links carried a trailing newline from the links.url macro, and the same links are trimmed now */
+/* Hallmark · dropped startpage · the old start page's grid id; the new home page is the diary */
+/* Hallmark · dropped &step=week · not a loss: the weeks-at-No.-1 links to /performance are the same, written with &amp; now where the old pages wrote a raw & */
+/* Hallmark · dropped datechange.js · already unused before the redesign (no page had its date fields), deleted as the owner approved */
 /* Hallmark · dropped the About page's three shields.io badge images · they came from an outside server and left the links empty when it was out of reach; the GitHub, PyPI and Docker links stay as text */
 /* Hallmark · dismissed F1 · the straight quote is in a track title from the scrobble database, the owner's data rather than copy */
 
