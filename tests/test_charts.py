@@ -50,3 +50,15 @@ def test_number_one_plays_link_to_its_scrobbles(chart):
 	# the old ranking linked every play count, the No. 1's included, to those scrobbles
 	lockup = chart.split('<article class="number-one wide">')[1].split("</article>")[0]
 	assert re.search(r'<dt>Plays</dt><dd class="num"><a href="/scrobbles\?trackartist=Bruno\+Kastell&amp;title=Track\+A&amp;in=[^"]+">4</a>', lockup)
+
+
+@pytest.mark.parametrize("period", ["week", "alltime"])
+def test_certification_counts_every_play(chart, settings, period):
+	# Track C has 3 plays this week and 4 in all; at 4 for Gold it is Gold on the weekly chart too
+	from maloja.server import webserver
+
+	settings(SCROBBLES_GOLD=4)
+	status, _, body = get(webserver, f"/charts_tracks?in={period}")
+	assert status == 200, body
+	row = ranking(body).split(">Track C</a>")[1].split("</td>")[0]
+	assert "cert-gold" in row

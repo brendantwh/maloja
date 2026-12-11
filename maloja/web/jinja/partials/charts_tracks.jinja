@@ -27,9 +27,12 @@
 	{% endif %}
 {% endif %}
 
-{# certifications count every play of a track, whatever the period #}
+{# certifications count every play of a track, whatever the period. An all-time list already has
+   those counts, so the whole library's chart is only worked out for a shorter period #}
 {% set allplays = {} %}
+{% if limitkeys.timerange and not limitkeys.timerange.unlimited() %}
 {% for t in dbc.get_charts_tracks({},{'timerange':malojatime.alltime()}) %}{% if allplays.update({t.track_id: t.scrobbles}) %}{% endif %}{% endfor %}
+{% endif %}
 
 {% set firstindex = amountkeys.page * amountkeys.perpage %}
 {% set lastindex = firstindex + amountkeys.perpage %}
