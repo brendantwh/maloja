@@ -619,7 +619,7 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 	.nav a, .admin { min-height: 44px; padding-inline: var(--space-xs); }
 	.nav { width: calc(100% + 2 * var(--space-xs)); margin-inline: calc(-1 * var(--space-xs)); gap: 0; justify-content: space-between; }
 	.search input { min-height: 44px; }
-	.clickable_icon { min-width: 44px; min-height: 44px; }
+	.clickable_icon, .ranking .c-admin .clickable_icon, table.plays .clickable_icon { min-width: 44px; min-height: 44px; }
 	.ranges a { min-height: 40px; }
 	.frames { gap: var(--space-sm) var(--space-2xs); }
 	.frame:not(.s2, .s3) .print.type { padding: var(--space-2xs); }
