@@ -101,9 +101,9 @@
 		{%- if counts.update({key: counts.get(key, 0) + 1}) -%}{%- endif -%}
 		{%- set img = images.get_track_image(s.track) -%}
 		{%- if f.frames and f.last == img -%}
-			{%- if f.frames[-1].update({'n': f.frames[-1].n + 1}) -%}{%- endif -%}
+			{%- if f.frames[-1].update({'n': f.frames[-1].n + 1, 'mixed': f.frames[-1].mixed or s.track != f.frames[-1].track}) -%}{%- endif -%}
 		{%- else -%}
-			{%- if f.frames.append({'img': img, 'track': s.track, 'n': 1, 'start': s.time}) -%}{%- endif -%}
+			{%- if f.frames.append({'img': img, 'track': s.track, 'n': 1, 'start': s.time, 'mixed': false}) -%}{%- endif -%}
 			{%- set f.last = img -%}
 		{%- endif -%}
 	{%- endfor -%}
@@ -123,7 +123,8 @@
 				{%- for fr in shown %}
 				{%- set t0 = malojatime.datetime.fromtimestamp(fr.start, tz=malojatime.TIMEZONE).strftime('%H:%M') %}
 				{%- set album = fr.track.album %}
-				{%- set merged_album = album and fr.n > 1 %}
+				{#- one frame of different tracks is an album played through; one track over and over stays that track #}
+				{%- set merged_album = album and fr.mixed %}
 				<li>
 					<a class="frame{{ ' s3' if fr.n >= 5 else (' s2' if fr.n >= 2 else '') }}"
 						href="{% if merged_album %}{{ links.url(album) | trim }}{% else %}{{ links.url(fr.track) | trim }}{% endif %}">

@@ -13,8 +13,11 @@ def home(db, monkeypatch):
 	monkeypatch.setitem(thirdparty.services, "metadata", [])
 	midnight = malojatime.today().first_stamp()
 
-	def scrobble(minute, title, artist="Bruno Kastell"):
-		sqldb.add_scrobble({"time": midnight + minute * 60, "track": {"artists": [artist], "title": title}, "origin": "client:test", "rawscrobble": None})
+	def scrobble(minute, title, artist="Bruno Kastell", album=None):
+		track = {"artists": [artist], "title": title}
+		if album:
+			track["album"] = {"albumtitle": album, "artists": [artist]}
+		sqldb.add_scrobble({"time": midnight + minute * 60, "track": track, "origin": "client:test", "rawscrobble": None})
 
 	def page():
 		status, _, body = get(webserver, "/")
@@ -38,6 +41,20 @@ def test_plays_in_a_row_share_one_frame(home):
 	body = page()
 	assert body.count('<a class="frame') == 1
 	assert "&times;3" in body
+
+
+@pytest.mark.parametrize("titles, caption", [
+	(["Nachtzug", "Nachtzug", "Nachtzug"], "Nachtzug"),
+	(["Nachtzug", "Gleis 4", "Nachtzug"], "Ostbahnhof"),
+], ids=["track-on-repeat", "album-played-through"])
+def test_merged_frame_is_named_for_what_was_played(home, titles, caption):
+	# a run of plays sharing the album's cover is the album only when it holds more than one track
+	scrobble, page = home
+	for minute, title in enumerate(titles, start=1):
+		scrobble(minute, title, album="Ostbahnhof")
+	body = page()
+	assert body.count('<a class="frame') == 1
+	assert f'<span class="cap">{caption} <span class="by">' in body
 
 
 def test_long_day_stops_after_24_frames(home):
