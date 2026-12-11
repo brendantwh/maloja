@@ -66,6 +66,8 @@ def test_page_renders(site, path, admin):
 	status, _, body = get(webserver, path, cookie=admin_cookie if admin else None)
 	assert status == 200, body
 	assert LOGIN_FORM not in body
+	# the shell holds the one main landmark; a page body must not open a second
+	assert body.count("<main") == 1
 
 
 def test_home_screen_app_files_are_served(site):

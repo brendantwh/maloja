@@ -163,7 +163,8 @@
 	const hint = story.querySelector('.story-hint');
 	const prevButton = story.querySelector('[data-story-prev]');
 	const nextButton = story.querySelector('[data-story-next]');
-	const behind = [root, document.getElementById('footer'), document.getElementById('icon_bar')].filter(Boolean);
+	// everything of the page shell the story covers: the skip link, the masthead, the admin icons and the footer
+	const behind = [root, document.querySelector('.skip'), document.querySelector('.mast'), document.getElementById('icon_bar'), document.getElementById('footer')].filter(Boolean);
 	let current = 0, opener = null;
 
 	function show(i) {

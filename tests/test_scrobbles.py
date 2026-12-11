@@ -44,6 +44,6 @@ def test_admin_confirm_buttons_sit_four_levels_under_their_row(scrobbles):
 
 def test_scrobbles_page_shows_the_totals_for_each_period(scrobbles):
 	body = scrobbles()
-	totals = body.split('<dl class="totals">')[1].split("</dl>")[0]
+	totals = body.split('<dl class="range-totals">')[1].split("</dl>")[0]
 	assert "<a href='/scrobbles?in=day'>2</a>" in totals
 	assert "<a href='/scrobbles?in=alltime'>3</a>" in totals

@@ -27,7 +27,7 @@
 </section>
 
 {% if not filterkeys %}
-<dl class="totals">
+<dl class="range-totals">
 	{% for range in xcurrent %}
 	<div><dt>{{ range.localisation }}</dt><dd class="num"><a href='/scrobbles?in={{ range.identifier }}'>{{ ui.fmt(dbc.get_scrobbles_num({'timerange':range.range})) }}</a></dd></div>
 	{% endfor %}
