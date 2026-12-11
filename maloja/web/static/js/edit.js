@@ -374,18 +374,22 @@ function toggleMergeIcons(element) {
 	disableBlockedIcons(element);
 }
 
-document.addEventListener('DOMContentLoaded',function(){
-	var listrows = document.getElementsByClassName('listrow');
+function initEditState(root) {
+	var listrows = root.getElementsByClassName('listrow');
 	for (var row of listrows) {
 		toggleAssociationIcons(row);
 		toggleMergeIcons(row); //just for the coloring, no icons
 	}
-	var topbars = document.getElementsByClassName('iconsubset');
+	var topbars = root.getElementsByClassName('iconsubset');
 	for (var bar of topbars) {
 		toggleAssociationIcons(bar);
 		toggleMergeIcons(bar);
 	}
-})
+}
+
+document.addEventListener('DOMContentLoaded',function(){ initEditState(document); })
+// swap.js replaced part of the page with fresh rows
+document.addEventListener('maloja:swapped',function(evt){ initEditState(evt.detail); })
 
 
 

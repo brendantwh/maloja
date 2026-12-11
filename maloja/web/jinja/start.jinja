@@ -74,7 +74,7 @@
 		<p class="more"><a href="/scrobbles">Every scrobble, newest first</a></p>
 	</section>
 
-	<aside class="margin" aria-labelledby="chart-title">
+	<aside class="margin" id="margin" data-swap aria-labelledby="chart-title">
 		<div class="margin-head">
 			<h2 id="chart-title"><a href="{{ ui.range_url('/charts_' ~ kind, thisrange) }}">{{ kindnames[kind] }}</a></h2>
 			<p class="period">{{ period }}</p>

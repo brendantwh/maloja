@@ -153,6 +153,8 @@ svg { fill: currentColor; }
 .ranges a:hover { border-color: var(--color-muted); text-decoration: none; }
 .ranges a:active { background: var(--color-paper-2); }
 .ranges a[aria-current="page"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+/* swap.js is fetching the switched chart or period */
+[data-swap][aria-busy="true"] { cursor: progress; }
 
 /* ---------- covers ---------- */
 .print { display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-art); background: var(--color-paper-3); }

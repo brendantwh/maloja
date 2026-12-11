@@ -1,4 +1,5 @@
 {% extends "abstracts/base.jinja" %}
+{% set swap_main = true %}
 {% set kind = 'tracks' %}
 {% set charts = dbc.get_charts_tracks(filterkeys,limitkeys) %}
 {% set toppage = mlj_uri.create_uri('/top_tracks', filterkeys) if filterkeys else '/top_tracks' %}

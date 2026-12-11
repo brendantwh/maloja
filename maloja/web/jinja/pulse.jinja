@@ -1,5 +1,6 @@
 {# plays per period, for everything or for one artist, track or album #}
 {% extends "abstracts/base.jinja" %}
+{% set swap_main = true %}
 {% import 'snippets/filterdescription.jinja' as filterdesc %}
 
 {% set heading = malojatime.delimit_desc_p(delimitkeys) ~ ' pulse' %}

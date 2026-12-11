@@ -1,5 +1,6 @@
 {# every scrobble, newest first and grouped by day, with the play totals for the current periods #}
 {% extends "abstracts/base.jinja" %}
+{% set swap_main = true %}
 {% import 'snippets/filterdescription.jinja' as filterdesc %}
 {% import 'snippets/pagination.jinja' as pagination %}
 {% import 'snippets/ui.jinja' as ui with context %}

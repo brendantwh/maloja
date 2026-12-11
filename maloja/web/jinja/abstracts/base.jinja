@@ -36,6 +36,7 @@
 		<script src="/upload.js?v={{ asset_version }}" defer></script>
 		<script src="/notifications.js?v={{ asset_version }}" defer></script>
 		<script src="/edit.js?v={{ asset_version }}" defer></script>
+		<script src="/swap.js?v={{ asset_version }}" defer></script>
 
 		{% block scripts %}{% endblock %}
 
@@ -79,7 +80,7 @@
 
 		<div id="icon_bar" class="container icon-bar">{% block icon_bar %}{% endblock %}</div>
 
-		<main id="main" class="container">
+		<main id="main" class="container"{% if swap_main %} data-swap{% endif %}>
 		{% block content %}{% endblock %}
 		</main>
 

@@ -1,5 +1,6 @@
 {# the rank of one artist, track or album in each period's chart #}
 {% extends "abstracts/base.jinja" %}
+{% set swap_main = true %}
 {% import 'snippets/filterdescription.jinja' as filterdesc %}
 
 {% set heading = malojatime.delimit_desc_p(delimitkeys) ~ ' performance' %}
