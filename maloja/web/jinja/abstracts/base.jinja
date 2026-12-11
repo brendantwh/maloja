@@ -36,16 +36,6 @@
 		<script src="/upload.js?v={{ asset_version }}" defer></script>
 		<script src="/notifications.js?v={{ asset_version }}" defer></script>
 		<script src="/edit.js?v={{ asset_version }}" defer></script>
-		<script>
-		const defaultpicks = {
-			topartists: '{{ settings["DEFAULT_RANGE_STARTPAGE"] }}',
-			toptracks: '{{ settings["DEFAULT_RANGE_STARTPAGE"] }}',
-			topalbums: '{{ settings["DEFAULT_RANGE_STARTPAGE"] }}',
-			pulse: '{{ settings["DEFAULT_RANGE_STARTPAGE"] }}',
-			pulseperformancecombined: '{{ settings["DEFAULT_RANGE_STARTPAGE"] }}',
-			featured: 'artist'
-		}
-		</script>
 
 		{% block scripts %}{% endblock %}
 
@@ -90,28 +80,7 @@
 		<div id="icon_bar" class="container icon-bar">{% block icon_bar %}{% endblock %}</div>
 
 		<main id="main" class="container">
-		{% block content %}
-
-		<table class="top_info">
-			<tr>
-				<td class="image">
-					<div style="background-image:url('{% block imageurl %}/favicon.png{% endblock %}')"></div>
-				</td>
-				<td class="text">
-					<h1>{% block heading %}{% endblock %}</h1><br/>
-
-
-					{% block top_info %}
-
-					{% endblock %}
-				</td>
-			</tr>
-		</table>
-
-			{% block maincontent %}
-
-			{% endblock %}
-		{% endblock %}
+		{% block content %}{% endblock %}
 		</main>
 
 		<footer id="footer" class="foot">
@@ -132,10 +101,5 @@
 		</div>
 
 
-    <!-- Load script as late as possible so DOM renders first -->
-    <script src="/lazyload17-8-2.min.js?v={{ asset_version }}"></script>
-    <script>
-        var lazyLoadInstance = new LazyLoad({});
-    </script>
 	</body>
 </html>

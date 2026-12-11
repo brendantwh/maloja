@@ -6,8 +6,8 @@ This is the working plan for the full UI redesign of Maloja's web frontend (`mal
 
 - **Branch:** `feature/frontend-redesign`, branched from `master` at `b23f64f`. Worktree: `~/Projects/_worktrees/maloja/feature-frontend-redesign` (the main checkout is `~/Projects/maloja`).
 - **Done and committed:** the design (`DESIGN.md`), its tokens (`maloja/web/static/css/tokens.css`), the bundled fonts (`maloja/web/static/fonts/`, Martian Grotesk and Martian Mono, OFL), the approved prototype D as a live reference (section 4), dev tooling in `dev/redesign/`, and this plan.
-- **Built and committed:** steps 1 to 5 of section 9 (with 4a), plus two fixes found on the way: the error page needs `request` for its admin footer, and dev mode now sends `no-cache` for static files, so CSS edits show without a restart.
-  - The old page bodies still render under the new shell, styled by the LEGACY section of `maloja.css`. Each later step deletes the legacy rules its pages no longer need.
+- **Built and committed:** steps 1 to 11 of section 9 (with 4a), plus two fixes found on the way: the error page needs `request` for its admin footer, and dev mode now sends `no-cache` for static files, so CSS edits show without a restart.
+  - Every page is rebuilt; the LEGACY section of `maloja.css` is gone, leaving a short section for the admin pages' plain controls.
 - **Left uncommitted in the worktree on purpose** (an attempt to clean them up was blocked by a safety check; decide what to do with them):
   - `maloja/pkg_global/conf.py` and `settings.md` add the `startpage_days` setting (exactly the change step 4 needs, section 7). Keep it for step 4, or `git checkout --` both and redo it there.
   - `maloja/web/jinja/proto_{a,b,c}_*.jinja` and `maloja/web/static/css/proto_{a,b,c}.css`: the rejected prototypes. The owner approved deleting them; they are untracked, so `rm` them.

@@ -2,8 +2,8 @@
  * paper: oklch(97.2% 0.006 250) cool sheet · accent: oklch(55% 0.23 332) hot magenta, the No. 1, today and the current selection · faces: Martian Grotesk (OFL, bundled) in three widths, compressed 75 for ranks and titles, expanded 150 for section heads, normal 100 for text, plus Martian Mono for counts and times; an instance may swap in a licensed family through custom css
  * nav: masthead, wordmark and four sections over a heavy ink rule, search and admin at the right · footer: a heavy rule and a few links · signature: the day strip beside the No. 1 lockup (home page) · states: full, empty, no art
  * axes: light/display-condensed/chromatic-magenta · posture: restrained, plus honour tokens (gold, platinum, diamond, silver, bronze) for certifications and medals · modes: light+dark · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the pages still carry their old bodies under the new shell; each later step replaces one group of pages and deletes its legacy rules */
-/* Hallmark · waive 24b · off-scale values sit below the LEGACY marker and in admin.css · the old bodies keep their spacing until their step rebuilds them, and the Library's dense rule, alias and reparse lists keep tight paddings for tools read at a glance */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the admin pages are dense tool screens rather than composed ones; they share the shell, tokens and controls and keep their own layouts */
+/* Hallmark · waive 24b · off-scale values sit only in admin.css · the Library's dense rule, alias and reparse lists keep tight paddings, tools read at a glance that the 4px scale would loosen */
 /* Hallmark · dismissed 23 · the accent numeral is the No. 1 lockup's single figure in the home margin, the page's one display use of the magenta, as DESIGN.md sets it */
 /* Hallmark · dismissed F4 · one primary look, .button; button.warning is a legacy rule for the old admin bodies and goes with them */
 /* Hallmark · dropped the About page's three shields.io badge images · they came from an outside server and left the links empty when it was out of reach; the GitHub, PyPI and Docker links stay as text */
@@ -655,107 +655,30 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 }
 
 
-/* ==========================================================================
-   LEGACY: the old page bodies, still rendering inside the new shell.
-   Their colours and faces now come from the tokens. Each later step of the
-   redesign replaces a group of pages and deletes the rules here it no longer
-   needs; the old variable names below go with the last of them.
-   ========================================================================== */
-
-:where(:root) {
-	--base-color: var(--color-paper);
-	--base-color-dark: var(--color-paper-2);
-	--base-color-light: var(--color-paper-3);
-	--base-color-accent: var(--color-paper-2);
-	--base-color-accent-dark: var(--color-paper-3);
-	--base-color-accent-light: var(--color-rule);
-	--text-color: var(--color-ink);
-	--text-color-secondary: var(--color-ink-2);
-	--text-color-tertiary: var(--color-muted);
-	--text-color-focus: var(--color-accent);
-	--ctrl-element-color-bg: var(--color-paper-2);
-	--ctrl-element-color-main: var(--color-bar);
-	--ctrl-element-color-focus: var(--color-accent);
-	--button-color-bg: var(--color-ink);
-	--button-color-fg: var(--color-paper);
-	--button-color-bg-focus: var(--color-accent);
-	--button-color-fg-focus: var(--color-accent-ink);
-}
-body { --current-bg-color: var(--color-paper); }
-main { padding-block: var(--space-lg); }
-
-/* top info table */
-table.top_info td.image div { margin-right: 20px; margin-bottom: 20px; background-size: cover; background-position: top center; height: 174px; width: 174px; }
-table.top_info td.text { vertical-align: top; }
-table.top_info td.text h1 { display: inline; padding-right: 5px; font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); }
-
+/* ---------- the plain controls of the admin pages and the scrobble prompt ---------- */
+main#main { padding-block: var(--space-lg); }
 a.textlink { color: var(--color-accent); }
 a.hidelink:hover { text-decoration: none; }
+/* a quiet base for text fields, at zero specificity: search, login and the Library set their own */
+:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput) {
+	min-height: 36px; padding: var(--space-2xs) var(--space-sm); border: var(--rule) solid var(--color-rule); border-radius: var(--radius-card);
+	background: var(--color-paper-2); color: var(--color-ink); transition: border-color var(--dur-micro) var(--ease-out);
+}
+:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput):hover { border-color: var(--color-muted); }
+:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: var(--color-ink); background: var(--color-paper); }
+/* addresses and commands in the setup instructions */
+span.stats { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-ink-2); overflow-wrap: anywhere; }
 
-/* inputs */
-input[type="text"], input[type="number"] { background-color: transparent; border: 0; border-bottom: 1px solid var(--color-ink); color: var(--color-ink); }
-input:focus { background-color: var(--color-paper-2); }
-input[type="date"] { background-color: inherit; color: inherit; border: 0; font-family: inherit; font-size: inherit; }
-input#apikey { border: 0; padding: 2px; }
-input.simpleinput { color: var(--color-ink); border: 0; border-bottom: 1px solid var(--color-ink); padding: 2px; background-color: inherit; }
-
-button { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md); border: 0; font-family: inherit; font-size: inherit; font-weight: var(--weight-strong); background-color: var(--button-color-bg); color: var(--button-color-fg); cursor: pointer; border-radius: var(--radius-chip); transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-button:hover { background-color: var(--button-color-bg-focus); color: var(--button-color-fg-focus); }
+button {
+	display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-chip);
+	font-family: inherit; font-size: inherit; font-weight: var(--weight-strong); background-color: var(--color-ink); color: var(--color-paper); cursor: pointer;
+	transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+button:hover { background-color: var(--color-accent); color: var(--color-accent-ink); }
+button:active { background-color: var(--color-ink-2); }
 button.warning { background-color: var(--color-error); color: var(--color-paper); }
 button.warning:hover { background-color: var(--color-ink); color: var(--color-paper); }
 button.locked { background-color: var(--color-paper-3); color: var(--color-muted); cursor: not-allowed; }
 button.smallbutton { min-height: 28px; padding: 0 var(--space-sm); font-size: var(--text-sm); }
-button:active { background-color: var(--color-ink-2); }
 #currentversion.uptodate { color: var(--color-success); }
 #currentversion.outdated { color: var(--color-error); }
-
-
-.stats { color: var(--color-muted); }
-.rank { text-align: right; color: var(--color-muted); }
-.extra { color: var(--color-muted); font-size: 80%; }
-.blocked { opacity: 0.2; cursor: not-allowed; }
-h2.headerwithextra { display: inline-block; padding-right: 5px; margin-bottom: 10px; margin-top: 15px; }
-
-
-/* lists */
-section table.list { max-width: 100%; width: 100%; table-layout: fixed; }
-table.list { border-collapse: collapse; }
-table.list tr { --current-bg-color: transparent; background-color: var(--current-bg-color); height: 1.45em; transition: opacity 2s; }
-table.list tr td { padding: 2px 15px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-table.list tr:nth-child(even) { --current-bg-color: var(--color-paper-2); }
-table.list tr:nth-child(4n) td { border-bottom: 1px solid var(--color-rule); padding-bottom: 1px; }
-table.list tr:nth-child(4n+1) td { border-top: 1px solid var(--color-rule); padding-top: 1px; }
-table.list tr:hover { --current-bg-color: var(--color-paper-3); }
-table.list td.time { width: 9em; color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-sm); }
-table.list td.timerange { width: 9em; }
-table.list tr td.rank { padding-right: 4px; width: 5em; }
-table.list tr td.icon { padding: 0 5px 0 0; width: 20px; }
-table.list td.icon div { width: 20px; height: 20px; background-size: cover; background-position: center; }
-table.list td.artists, table.list td.artist, table.list td.title, table.list td.track { min-width: 500px; max-width: 40em; }
-table.list td.track span.artist_in_trackcolumn, table.list td.album span.artist_in_albumcolumn { color: var(--color-ink-2); }
-table.list td.searchProvider { width: 20px; padding-right: 5px; }
-table.list td.searchProvider svg { height: 17px; }
-table.list td.searchProvider:hover { color: var(--color-accent); }
-table.list td.amount { width: 50px; text-align: right; font-family: var(--font-mono); }
-
-
-/* bars */
-table.list td.bar { width: 400px; }
-table.list td.bar div { background-color: var(--color-bar); height: 20px; position: relative; display: inline-block; margin-bottom: -3px; }
-table.list tr:hover td.bar div { background-color: var(--color-accent); cursor: pointer; }
-table.list td.bar a:nth-child(2) div { opacity: 0.7; }
-table.list td.bar:hover a:nth-child(2) div { background-color: var(--color-bar); }
-table.list td.bar:hover a:nth-child(2) div:hover { background-color: var(--color-accent); }
-
-table.list td.chart { width: 400px; }
-table.list td.chart div {
-	height: 20px; background-color: var(--color-paper-3); border-radius: 0 30px 30px 0;
-	background-image: url("/media/chartpos_normal.png"); background-position: right; background-repeat: no-repeat; background-size: auto 100%; position: relative;
-}
-table.list tr:hover td.chart div { cursor: pointer; }
-table.list tr td.chart div.gold { background-image: url("/media/chartpos_gold.png"); }
-table.list tr td.chart div.silver { background-image: url("/media/chartpos_silver.png"); }
-table.list tr td.chart div.bronze { background-image: url("/media/chartpos_bronze.png"); }
-
-
-
