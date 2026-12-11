@@ -268,6 +268,28 @@ def get_album_image(album=None,album_id=None):
 
 	return f"/image?album_id={album_id}"
 
+# whether a page can show artwork for this entity: False only when the cache knows there is none,
+# so the page shows the title instead of a placeholder. Not looked up yet counts as artwork.
+def has_image(track=None,artist=None,album=None):
+	if artist is not None:
+		return _cached_state(artist_id=database.sqldb.get_artist_id(artist,create_new=False)) is not False
+	if album is not None:
+		return _cached_state(album_id=database.sqldb.get_album_id(album,create_new=False)) is not False
+	# the same fallbacks as get_track_image and image_request: the album's art first if set, then when the track has none
+	if malojaconfig["USE_ALBUM_ARTWORK_FOR_TRACKS"] and track.get("album"):
+		return has_image(album=track["album"])
+	state = _cached_state(track_id=database.sqldb.get_track_id(track,create_new=False))
+	if state is False and track.get("album"):
+		return has_image(album=track["album"])
+	return state is not False
+
+# True if the cache has artwork, False if it has recorded that there is none, None if it doesn't know yet
+def _cached_state(**ids):
+	result = get_image_from_cache(**ids)
+	if result is None:
+		return None
+	return result['value'] is not None
+
 # pages call the get_*_image functions for every image they show, so skip queueing a resolve job
 # (and the database lookup it starts with) for images we already know are cached
 def queue_resolve(**ids):

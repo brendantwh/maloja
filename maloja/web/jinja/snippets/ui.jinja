@@ -1,0 +1,85 @@
+{# Shared pieces of the redesign: numbers, the cover frame, chart movement and the day strip. Import "with context". #}
+{% import 'snippets/links.jinja' as links %}
+
+{% macro fmt(n) -%}{{ '{:,}'.format(n) }}{%- endmacro %}
+
+{# a link to a page for a time range. An unlimited range encodes as no range at all, which the page reads as its default,
+   so all time is spelled out #}
+{% macro range_url(base, r) -%}{{ base ~ ('&' if '?' in base else '?') ~ 'in=alltime' if r == malojatime.alltime() else mlj_uri.create_uri(base, {'timerange': r}) }}{%- endmacro %}
+
+{# a cover: the image, or the title set in type when there is no artwork (images.has_image) #}
+{% macro cover(url, title, size, has_art=true, eager=false, high=false) -%}
+	{%- if not has_art -%}
+	<span class="print type" aria-hidden="true"><span>{{ title | e }}</span></span>
+	{%- else -%}
+	<span class="print"><img src="{{ url }}" alt="" width="{{ size }}" height="{{ size }}" {% if eager %}loading="eager"{% if high %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %} decoding="async"></span>
+	{%- endif -%}
+{%- endmacro %}
+
+{# movement against the last chart: a glyph, the number of places and hidden text, never colour alone.
+   last is the rank in the last chart, none when the entry is new; has_last is false when there is no last chart #}
+{% macro move(rank, last, has_last=true) -%}
+	{%- if not has_last -%}
+	{%- elif last is none -%}<span class="move new">New</span>
+	{%- elif last > rank -%}<span class="move up" title="Up from No. {{ last }}"><span aria-hidden="true">▲</span>{{ last - rank }}<span class="visually-hidden"> up from {{ last }}</span></span>
+	{%- elif last < rank -%}<span class="move down" title="Down from No. {{ last }}"><span aria-hidden="true">▼</span>{{ rank - last }}<span class="visually-hidden"> down from {{ last }}</span></span>
+	{%- else -%}<span class="move same" title="Same as last time"><span aria-hidden="true">=</span><span class="visually-hidden">no change</span></span>{%- endif -%}
+{%- endmacro %}
+
+{# One day as a strip of frames. scrobbles come newest first, as dbc.get_scrobbles returns them.
+   Plays in a row from the same cover (an album played through, a track on repeat) share one frame, sized by the count.
+   A long day stops after `cap` frames and links to the rest. #}
+{% macro day(dateobj, scrobbles, timerange, label, idprefix, eager=false, cap=24, heading='h2', show_artist=true) -%}
+	{%- set f = namespace(frames=[], last=None, top=None, topn=0) -%}
+	{%- set counts = {} -%}
+	{%- for s in scrobbles | reverse -%}
+		{%- set key = s.track.artists | join(', ') if show_artist else s.track.title -%}
+		{%- if counts.update({key: counts.get(key, 0) + 1}) -%}{%- endif -%}
+		{%- set img = images.get_track_image(s.track) -%}
+		{%- if f.frames and f.last == img -%}
+			{%- if f.frames[-1].update({'n': f.frames[-1].n + 1}) -%}{%- endif -%}
+		{%- else -%}
+			{%- if f.frames.append({'img': img, 'track': s.track, 'n': 1, 'start': s.time}) -%}{%- endif -%}
+			{%- set f.last = img -%}
+		{%- endif -%}
+	{%- endfor -%}
+	{%- for a, n in counts.items() -%}{%- if n > f.topn -%}{%- set f.top = a -%}{%- set f.topn = n -%}{%- endif -%}{%- endfor -%}
+	{%- set plays = scrobbles | length -%}
+	{%- set shown = f.frames[:cap] -%}
+	{%- set ns = namespace(shownplays=0) -%}{%- for fr in shown -%}{%- set ns.shownplays = ns.shownplays + fr.n -%}{%- endfor -%}
+	<article class="day{{ ' is-today' if label == 'Today' }}" aria-labelledby="{{ idprefix }}">
+		<{{ heading }} class="day-date" id="{{ idprefix }}">
+			<span class="d num">{{ dateobj.day }}</span>
+			<span class="dm"><span class="mo">{{ dateobj.strftime('%b') }}{{ ' ' ~ dateobj.year if dateobj.year != malojatime.today().dateobject.year }}</span><span class="w">{{ label }}</span></span>
+		</{{ heading }}>
+		<p class="day-plays num">{% if plays %}<a href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': timerange}) }}">{{ fmt(plays) }} {{ 'play' if plays == 1 else 'plays' }}</a>{% endif %}</p>
+		{%- if plays %}
+		<div class="strip">
+			<ol class="frames">
+				{%- for fr in shown %}
+				{%- set t0 = malojatime.datetime.fromtimestamp(fr.start, tz=malojatime.TIMEZONE).strftime('%H:%M') %}
+				{%- set album = fr.track.album %}
+				{%- set merged_album = album and fr.n > 1 %}
+				<li>
+					<a class="frame{{ ' s3' if fr.n >= 5 else (' s2' if fr.n >= 2 else '') }}"
+						href="{% if merged_album %}{{ links.url(album) | trim }}{% else %}{{ links.url(fr.track) | trim }}{% endif %}">
+						{{ cover(fr.img, (album.albumtitle if merged_album else fr.track.title), 144, has_art=images.has_image(track=fr.track), eager=eager, high=(eager and loop.first)) }}
+						<span class="t num" aria-hidden="true"><span>{{ t0 }}</span>{% if fr.n > 1 %}<b>&times;{{ fr.n }}</b>{% endif %}</span>
+						<span class="cap">
+							{%- if merged_album %}{{ album.albumtitle | e }} <span class="by">by {{ (album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') | e }}, {{ fr.n }} plays from {{ t0 }}</span>
+							{%- else %}{{ fr.track.title | e }} <span class="by">{% if show_artist %}by {{ fr.track.artists | join(', ') | e }}, {% endif %}{% if fr.n > 1 %}{{ fr.n }} plays from {% endif %}{{ t0 }}</span>{% endif -%}
+						</span>
+					</a>
+				</li>
+				{%- endfor %}
+				{%- if f.frames | length > cap %}
+				<li><a class="frame rest" href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': timerange}) }}"><span class="print"><span>and {{ plays - ns.shownplays }} more</span></span></a></li>
+				{%- endif %}
+			</ol>
+			<p class="loupe">{% if f.topn >= 2 %}Most played: {{ f.top | e }} <span class="by num">({{ f.topn }} of {{ plays }})</span>{% endif %}</p>
+		</div>
+		{%- else %}
+		<p class="loupe quiet">{{ 'Nothing played yet today.' if label == 'Today' else 'Nothing played.' }}</p>
+		{%- endif %}
+	</article>
+{%- endmacro %}
