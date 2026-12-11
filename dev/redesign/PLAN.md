@@ -6,7 +6,8 @@ This is the working plan for the full UI redesign of Maloja's web frontend (`mal
 
 - **Branch:** `feature/frontend-redesign`, branched from `master` at `b23f64f`. Worktree: `~/Projects/_worktrees/maloja/feature-frontend-redesign` (the main checkout is `~/Projects/maloja`).
 - **Done and committed:** the design (`DESIGN.md`), its tokens (`maloja/web/static/css/tokens.css`), the bundled fonts (`maloja/web/static/fonts/`, Martian Grotesk and Martian Mono, OFL), the approved prototype D as a live reference (section 4), dev tooling in `dev/redesign/`, and this plan.
-- **Not started:** every build step in section 8. Nothing in the live site has changed yet.
+- **Built and committed:** steps 1 to 4a of section 9, plus two fixes found on the way: the error page needs `request` for its admin footer, and dev mode now sends `no-cache` for static files, so CSS edits show without a restart.
+  - The old page bodies still render under the new shell, styled by the LEGACY section of `maloja.css`. Each later step deletes the legacy rules its pages no longer need.
 - **Left uncommitted in the worktree on purpose** (an attempt to clean them up was blocked by a safety check; decide what to do with them):
   - `maloja/pkg_global/conf.py` and `settings.md` add the `startpage_days` setting (exactly the change step 4 needs, section 7). Keep it for step 4, or `git checkout --` both and redo it there.
   - `maloja/web/jinja/proto_{a,b,c}_*.jinja` and `maloja/web/static/css/proto_{a,b,c}.css`: the rejected prototypes. The owner approved deleting them; they are untracked, so `rm` them.
@@ -28,10 +29,15 @@ This is the working plan for the full UI redesign of Maloja's web frontend (`mal
    - Keep its cover colour. The accent and a paper tint take the year's top cover hue, at fixed lightness and chroma. It is the one sanctioned variant.
 8. **Settings:** remove every setting the redesign makes irrelevant: `theme`, `charts_display_tiles`, `show_play_number_on_tiles`. Keep `album_showcase` (album grid or ranked list on artist pages) and `display_art_icons` (thumbnails on or off). Add `startpage_days`.
 9. **Files that were already dead before this work:** delete them in their own commit: `maloja/web/static/js/datechange.js` (no template has `#dateselect_from`/`#dateselect_to`), `static/ico/favicon_old.ico`, `static/png/favicon_old.png`, `static/png/favicon_large.png`, `static/png/star_alt.png`. Nothing references them (checked with grep across `maloja/`, `README.md`, `container/`, `Containerfile`).
+   - **Except** `favicon_large.png`: `dev/update_scrobbler.sh` builds the browser scrobbler's icons from it, which the first grep missed. Ask the owner again before deleting it.
 10. **Search delay:** cut it from 1000ms to 250ms.
     - The condition was "if the performance is there". In-process timing on the seed data (`dev/redesign/time_search.py`) gave a median of 0.5ms and a maximum of 22ms per query.
     - `search.js` already drops stale responses.
     - The seed library is small (about 23 artists and 130 tracks). Re-time it if a larger library is available.
+11. **Home screen app (added during the build):** the site must work as an iOS web app, added through Share, Add to Home Screen.
+    - A manifest (`static/manifest.webmanifest`, standalone), an opaque `apple-touch-icon` and the `apple-mobile-web-app-*` and `theme-color` tags in `base.jinja`.
+    - The icons are the current logo on the light paper, built by `dev/redesign/make-icons.py`. Rebuild them from the new icon when it exists (section 11).
+    - No `viewport-fit=cover`: iOS then keeps the page clear of the notch and the home indicator itself, so no safe-area padding is needed.
 
 ## 3. Ground rules (the owner's, plus what this environment allows)
 
@@ -175,6 +181,7 @@ Each step leaves the site working. Check each step (section 10) before moving to
 2. `test(web)`: check every page renders, logged out and as admin
 3. `feat(web)`: the tokens, fonts and new site shell (`base.jinja`, `maloja.css`, the search dropdown and its 250ms delay, removing the `theme` setting). Old page bodies still render inside the new shell.
 4. `feat(web)`: the start page as a diary of the last days with the chart beside it (`startpage_days`, `ui.jinja`, `images.has_image`; delete `startpage_modules/`)
+4a. `feat(web)`: Maloja can be added to the home screen as an iOS web app (section 2, point 11)
 5. `feat(web)`: the chart and top pages (delete the tile partials and the two tile settings)
 6. `feat(web)`: the artist, track and album pages (Honours, named peaks, recent days; `statselect.js` stops being used here)
 7. `feat(web)`: the pulse, performance and scrobbles pages (range totals move to Scrobbles)

@@ -1,3 +1,5 @@
+import json
+import re
 import time
 
 import pytest
@@ -64,6 +66,22 @@ def test_page_renders(site, path, admin):
 	status, _, body = get(webserver, path, cookie=admin_cookie if admin else None)
 	assert status == 200, body
 	assert LOGIN_FORM not in body
+
+
+def test_home_screen_app_files_are_served(site):
+	# iOS and Android read these to add Maloja to the home screen as an app of its own
+	webserver, _ = site
+	_, _, page = get(webserver, "/")
+	manifest_path = re.search(r'<link rel="manifest" href="([^"]+)"', page).group(1)
+	touch_icon_path = re.search(r'<link rel="apple-touch-icon" href="([^"]+)"', page).group(1)
+	status, headers, manifest = get(webserver, manifest_path)
+	assert status == 200
+	assert headers["Content-Type"].startswith("application/manifest+json")
+	manifest = json.loads(manifest)
+	assert manifest["display"] == "standalone"
+	for path in [touch_icon_path] + [icon["src"] for icon in manifest["icons"]]:
+		status, headers, _ = get(webserver, path)
+		assert (status, headers["Content-Type"]) == (200, "image/png"), path
 
 
 @pytest.mark.parametrize("path", ADMIN_PAGES)

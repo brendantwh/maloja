@@ -12,6 +12,16 @@
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
 		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#090c11" media="(prefers-color-scheme: dark)" />
+
+		<!-- added to the home screen, Maloja opens as an app of its own (icons from dev/redesign/make-icons.py) -->
+		<link rel="manifest" href="/static/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="/static/png/touch-icon.png" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Maloja" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="darkreader" content="wat" />
 
 		<!-- maloja.css @imports the tokens, so start downloading them and the face right away instead of one after another -->
