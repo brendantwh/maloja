@@ -165,6 +165,7 @@ svg { fill: currentColor; }
 	font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display);
 	font-size: var(--text-sm); line-height: 1; overflow-wrap: break-word; hyphens: auto; min-width: 0;
 	display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+	max-height: 100%; /* a title taller than the frame loses its last lines, not its first */
 }
 
 /* ---------- home: the days lead, the chart sits in the margin ---------- */
@@ -623,6 +624,8 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 	.ranges a { min-height: 40px; }
 	.frames { gap: var(--space-sm) var(--space-2xs); }
 	.frame:not(.s2, .s3) .print.type { padding: var(--space-2xs); }
+	.frame:not(.s2, .s3) .print.type span { -webkit-line-clamp: 3; }
+	.frame.rest .print { padding: var(--space-3xs); font-size: var(--text-xs); line-height: 1.1; }
 	.page-head h1 { font-size: var(--text-3xl); }
 	.numeral { font-size: 8rem; }
 	.number-one { grid-template-columns: auto 112px; }
