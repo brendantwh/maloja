@@ -362,6 +362,57 @@ td.c-plays .by { font-family: var(--font-body); font-weight: var(--weight-body);
 .list tr.marked_for_merge, .ranking tr.marked_for_merge { background-color: var(--color_bg_merge); color: var(--color_fg_merge); }
 .list tr.marked_for_associate.marked_for_merge, .ranking tr.marked_for_associate.marked_for_merge { background: linear-gradient(to left, var(--color_bg_associate), var(--color_bg_merge)); }
 
+/* ---------- over time: pulse and performance ---------- */
+.sheet.single { grid-template-columns: minmax(0, 1fr); }
+.chart-head > .page-figure { grid-area: kinds; justify-self: end; }
+.periods.pulse td.c-plays { width: 88px; }
+.periods td.c-bar { width: 50%; }
+.periods .bar { display: inline-block; vertical-align: middle; height: 14px; width: calc(var(--v) * 100%); min-width: 2px; background: var(--color-bar); border-radius: 0 2px 2px 0; transition: background-color var(--dur-micro) var(--ease-out); }
+.periods .bar + .bar { opacity: 0.55; }
+.periods .bar:hover, .periods tr:hover .bar { background: var(--color-accent); }
+.periods.performance .c-rank { width: 100%; text-align: left; }
+.periods.performance .rank { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-2xl); line-height: 1; }
+.periods.performance a:hover { color: var(--color-accent); text-decoration: none; }
+.periods.performance .unranked { color: var(--color-muted); }
+.periods.performance tr.p1 .rank { color: var(--color-accent); }
+.periods.performance tr:is(.p1, .p2, .p3) .rank { box-shadow: inset 0 -4px 0 var(--medal); }
+.periods.performance tr.p1 { --medal: var(--color-gold); }
+.periods.performance tr.p2 { --medal: var(--color-silver); }
+.periods.performance tr.p3 { --medal: var(--color-bronze); }
+
+/* ---------- scrobbles: grouped by day, dense rows ---------- */
+.totals { display: flex; flex-wrap: wrap; margin: 0; padding-block: var(--space-md); border-bottom: var(--rule) solid var(--color-rule); }
+.totals > div { padding-inline: var(--space-lg); border-left: var(--rule) solid var(--color-rule); }
+.totals > div:first-child { padding-left: 0; border-left: 0; }
+.totals dt { font-size: var(--text-xs); color: var(--color-muted); }
+.totals dd { margin: 0; font-family: var(--font-mono); font-weight: var(--weight-strong); font-size: var(--text-lg); }
+.totals a:hover { color: var(--color-accent); text-decoration: none; }
+.scrobbles { padding-block: var(--space-md) 0; }
+.sday { display: grid; grid-template-columns: var(--date-col) minmax(0, 1fr); column-gap: var(--space-lg); padding-block: var(--space-md); border-bottom: var(--rule) solid var(--color-rule); }
+.sday .day-date { grid-area: auto; align-self: start; position: sticky; top: var(--space-md); }
+.plays { width: 100%; border-collapse: collapse; }
+.plays td { padding: var(--space-2xs) var(--space-xs); border-bottom: var(--rule) solid var(--color-rule); vertical-align: middle; }
+.plays tr:last-child td { border-bottom: 0; }
+.plays tbody tr { transition: background-color var(--dur-micro) var(--ease-out); }
+.plays tbody tr:hover { background: var(--color-paper-2); }
+.plays td.c-time { width: 4.5rem; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.plays .c-art { width: 52px; }
+.plays .c-art .print { width: 40px; }
+.plays .c-title .name { font-weight: var(--weight-strong); }
+.plays .c-title .by { display: block; color: var(--color-muted); font-size: var(--text-sm); }
+.plays td.scrobble_action_area { width: 1%; white-space: nowrap; text-align: right; }
+.plays .scrobble_action_type { display: inline-flex; gap: var(--space-2xs); align-items: center; }
+.plays .clickable_icon { min-width: 28px; min-height: 28px; }
+.plays .clickable_icon svg { width: 18px; height: 18px; }
+.plays tr.removed { text-decoration: line-through; opacity: 0.4; }
+.plays tr.changed { opacity: 0; transition: opacity 0.2s; }
+/* the confirm prompt: "active" on the action cell shows it, "removed" on the row marks a deleted play */
+.plays td.scrobble_action_area span.scrobble_action_type span.confirmactions { display: none; }
+.plays td.scrobble_action_area span.scrobble_action_type span.initializeactions { display: initial; }
+.plays td.scrobble_action_area.active span.scrobble_action_type span.initializeactions { display: none; }
+.plays td.scrobble_action_area.active span.scrobble_action_type.active span.confirmactions { display: initial; }
+.plays tr.removed td.scrobble_action_area span.scrobble_action_type { display: none; }
+
 /* ---------- controls: the primary button ---------- */
 .button {
 	display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-chip);
@@ -532,6 +583,9 @@ div.centered_box button:active { background: var(--color-ink-2); color: var(--co
 	.run li:nth-child(6n) { border-right: 0; }
 	.run li:nth-child(n+7) { border-top: var(--rule) solid var(--color-rule); }
 	.ridge, .ridge-note { margin-left: var(--space-xl); }
+	.sday { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xs); }
+	.sday .day-date { position: static; }
+	.periods td.c-bar { width: 40%; }
 }
 @media (max-width: 40rem) {
 	.nav a, .admin { min-height: 44px; padding-inline: var(--space-xs); }
@@ -571,7 +625,7 @@ div.centered_box button:active { background: var(--color-ink-2); color: var(--co
 	.ridge .summits li::after { width: 7px; height: 7px; }
 	.ridge .xlabels li:nth-child(2), .ridge .xlabels li:nth-child(4) { display: none; }
 	.summit-list { display: block; margin-top: var(--space-lg); }
-	.summit-list h3 { margin: 0 0 var(--space-xs); font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-weight: var(--weight-strong); font-size: var(--text-md); color: var(--color-muted); }
+	.summit-list :is(h2, h3) { margin: 0 0 var(--space-xs); font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-weight: var(--weight-strong); font-size: var(--text-md); color: var(--color-muted); }
 	.summit-list ol { margin: 0; padding: 0; list-style: none; }
 	.summit-list li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--space-sm); align-items: baseline; padding-block: var(--space-xs); border-bottom: var(--rule) solid var(--color-rule); }
 	.summit-list .k { font-size: var(--text-sm); color: var(--color-accent); font-weight: var(--weight-strong); }
@@ -660,23 +714,13 @@ table.list td.timerange { width: 9em; }
 table.list tr td.rank { padding-right: 4px; width: 5em; }
 table.list tr td.icon { padding: 0 5px 0 0; width: 20px; }
 table.list td.icon div { width: 20px; height: 20px; background-size: cover; background-position: center; }
-table.list td.artists, td.artist, td.title, td.track { min-width: 500px; max-width: 40em; }
+table.list td.artists, table.list td.artist, table.list td.title, table.list td.track { min-width: 500px; max-width: 40em; }
 table.list td.track span.artist_in_trackcolumn, table.list td.album span.artist_in_albumcolumn { color: var(--color-ink-2); }
 table.list td.searchProvider { width: 20px; padding-right: 5px; }
 table.list td.searchProvider svg { height: 17px; }
 table.list td.searchProvider:hover { color: var(--color-accent); }
 table.list td.amount { width: 50px; text-align: right; font-family: var(--font-mono); }
 
-/* rows that can be deleted in some form: 'active' on the action cell toggles the confirm prompt, 'removed' on the row deletes */
-table.list td.scrobble_action_area { text-align: right; width: 2em; overflow: visible; }
-table.list tr td.scrobble_action_area span.scrobble_action_type { display: inline-block; float: right; }
-table.list tr td.scrobble_action_area span.scrobble_action_type span.confirmactions { display: none; }
-table.list tr td.scrobble_action_area span.scrobble_action_type span.initializeactions { display: initial; }
-table.list tr td.scrobble_action_area.active span.scrobble_action_type span.initializeactions { display: none; }
-table.list tr td.scrobble_action_area.active span.scrobble_action_type.active span.confirmactions { display: initial; }
-table.list tr.removed td.scrobble_action_area span.scrobble_action_type { display: none; }
-table.list tr.removed { text-decoration: line-through; opacity: 0.4; }
-table.list tr.changed { opacity: 0; transition: opacity 0.2s; }
 
 /* bars */
 table.list td.bar { width: 400px; }

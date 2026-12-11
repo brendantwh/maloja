@@ -1,37 +1,27 @@
+{# plays per period, for everything or for one artist, track or album #}
 {% extends "abstracts/base.jinja" %}
-{% block title %}Maloja - {{ malojatime.delimit_desc_p(delimitkeys) }} Pulse{% endblock %}
-
 {% import 'snippets/filterdescription.jinja' as filterdesc %}
 
-{% if filterkeys.get('track') is not none %}
-	{% set img = images.get_track_image(filterkeys.track) %}
-{% elif filterkeys.get('artist') is not none %}
-	{% set img = images.get_artist_image(filterkeys.artist) %}
-{% else %}
-	{% set img = "/favicon.png" %}
-{% endif %}
+{% set heading = malojatime.delimit_desc_p(delimitkeys) ~ ' pulse' %}
+
+{% block title %}{{ heading }}, Maloja{% endblock %}
+{% block description %}{{ heading }}: plays per period{% if filterkeys %}, of one artist, track or album{% endif %}.{% endblock %}
 
 {% block content %}
-		<table class="top_info">
-			<tr>
-				<td class="image">
-					<div style="background-image:url('{{ img }}')"></div>
-				</td>
-				<td class="text">
-					<h1>{{ malojatime.delimit_desc_p(delimitkeys) }} Pulse</h1>
-					{% if filterkeys != {} %}
-					<a href="{{ mlj_uri.create_uri("/performance",filterkeys,limitkeys,delimitkeys) }}"><span>View Rankings</span></a>
-					{% endif %}
-					<br/>
-					{{ filterdesc.desc(filterkeys,limitkeys,prefix='of') }}
-					<br/><br/>
-					{% include 'snippets/timeselection.jinja' %}
+<section class="chart-head" aria-labelledby="pulse-title">
+	<div class="titleblock">
+		<h1 id="pulse-title">{{ heading | capitalize }}</h1>
+		<p class="filter">{{ filterdesc.desc(filterkeys,limitkeys,prefix='of') }}</p>
+	</div>
+	<div class="controls">
+		{% include 'snippets/timeselection.jinja' %}
+		{% if filterkeys != {} %}<p class="toplink"><a href="{{ mlj_uri.create_uri("/performance",filterkeys,limitkeys,delimitkeys) }}">Rank in each chart</a></p>{% endif %}
+	</div>
+</section>
 
-				</td>
-			</tr>
-		</table>
-
-
+<div class="sheet single">
+	<section class="chart" aria-labelledby="pulse-title">
 		{% include 'partials/pulse.jinja' %}
-
+	</section>
+</div>
 {% endblock %}

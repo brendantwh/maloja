@@ -78,12 +78,13 @@ function createTrackCell(trackinfo) {
 	trackquery.append('title',trackinfo.title);
 
 	tracklink = document.createElement('a');
+	tracklink.classList.add('name');
 	tracklink.href = "/track?" + trackquery.toString();
 	tracklink.textContent = trackinfo.title;
 
 	artistelements = []
 	var artistholder = document.createElement('span');
-	artistholder.classList.add('artist_in_trackcolumn');
+	artistholder.classList.add('by', 'artist_in_trackcolumn');
 	for (var a of trackinfo.artists) {
 		var artistquery = new URLSearchParams();
 		artistquery.append('artist',a);
@@ -96,7 +97,8 @@ function createTrackCell(trackinfo) {
 	}
 
 	artistholder.innerHTML = artistelements.join(", ");
-	return artistholder.outerHTML + " – " + tracklink.outerHTML;
+	// the same cell as partials/scrobbles.jinja: the title, then the artists under it
+	return tracklink.outerHTML + artistholder.outerHTML;
 }
 
 

@@ -1,44 +1,63 @@
+{# scrobbles, newest first, grouped by day: the time, the cover and the track; in admin mode, reparse and delete.
+   edit.js walks up from a confirm button to its row: span.confirmactions, span.scrobble_action_type, td.scrobble_action_area, tr.
+   A reparse rewrites the row's .track cell (createTrackCell). #}
+{% import 'snippets/links.jinja' as links %}
+{% import 'snippets/ui.jinja' as ui with context %}
+
 {% set scrobbles = dbc.get_scrobbles(filterkeys,limitkeys,amountkeys) %}
 
-{% set firstindex = amountkeys.page * amountkeys.perpage %}
-{% set lastindex = firstindex + amountkeys.perpage %}
+{% set days = [] %}
+{% set g = namespace(key=none) %}
+{% for s in scrobbles %}
+	{% set dto = malojatime.datetime.fromtimestamp(s.time, tz=malojatime.TIMEZONE) %}
+	{% set k = dto.strftime('%Y-%m-%d') %}
+	{% if k != g.key %}{% if days.append({'date': dto, 'scrobbles': []}) %}{% endif %}{% set g.key = k %}{% endif %}
+	{% if days[-1].scrobbles.append(s) %}{% endif %}
+{% endfor %}
 
-{% import 'snippets/entityrow.jinja' as entityrow %}
-
-
-<table class='list'>
-	{% for s in scrobbles -%}
-		<tr>
-			<td class='time'>{{ malojatime.timestamp_desc(s["time"],short=shortTimeDesc) }}</td>
-			{{ entityrow.row(s.track) }}
-			{% if adminmode %}
-
-			<td class='scrobble_action_area'>
-				<span class='scrobble_action_type'>
-					<span class="confirmactions">
-						<button class="smallbutton warning" onclick="reparseScrobble({{ s.time }},this)">Reparse</button>
-						<button class="smallbutton" onclick="toggleReparseConfirm(this)">Cancel</button>
+{% set today = malojatime.today().dateobject %}
+{% for day in days %}
+<section class="sday" aria-labelledby="sday-{{ loop.index }}">
+	<h2 class="day-date" id="sday-{{ loop.index }}">
+		<span class="d num">{{ day.date.day }}</span>
+		<span class="dm"><span class="mo">{{ day.date.strftime('%b') }}{{ ' ' ~ day.date.year if day.date.year != today.year }}</span><span class="w">{{ 'Today' if day.date.date() == today else day.date.strftime('%A') }}</span></span>
+	</h2>
+	<table class="plays">
+		<caption class="visually-hidden">Plays on {{ day.date.strftime('%A %d %B %Y') }}</caption>
+		<tbody>
+		{% for s in day.scrobbles %}
+			{% set url = links.url(s.track) | trim %}
+			<tr>
+				<td class="c-time num">{{ malojatime.datetime.fromtimestamp(s.time, tz=malojatime.TIMEZONE).strftime('%H:%M') }}</td>
+				{% if settings['DISPLAY_ART_ICONS'] %}<td class="c-art"><a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_track_image(s.track), s.track.title, 44, has_art=images.has_image(track=s.track)) }}</a></td>{% endif %}
+				<td class="c-title track"><a class="name" href="{{ url }}">{{ s.track.title | e }}</a><span class="by artist_in_trackcolumn">{{ links.links(s.track.artists, restrict_amount=True) }}</span></td>
+				{% if adminmode %}
+				<td class="scrobble_action_area">
+					<span class="scrobble_action_type">
+						<span class="confirmactions">
+							<button class="smallbutton warning" onclick="reparseScrobble({{ s.time }},this)">Reparse</button>
+							<button class="smallbutton" onclick="toggleReparseConfirm(this)">Cancel</button>
+						</span>
+						<span class="initializeactions">
+							{% include 'icons/reparse.jinja' %}
+						</span>
 					</span>
-
-					<span class="initializeactions">
-						{% include 'icons/reparse.jinja' %}
+					<span class="scrobble_action_type">
+						<span class="confirmactions">
+							<button class="smallbutton warning" onclick="deleteScrobble({{ s.time }},this)">Delete</button>
+							<button class="smallbutton" onclick="toggleDeleteConfirm(this)">Cancel</button>
+						</span>
+						<span class="initializeactions">
+							{% include 'icons/delete.jinja' %}
+						</span>
 					</span>
-				</span>
-
-				<span class='scrobble_action_type'>
-
-					<span class="confirmactions">
-						<button class="smallbutton warning" onclick="deleteScrobble({{ s.time }},this)">Delete</button>
-						<button class="smallbutton" onclick="toggleDeleteConfirm(this)">Cancel</button>
-					</span>
-
-					<span class="initializeactions">
-						{% include 'icons/delete.jinja' %}
-					</span>
-				</span>
-
-			</td>
-			{% endif %}
-		</tr>
-	{% endfor %}
-</table>
+				</td>
+				{% endif %}
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+</section>
+{% else %}
+<p class="quiet empty-note">Nothing played in this period.</p>
+{% endfor %}
