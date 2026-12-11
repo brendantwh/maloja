@@ -28,6 +28,7 @@
 		<link rel="preload" href="/tokens.css" as="style" />
 		<link rel="preload" href="/static/fonts/MartianGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="stylesheet" href="/maloja.css?v={{ asset_version }}" />
+		{% block styles %}{% endblock %}
 
 		<!-- deferred scripts run in order after the page is parsed, before DOMContentLoaded -->
 		<script src="/search.js?v={{ asset_version }}" defer></script>
@@ -86,7 +87,7 @@
 			</div>
 		</header>
 
-		<div id="icon_bar" class="container toolbar">{% block icon_bar %}{% endblock %}</div>
+		<div id="icon_bar" class="container icon-bar">{% block icon_bar %}{% endblock %}</div>
 
 		<main id="main" class="container">
 		{% block content %}

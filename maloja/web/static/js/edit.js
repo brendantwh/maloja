@@ -338,6 +338,15 @@ function toggleAssociationIcons(element) {
 		element.classList.remove('sources_marked_for_associate');
 	}
 
+	disableBlockedIcons(element);
+}
+
+// the stylesheet blocks icons that can't be used right now (pointer-events: none); the icons are buttons,
+// so they are disabled as well, which stops the keyboard too
+function disableBlockedIcons(element) {
+	for (var icon of element.querySelectorAll('button.clickable_icon')) {
+		icon.disabled = getComputedStyle(icon).pointerEvents == 'none';
+	}
 }
 
 function toggleMergeIcons(element) {
@@ -361,6 +370,8 @@ function toggleMergeIcons(element) {
 	else {
 		element.classList.remove('somethingmarked_for_merge');
 	}
+
+	disableBlockedIcons(element);
 }
 
 document.addEventListener('DOMContentLoaded',function(){

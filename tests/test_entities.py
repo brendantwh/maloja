@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import pytest
 
@@ -47,3 +48,12 @@ def test_peaks_are_named_after_the_most_played_track(artist_page):
 def test_only_admins_can_drop_a_new_picture(artist_page, admin):
 	body = artist_page(admin_cookie() if admin else None)
 	assert ('class="portrait changeable-image" data-uploader="b64=>upload(' in body) == admin
+
+
+def test_admin_icons_are_named_buttons(artist_page):
+	# the edit, merge and associate icons were clickable divs that a keyboard couldn't reach
+	body = artist_page(admin_cookie())
+	# every icon that acts on a click is a button; the rule links are links with an icon inside
+	acting = re.findall(r"<(\w+)(?=[^>]*clickable_icon)(?=[^>]*onclick)[^>]*>", body)
+	assert acting and set(acting) == {"button"}
+	assert re.search(r'<button type="button" title="Mark for merging" aria-label="Mark for merging"', body)

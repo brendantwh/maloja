@@ -30,10 +30,10 @@
 					document.getElementById("currentversion").innerHTML = thisvers.join(".");
 
 					if (versioncompare(latestvers,thisvers) <= 0) {
-						document.getElementById("currentversion").style.color = "green";
+						document.getElementById("currentversion").classList.add("uptodate");
 					}
 					else {
-						document.getElementById("currentversion").style.color = "red";
+						document.getElementById("currentversion").classList.add("outdated");
 						document.getElementById("updatestatus").innerHTML = "Consider updating to take advantage of new features";
 					}
 				});
@@ -58,8 +58,8 @@
 
 	<h2>Update</h2>
 
-	Currently installed Maloja version: <span id="currentversion">Loading...</span><br/>
-	Latest recommended Maloja version: <span id="latestversion">Loading...</span><br/>
+	Currently installed Maloja version: <span id="currentversion">Loading…</span><br/>
+	Latest recommended Maloja version: <span id="latestversion">Loading…</span><br/>
 	<span id="updatestatus"></span>
 
 
