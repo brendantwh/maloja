@@ -49,7 +49,7 @@
 {% endfor %}
 {% for s in summits | sort(attribute='v', reverse=True) %}{% if s.update({'k': loop.index}) %}{% endif %}{% endfor %}
 
-<figure class="ridge" role="img" aria-label="Chart: plays of {{ peaks_name }} per {{ 'month' if monthly else 'period' }}. Highest: {{ ns.maxv }} plays.{% for s in summits %} {{ long(s.range) }}, {{ s.v }} plays{% if s.track %}, most played {{ s.track.title }}{% endif %}.{% endfor %}">
+<figure class="ridge" role="img" aria-label="Chart: plays of {{ peaks_name }} per {{ 'month' if monthly else 'period' }}. Highest: {{ '{:,}'.format(ns.maxv) }} plays.{% for s in summits %} {{ long(s.range) }}, {{ '{:,}'.format(s.v) }} plays{% if s.track %}, most played {{ s.track.title }}{% endif %}.{% endfor %}">
 	<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
 		<g class="grid">
 			{% for g in range(1, gridcount + 1) %}<line x1="0" x2="1000" y1="{{ py(g * gstep) }}" y2="{{ py(g * gstep) }}"/>{% endfor %}
@@ -67,7 +67,7 @@
 			{% set x = s.i / (n - 1) * 100 %}
 			<li class="{{ 'edge-l' if x < 8 else ('edge-r' if x > 92 else '') }}" style="left: {{ x }}%; bottom: {{ s.v / top * 100 }}%">
 				<span class="k num">{{ s.k }}</span>{% if s.track %}<a class="who" href="{{ links.url(s.track) | trim }}" tabindex="-1">{{ s.track.title | e }}</a>{% endif %}
-				<span class="when num">{{ short(s.range) }}, {{ s.v }}</span>
+				<span class="when num">{{ short(s.range) }}: {{ '{:,}'.format(s.v) }}</span>
 			</li>
 		{% endfor %}
 	</ul>
@@ -84,7 +84,7 @@
 	{% set ph = peaks_heading | default("h3") %}<{{ ph }}>Peaks</{{ ph }}>
 	<ol>
 		{% for s in summits | sort(attribute='v', reverse=True) %}
-		<li><span class="k num">{{ s.k }}</span>{% if s.track %}<a class="who" href="{{ links.url(s.track) | trim }}">{{ s.track.title | e }}</a>{% else %}<span class="who">{{ long(s.range) }}</span>{% endif %}<span class="when num">{{ short(s.range) }}, {{ s.v }}</span></li>
+		<li><span class="k num">{{ s.k }}</span>{% if s.track %}<a class="who" href="{{ links.url(s.track) | trim }}">{{ s.track.title | e }}</a>{% else %}<span class="who">{{ long(s.range) }}</span>{% endif %}<span class="when num">{{ short(s.range) }}: {{ '{:,}'.format(s.v) }}</span></li>
 		{% endfor %}
 	</ol>
 </div>
