@@ -8,7 +8,17 @@
 .admin-tabs { flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
 .admin-tabs a { font-size: var(--text-md); }
 .admin-body { padding-block: var(--space-lg) var(--space-2xl); }
-@media (max-width: 40rem) { .admin-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .admin-tabs a { min-height: 44px; } }
+/* on phones the tab rows wrap, one label per tab, so the current one is always in sight */
+@media (max-width: 40rem) {
+	.admin-tabs { gap: 0 var(--space-md); }
+	.admin-tabs a, .library nav.sub a { min-height: 44px; white-space: nowrap; }
+	.library nav.sub { flex-wrap: wrap; }
+	.library nav.sub a { display: inline-flex; align-items: center; }
+	.library .page-head { flex-wrap: wrap; }
+	.library .page-head .title { flex-basis: 100%; }
+	.library .actions { flex-wrap: wrap; }
+	table.misc { display: block; max-width: 100%; overflow-x: auto; }
+}
 
 .library {
 	--lib-base: var(--color-paper);
