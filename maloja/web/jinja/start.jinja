@@ -62,7 +62,7 @@
 
 	<section class="diary" aria-labelledby="diary-title">
 		<div class="page-head">
-			<h1 id="diary-title">The last {{ DAYS }} days</h1>
+			<h1 id="diary-title">Last {{ DAYS }} days</h1>
 			<p class="page-figure num"><a href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': shownrange}) }}">{{ ui.fmt(roll.total) }} plays</a></p>
 		</div>
 		{% set seen = namespace(days=0) %}
