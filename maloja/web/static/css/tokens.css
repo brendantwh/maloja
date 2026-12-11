@@ -77,6 +77,3 @@
 @media (max-width: 60rem) {
 	:where(:root) { --gutter: 20px; --gap-columns: 24px; --text-numeral: 13rem; --text-4xl: 2.6rem; --frame-1: 60px; --frame-2: 88px; --frame-3: 120px; }
 }
-@media (max-width: 40rem) {
-	:where(:root) { --frame-1: 52px; --frame-2: 76px; --frame-3: 104px; }
-}

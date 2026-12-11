@@ -622,7 +622,7 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 	.search input { min-height: 44px; }
 	.clickable_icon, .ranking .c-admin .clickable_icon, table.plays .clickable_icon { min-width: 44px; min-height: 44px; }
 	.ranges a { min-height: 40px; }
-	.frames { gap: var(--space-sm) var(--space-2xs); }
+	.frames { gap: var(--space-sm); } /* the frames keep the tablet size, and the gap keeps their times apart */
 	.frame:not(.s2, .s3) .print.type { padding: var(--space-2xs); }
 	.frame:not(.s2, .s3) .print.type span { -webkit-line-clamp: 3; }
 	.frame.rest .print { padding: var(--space-3xs); font-size: var(--text-xs); line-height: 1.1; }
