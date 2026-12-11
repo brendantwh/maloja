@@ -665,6 +665,11 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 }
 @media (max-width: 22.5rem) {
 	.nav a { font-size: var(--text-sm); padding-inline: var(--space-2xs); }
+	.kinds { flex-wrap: wrap; row-gap: 0; }
+	/* in admin mode the icons stack and the covers go, so the ranking keeps to the screen */
+	td.c-admin { white-space: normal; padding-inline: 0; }
+	.ranking:has(td.c-admin) td.c-plays { width: 3rem; }
+	.ranking:has(td.c-admin) .c-art { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
