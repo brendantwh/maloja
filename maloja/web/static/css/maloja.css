@@ -23,8 +23,6 @@
 /* Hallmark · dropped the About page's three shields.io badge images · they came from an outside server and left the links empty when it was out of reach; the GitHub, PyPI and Docker links stay as text */
 /* Hallmark · dismissed F1 · the straight quote is in a track title from the scrobble database, the owner's data rather than copy */
 
-@import url("/tokens.css");
-
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }

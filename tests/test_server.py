@@ -52,3 +52,15 @@ def test_missing_page_shows_error_page_in_admin_mode(logged_in):
 	status, _, body = get(webserver, "/this_does_not_exist", cookie=cookie)
 	assert status == 404
 	assert "Not found: &#39;this_does_not_exist&#39;" in body
+
+
+def test_every_stylesheet_carries_the_version():
+	# unversioned files are cached for an hour, so an upgrade could pair new styles with old cached tokens
+	import re
+	from maloja.server import webserver
+
+	status, _, body = get(webserver, "/about")
+	assert status == 200, body
+	sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', body)
+	assert any(s.startswith("/tokens.css?v=") for s in sheets)
+	assert all("?v=" in s for s in sheets if s.startswith("/") and not s.startswith("/static_custom/"))

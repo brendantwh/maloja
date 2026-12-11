@@ -24,9 +24,10 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="darkreader" content="wat" />
 
-		<!-- maloja.css @imports the tokens, so start downloading them and the face right away instead of one after another -->
-		<link rel="preload" href="/tokens.css" as="style" />
+		<!-- start downloading the face right away instead of after the stylesheets. The tokens come first and
+			 carry the fingerprint too, so an upgrade never pairs the new maloja.css with old cached tokens -->
 		<link rel="preload" href="/static/fonts/MartianGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="/tokens.css?v={{ asset_version }}" />
 		<link rel="stylesheet" href="/maloja.css?v={{ asset_version }}" />
 		{% block styles %}{% endblock %}
 
