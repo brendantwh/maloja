@@ -1,8 +1,9 @@
 // chart tabs and period switches are links with the state in the url. Inside a [data-swap] region they fetch
 // the page they link to and replace only that region, so the page doesn't reload and the scroll stays put.
 // Without javascript, or when anything goes wrong, they are ordinary links.
+// Page numbers stay ordinary links: the next page should open at its top, not where the last one was left.
 
-var SWITCHES = '.kinds, .ranges, .dateline';
+var SWITCHES = '.kinds, .ranges:not(.paginate), .dateline';
 
 // a row of switches is known by its class and label: the period arrows come and go, so rows don't keep their place
 function switchRow(box) {
