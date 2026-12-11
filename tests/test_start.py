@@ -79,3 +79,12 @@ def test_track_without_art_shows_its_title(home, settings, fancy):
 	finally:
 		images.remove_image_from_cache(track_id=track_id)
 	assert ('<span class="print type" aria-hidden="true"><span>Nachtzug</span></span>' in body) != fancy
+
+
+def test_number_one_shows_its_certification(home, settings):
+	scrobble, page = home
+	settings(SCROBBLES_GOLD=2)
+	for minute in (1, 2, 3):
+		scrobble(minute, "Elektro")
+	lockup = page().split('<article class="number-one compact">')[1].split("</article>")[0]
+	assert '<dt>Certified</dt><dd><span class="cert cert-gold">' in lockup

@@ -109,6 +109,7 @@
 						<div><dt>Plays</dt><dd class="num">{{ ui.fmt(top.scrobbles) }}</dd></div>
 						{% if prevrange %}<div><dt>Last chart</dt><dd class="num">{% set k = key(top) %}{% if k in lastranks %}No. {{ lastranks[k] }}{% else %}New{% endif %}</dd></div>{% endif %}
 						{% if topinfo.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num">{{ topinfo.topweeks }}</dd></div>{% endif %}
+						{% if topinfo.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(topinfo.certification) }}</dd></div>{% endif %}
 					</dl>
 				</div>
 			</article>
