@@ -189,6 +189,12 @@ def static_proxied_image(uuid):
 		resp.set_header("Cache-Control", "public, max-age=31536000, immutable")
 	return resp
 
+# the login page in maloja's own shell; doreah also shows it in place of any admin page to a visitor
+def login_page():
+	template = jinja_environment.get_template('login.jinja')
+	return template.render(adminmode=False, request=request)
+auth.get_login_page = login_page
+
 @webserver.route("/login")
 def login():
 	return auth.get_login_page()

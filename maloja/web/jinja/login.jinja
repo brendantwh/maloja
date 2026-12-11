@@ -1,0 +1,39 @@
+{# the login page: one password, sent to doreah's /auth/authenticate, which answers with the session cookie #}
+{% extends "abstracts/base.jinja" %}
+
+{% block title %}Log in, Maloja{% endblock %}
+{% block description %}Log in to manage this Maloja server.{% endblock %}
+
+{% block content %}
+<section class="page login" aria-labelledby="login-title">
+	<h1 id="login-title">Log in</h1>
+	<form id="loginform" class="login-form">
+		<label for="password">Password</label>
+		<input id="password" name="password" type="password" autocomplete="current-password" required />
+		<button id="loginbutton" class="button" type="submit">Log in</button>
+		<p id="loginerror" class="error-note" role="alert" hidden>That password didn't work.</p>
+	</form>
+</section>
+
+<script>
+	document.getElementById('loginform').addEventListener('submit', async function(evt) {
+		evt.preventDefault();
+		const error = document.getElementById('loginerror');
+		error.hidden = true;
+		const response = await fetch('/auth/authenticate', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({user: 'user', password: document.getElementById('password').value})
+		});
+		if (response.ok) {
+			const result = await response.json();
+			document.cookie = result.cookie_name + "=" + result.token + "; path=/; SameSite=Lax";
+			location.reload();
+		}
+		else {
+			error.hidden = false;
+			document.getElementById('password').select();
+		}
+	});
+</script>
+{% endblock %}

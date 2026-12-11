@@ -5,7 +5,8 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the pages still carry their old bodies under the new shell; each later step replaces one group of pages and deletes its legacy rules */
 /* Hallmark · waive 24b · off-scale values sit only below the LEGACY marker · the old chart, scrobble and entity bodies keep their own spacing until their step rebuilds them on the scale */
 /* Hallmark · dismissed 23 · the accent numeral is the No. 1 lockup's single figure in the home margin, the page's one display use of the magenta, as DESIGN.md sets it */
-/* Hallmark · dismissed F4 · one primary look: .button, and its twin on doreah's login page, whose markup cannot take the class; button.warning is a legacy rule for the old admin bodies */
+/* Hallmark · dismissed F4 · one primary look, .button; button.warning is a legacy rule for the old admin bodies and goes with them */
+/* Hallmark · dropped the About page's three shields.io badge images · they came from an outside server and left the links empty when it was out of reach; the GitHub, PyPI and Docker links stay as text */
 /* Hallmark · dismissed F1 · the straight quote is in a track title from the scrobble database, the owner's data rather than copy */
 
 @import url("/tokens.css");
@@ -542,19 +543,31 @@ td.c-plays .by { font-family: var(--font-body); font-weight: var(--weight-body);
 /* counts, times and stats in the mono: the columns line up and they read as measurements */
 .frame .t, .day-plays { font-family: var(--font-mono); font-variation-settings: "wdth" var(--wdth-mono); letter-spacing: 0; }
 
-/* ---------- login: doreah's page, which loads this stylesheet after its own inline styles ---------- */
-div.centered_box {
-	width: min(400px, calc(100% - 2 * var(--gutter))); height: fit-content; padding: var(--space-lg); gap: var(--space-sm);
-	background: var(--color-paper); border: var(--rule) solid var(--color-ink); border-radius: var(--radius-card);
+/* ---------- small pages: about, error, wait, login ---------- */
+.page { max-width: 44rem; padding-block: var(--space-md) var(--space-2xl); display: grid; gap: var(--space-md); }
+.page > p { margin: 0; }
+.page .lede { font-size: var(--text-lg); color: var(--color-ink-2); }
+.page h1 { margin: 0; font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-4xl); line-height: 0.95; letter-spacing: -0.015em; }
+.page .textlink { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.page .textlink:hover { color: var(--color-accent); }
+.getlinks { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.getlinks a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-md); border: var(--rule) solid var(--color-rule); border-radius: var(--radius-chip); font-weight: var(--weight-strong); transition: border-color var(--dur-micro) var(--ease-out); }
+.getlinks a:hover { border-color: var(--color-ink); text-decoration: none; }
+.getlinks a:active { background: var(--color-paper-2); }
+.traceback { display: grid; gap: var(--space-sm); padding-top: var(--space-md); border-top: var(--rule) solid var(--color-rule); }
+.traceback p { margin: 0; }
+.traceback pre { margin: 0; padding: var(--space-md); overflow-x: auto; background: var(--color-paper-2); border-radius: var(--radius-card); font-family: var(--font-mono); font-size: var(--text-sm); white-space: pre-wrap; }
+.login { max-width: 26rem; }
+.login-form { display: grid; gap: var(--space-xs); justify-items: start; }
+.login-form label { font-weight: var(--weight-strong); }
+.login-form input {
+	width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-chip);
+	background: var(--color-paper-2); color: var(--color-ink); border: var(--rule) solid var(--color-rule); transition: border-color var(--dur-micro) var(--ease-out);
 }
-div.centered_box input, div.centered_box button { height: auto; min-height: 40px; margin: 0; border-radius: var(--radius-chip); }
-div.centered_box input { padding: var(--space-xs) var(--space-md); text-align: left; background: var(--color-paper-2); border: var(--rule) solid var(--color-rule); transition: border-color var(--dur-micro) var(--ease-out); }
-div.centered_box input::placeholder { color: var(--color-muted); }
-div.centered_box input:hover { border-color: var(--color-muted); }
-div.centered_box input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: var(--color-ink); background: var(--color-paper); }
-div.centered_box button { background: var(--color-ink); color: var(--color-paper); font-weight: var(--weight-strong); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-div.centered_box button:hover { background: var(--color-accent); color: var(--color-accent-ink); }
-div.centered_box button:active { background: var(--color-ink-2); color: var(--color-paper); }
+.login-form input:hover { border-color: var(--color-muted); }
+.login-form input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: var(--color-ink); background: var(--color-paper); }
+.login-form .button { margin-top: var(--space-xs); }
+.error-note { margin: 0; color: var(--color-error); font-weight: var(--weight-strong); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 60rem) {

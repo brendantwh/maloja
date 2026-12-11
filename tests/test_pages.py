@@ -92,6 +92,16 @@ def test_admin_page_renders_for_admin(site, path):
 	assert LOGIN_FORM not in body
 
 
+@pytest.mark.parametrize("path", ["/login", "/admin_overview"])
+def test_login_page_is_malojas_own(site, path):
+	# doreah's own login page has no viewport or language and its own colours; maloja serves its shell instead
+	webserver, _ = site
+	status, _, body = get(webserver, path)
+	assert status == 200
+	assert '<html lang="en">' in body
+	assert "fetch('/auth/authenticate'" in body
+
+
 @pytest.mark.parametrize("path", ADMIN_PAGES)
 def test_admin_page_asks_visitors_to_log_in(site, path):
 	webserver, _ = site
