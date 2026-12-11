@@ -78,13 +78,11 @@ Settings File			| Environment Variable			| Type			| Description
 `startpage_days`	| `MALOJA_STARTPAGE_DAYS`  | Integer | How many days of listening the start page shows, newest first
 `wrapped_start`	| `MALOJA_WRAPPED_START`  | String | First day (MM-DD) of each year's Wrapped. Single years can be changed in the admin area under Wrapped
 `wrapped_end`	| `MALOJA_WRAPPED_END`  | String | Last day (MM-DD) of each year's Wrapped. The new Wrapped shows up the day after
-`charts_display_tiles`	| `MALOJA_CHARTS_DISPLAY_TILES`  | Boolean | Display Chart Tiles
 `album_showcase`	| `MALOJA_ALBUM_SHOWCASE`  | Boolean | Display a graphical album showcase for artist overview pages instead of a chart list
 `display_art_icons`	| `MALOJA_DISPLAY_ART_ICONS`  | Boolean | Display Album/Artist Icons
 `default_album_artist`	| `MALOJA_DEFAULT_ALBUM_ARTIST`  | String | Default Albumartist
 `use_album_artwork_for_tracks`	| `MALOJA_USE_ALBUM_ARTWORK_FOR_TRACKS`  | Boolean | Use Album Artwork for tracks
 `fancy_placeholder_art`	| `MALOJA_FANCY_PLACEHOLDER_ART`  | Boolean | Use fancy placeholder artwork
-`show_play_number_on_tiles`	| `MALOJA_SHOW_PLAY_NUMBER_ON_TILES`  | Boolean | Show amount of plays on tiles
 `discourage_cpu_heavy_stats`	| `MALOJA_DISCOURAGE_CPU_HEAVY_STATS`  | Boolean | Prevent visitors from mindlessly clicking on CPU-heavy options. Does not actually disable them for malicious actors!
 `use_local_images`	| `MALOJA_USE_LOCAL_IMAGES`  | Boolean | Use Local Images
 `time_format`	| `MALOJA_TIME_FORMAT`  | String | Time Format

@@ -7,6 +7,30 @@
    so all time is spelled out #}
 {% macro range_url(base, r) -%}{{ base ~ ('&' if '?' in base else '?') ~ 'in=alltime' if r == malojatime.alltime() else mlj_uri.create_uri(base, {'timerange': r}) }}{%- endmacro %}
 
+{# certifications from all-time plays: a disc and a word, in the honour colours #}
+{% macro trackcert(plays) -%}{%- if plays >= settings.scrobbles_diamond -%}diamond{%- elif plays >= settings.scrobbles_platinum -%}platinum{%- elif plays >= settings.scrobbles_gold -%}gold{%- endif -%}{%- endmacro %}
+{% macro albumcert(plays) -%}{%- if plays >= settings.scrobbles_diamond_album -%}diamond{%- elif plays >= settings.scrobbles_platinum_album -%}platinum{%- elif plays >= settings.scrobbles_gold_album -%}gold{%- endif -%}{%- endmacro %}
+{% macro certchip(cert) -%}
+	{%- if cert -%}<span class="cert cert-{{ cert }}"><span class="disc" aria-hidden="true"></span>{{ cert.capitalize() }}</span>{%- endif -%}
+{%- endmacro %}
+
+{# a rank, shown once for a run of ties; movement beside it when there is a last chart to compare with #}
+{% macro rankcell(e, shown, compare=false) -%}
+	<td class="c-rank"><div class="rankcell"><span class="rank num">{% if shown %}{{ e.rank }}{% else %}<span class="visually-hidden">{{ e.rank }}, tied</span>{% endif %}</span>{% if compare %}{{ move(e.rank, e.last_rank if e.last_rank is defined else none) }}{% endif %}</div></td>
+{%- endmacro %}
+
+{# admin mode: mark a row for merging, and tracks and albums for association (edit.js reads them from the row) #}
+{% macro rowicons(associate=true) -%}
+	<td class="c-admin">
+		{%- include 'icons/merge_mark.jinja' %}
+		{%- include 'icons/merge_unmark.jinja' %}
+		{%- if associate %}
+		{%- include 'icons/association_mark.jinja' %}
+		{%- include 'icons/association_unmark.jinja' %}
+		{%- endif %}
+	</td>
+{%- endmacro %}
+
 {# a cover: the image, or the title set in type when there is no artwork (images.has_image) #}
 {% macro cover(url, title, size, has_art=true, eager=false, high=false) -%}
 	{%- if not has_art -%}

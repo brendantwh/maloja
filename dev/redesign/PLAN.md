@@ -6,7 +6,7 @@ This is the working plan for the full UI redesign of Maloja's web frontend (`mal
 
 - **Branch:** `feature/frontend-redesign`, branched from `master` at `b23f64f`. Worktree: `~/Projects/_worktrees/maloja/feature-frontend-redesign` (the main checkout is `~/Projects/maloja`).
 - **Done and committed:** the design (`DESIGN.md`), its tokens (`maloja/web/static/css/tokens.css`), the bundled fonts (`maloja/web/static/fonts/`, Martian Grotesk and Martian Mono, OFL), the approved prototype D as a live reference (section 4), dev tooling in `dev/redesign/`, and this plan.
-- **Built and committed:** steps 1 to 4a of section 9, plus two fixes found on the way: the error page needs `request` for its admin footer, and dev mode now sends `no-cache` for static files, so CSS edits show without a restart.
+- **Built and committed:** steps 1 to 5 of section 9 (with 4a), plus two fixes found on the way: the error page needs `request` for its admin footer, and dev mode now sends `no-cache` for static files, so CSS edits show without a restart.
   - The old page bodies still render under the new shell, styled by the LEGACY section of `maloja.css`. Each later step deletes the legacy rules its pages no longer need.
 - **Left uncommitted in the worktree on purpose** (an attempt to clean them up was blocked by a safety check; decide what to do with them):
   - `maloja/pkg_global/conf.py` and `settings.md` add the `startpage_days` setting (exactly the change step 4 needs, section 7). Keep it for step 4, or `git checkout --` both and redo it there.
@@ -29,7 +29,7 @@ This is the working plan for the full UI redesign of Maloja's web frontend (`mal
    - Keep its cover colour. The accent and a paper tint take the year's top cover hue, at fixed lightness and chroma. It is the one sanctioned variant.
 8. **Settings:** remove every setting the redesign makes irrelevant: `theme`, `charts_display_tiles`, `show_play_number_on_tiles`. Keep `album_showcase` (album grid or ranked list on artist pages) and `display_art_icons` (thumbnails on or off). Add `startpage_days`.
 9. **Files that were already dead before this work:** delete them in their own commit: `maloja/web/static/js/datechange.js` (no template has `#dateselect_from`/`#dateselect_to`), `static/ico/favicon_old.ico`, `static/png/favicon_old.png`, `static/png/favicon_large.png`, `static/png/star_alt.png`. Nothing references them (checked with grep across `maloja/`, `README.md`, `container/`, `Containerfile`).
-   - **Except** `favicon_large.png`: `dev/update_scrobbler.sh` builds the browser scrobbler's icons from it, which the first grep missed. Ask the owner again before deleting it.
+   - **Except** `favicon_large.png`: `dev/update_scrobbler.sh` builds the browser scrobbler's icons from it, which the first grep missed. The owner decided to keep it: step 12 leaves it alone.
 10. **Search delay:** cut it from 1000ms to 250ms.
     - The condition was "if the performance is there". In-process timing on the seed data (`dev/redesign/time_search.py`) gave a median of 0.5ms and a maximum of 22ms per query.
     - `search.js` already drops stale responses.

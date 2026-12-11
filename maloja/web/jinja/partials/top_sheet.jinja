@@ -1,0 +1,29 @@
+{# No. 1 by period: which track, artist or album led each week, month or year. Set by the page: kind. #}
+{% import 'snippets/filterdescription.jinja' as filterdesc %}
+
+{% set kindnames = {'tracks':'No. 1 tracks','artists':'No. 1 artists','albums':'No. 1 albums'} %}
+{% macro kind_url(k) -%}{{ mlj_uri.create_uri('/top_' ~ k, {} if k == 'artists' else filterkeys, limitkeys, delimitkeys) }}{%- endmacro %}
+
+<section class="chart-head" aria-labelledby="chart-title">
+	<div class="titleblock">
+		<h1 id="chart-title">{{ kindnames[kind] }}</h1>
+		{% if filterkeys %}<p class="filter">{{ filterdesc.desc(filterkeys,{'timerange':malojatime.alltime()}) }}</p>{% endif %}
+	</div>
+	<nav class="kinds" aria-label="Chart">
+		{% for k in ['tracks','artists','albums'] %}
+		<a href="{{ kind_url(k) }}" {% if k == kind %}aria-current="page"{% endif %}>{{ k.capitalize() }}</a>
+		{% endfor %}
+	</nav>
+	<div class="controls">
+		{% with artistchart = (kind == 'artists') %}
+		{% include 'snippets/timeselection.jinja' %}
+		{% endwith %}
+		<p class="toplink"><a href="{{ mlj_uri.create_uri('/charts_' ~ kind, {} if kind == 'artists' else filterkeys) }}">The {{ kind }} chart</a></p>
+	</div>
+</section>
+
+<div class="sheet">
+	<section class="chart" aria-label="{{ kindnames[kind] }}">
+		{% include 'partials/top_' ~ kind ~ '.jinja' %}
+	</section>
+</div>

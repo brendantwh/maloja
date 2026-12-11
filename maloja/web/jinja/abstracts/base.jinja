@@ -64,7 +64,7 @@
 			<div class="container mast-row">
 				<a class="wordmark" href="/" aria-label="Maloja, home">Maloja</a>
 				<nav class="nav" aria-label="Main">
-					{% for id, url, name in [('home', '/', 'Home'), ('charts', '/charts_tracks', 'Charts'), ('scrobbles', '/scrobbles', 'Scrobbles'), ('wrapped', '/wrapped', 'Wrapped')] %}
+					{% for id, url, name in [('home', '/', 'Home'), ('charts', '/charts_tracks?in=' ~ settings['DEFAULT_RANGE_STARTPAGE'], 'Charts'), ('scrobbles', '/scrobbles', 'Scrobbles'), ('wrapped', '/wrapped', 'Wrapped')] %}
 					<a href="{{ url }}" {% if section == id %}aria-current="page"{% endif %}>{{ name }}</a>
 					{% endfor %}
 				</nav>
