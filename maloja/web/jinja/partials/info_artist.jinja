@@ -33,5 +33,32 @@
 			{% if competes and info.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num"><a href="/performance?{{ encodedartist }}&amp;step=week">{{ info.topweeks }}</a></dd></div>{% endif %}
 			{% if info.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(info.certification) }}</dd></div>{% endif %}
 		</dl>
+		{% if adminmode %}
+		<div id="icon_bar" class="icon-bar" role="group" aria-label="Admin">
+			{% include 'icons/edit.jinja' %}
+
+			<div class="iconsubset mergeicons" data-entity_type="artist" data-entity_id="{{ info.id }}" data-entity_name="{{ info.artist }}">
+			{% include 'icons/merge.jinja' %}
+			{% include 'icons/merge_mark.jinja' %}
+			{% include 'icons/merge_unmark.jinja' %}
+			{% include 'icons/merge_cancel.jinja' %}
+			</div>
+
+			<div class="iconsubset associateicons" data-entity_type="artist" data-entity_id="{{ info.id }}" data-entity_name="{{ info.artist }}">
+			{% include 'icons/add_artist.jinja' %}
+			{% include 'icons/remove_artist.jinja' %}
+			{% include 'icons/association_cancel.jinja' %}
+			</div>
+
+			<div class="iconsubset">
+			{% with rule_title='Add a rule only for this artist…', rule_query={'type':'replacetitle','scope':info.artist}, rule_icon='filter' %}
+				{% include 'icons/rule_link.jinja' %}
+			{% endwith %}
+			{% with rule_title='Count this artist as another one in charts…', rule_query={'type':'countas','f0':info.artist}, rule_icon='arrow' %}
+				{% include 'icons/rule_link.jinja' %}
+			{% endwith %}
+			</div>
+		</div>
+		{% endif %}
 	</div>
 </section>

@@ -10,29 +10,6 @@
 {% block title %}{{ info.album.albumtitle }}, Maloja{% endblock %}
 {% block description %}{{ info.album.albumtitle }} by {{ (info.album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') }}: {{ '{:,}'.format(info.scrobbles) }} plays.{% endblock %}
 
-{% block icon_bar %}
-	{% if adminmode %}
-		{% include 'icons/edit.jinja' %}
-
-		<div class="iconsubset mergeicons" data-entity_type="album" data-entity_id="{{ info.id }}" data-entity_name="{{ info.album.albumtitle }}">
-		{% include 'icons/merge.jinja' %}
-		{% include 'icons/merge_mark.jinja' %}
-		{% include 'icons/merge_unmark.jinja' %}
-		{% include 'icons/merge_cancel.jinja' %}
-		</div>
-
-		<div class="iconsubset associateicons" data-entity_type="album" data-entity_id="{{ info.id }}" data-entity_name="{{ info.album.albumtitle }}">
-		{% include 'icons/add_album.jinja' %}
-		<!-- no remove album since that is not a specified association - every track only has one album, so the removal should
-		be handled on the track page (or for now, not at all) -->
-		{% include 'icons/association_mark.jinja' %}
-		{% include 'icons/association_unmark.jinja' %}
-		{% include 'icons/association_cancel.jinja' %}
-		</div>
-
-	{% endif %}
-{% endblock %}
-
 {% block content %}
 
 <script>

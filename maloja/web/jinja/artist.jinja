@@ -22,35 +22,6 @@
 {% block title %}{{ info.artist }}, Maloja{% endblock %}
 {% block description %}{{ info.artist }}: {{ '{:,}'.format(info.scrobbles) }} plays.{% endblock %}
 
-{% block icon_bar %}
-	{% if adminmode %}
-		{% include 'icons/edit.jinja' %}
-
-		<div class="iconsubset mergeicons" data-entity_type="artist" data-entity_id="{{ info.id }}" data-entity_name="{{ info.artist }}">
-		{% include 'icons/merge.jinja' %}
-		{% include 'icons/merge_mark.jinja' %}
-		{% include 'icons/merge_unmark.jinja' %}
-		{% include 'icons/merge_cancel.jinja' %}
-		</div>
-
-		<div class="iconsubset associateicons" data-entity_type="artist" data-entity_id="{{ info.id }}" data-entity_name="{{ info.artist }}">
-		{% include 'icons/add_artist.jinja' %}
-		{% include 'icons/remove_artist.jinja' %}
-		{% include 'icons/association_cancel.jinja' %}
-		</div>
-
-		<div class="iconsubset">
-		{% with rule_title='Add a rule only for this artist…', rule_query={'type':'replacetitle','scope':info.artist}, rule_icon='filter' %}
-			{% include 'icons/rule_link.jinja' %}
-		{% endwith %}
-		{% with rule_title='Count this artist as another one in charts…', rule_query={'type':'countas','f0':info.artist}, rule_icon='arrow' %}
-			{% include 'icons/rule_link.jinja' %}
-		{% endwith %}
-		</div>
-
-	{% endif %}
-{% endblock %}
-
 {% block content %}
 
 <script>

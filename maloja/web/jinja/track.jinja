@@ -23,31 +23,6 @@
 	</script>
 {% endblock %}
 
-{% block icon_bar %}
-	{% if adminmode %}
-		{% include 'icons/edit.jinja' %}
-
-		<div class="iconsubset mergeicons" data-entity_type="track" data-entity_id="{{ info.id }}" data-entity_name="{{ info.track.title }}">
-		{% include 'icons/merge.jinja' %}
-		{% include 'icons/merge_mark.jinja' %}
-		{% include 'icons/merge_unmark.jinja' %}
-		{% include 'icons/merge_cancel.jinja' %}
-		</div>
-
-		<div class="iconsubset associateicons" data-entity_type="track" data-entity_id="{{ info.id }}" data-entity_name="{{ info.track.title }}">
-		{% include 'icons/association_mark.jinja' %}
-		{% include 'icons/association_unmark.jinja' %}
-		{% include 'icons/association_cancel.jinja' %}
-		</div>
-
-		<div class="iconsubset">
-		{% with rule_title='Always use these artists for this title…', rule_query={'type':'fixartists','f0':info.track.artists | join('␟'),'f1':info.track.title,'scope':info.track.artists[0]}, rule_icon='filter' %}
-			{% include 'icons/rule_link.jinja' %}
-		{% endwith %}
-		</div>
-	{% endif %}
-{% endblock %}
-
 {% block content %}
 
 <script>

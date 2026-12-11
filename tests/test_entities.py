@@ -73,3 +73,9 @@ def test_last_scrobbles_count_the_whole_oldest_day(db, monkeypatch):
 	assert status == 200, body
 	days = body.split('<section class="block" aria-labelledby="days-title">')[1].split("</section>")[0]
 	assert re.findall(r">(\d+) plays</a>", days) == ["40", "40", "30", "50"]
+
+
+def test_admin_icons_sit_in_the_entity_header(artist_page):
+	head = artist_page(admin_cookie()).split('<section class="entity-head"')[1].split("</section>")[0]
+	assert '<div id="icon_bar" class="icon-bar" role="group" aria-label="Admin">' in head
+	assert 'id="editicon"' in head

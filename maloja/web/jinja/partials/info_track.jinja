@@ -21,5 +21,29 @@
 			{% if info.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(info.certification) }}</dd></div>{% endif %}
 		</dl>
 		{% if adminmode %}<p class="actions"><button type="button" class="button" onclick="scrobbleThisTrack()">Scrobble now</button></p>{% endif %}
+		{% if adminmode %}
+		<div id="icon_bar" class="icon-bar" role="group" aria-label="Admin">
+			{% include 'icons/edit.jinja' %}
+
+			<div class="iconsubset mergeicons" data-entity_type="track" data-entity_id="{{ info.id }}" data-entity_name="{{ info.track.title }}">
+			{% include 'icons/merge.jinja' %}
+			{% include 'icons/merge_mark.jinja' %}
+			{% include 'icons/merge_unmark.jinja' %}
+			{% include 'icons/merge_cancel.jinja' %}
+			</div>
+
+			<div class="iconsubset associateicons" data-entity_type="track" data-entity_id="{{ info.id }}" data-entity_name="{{ info.track.title }}">
+			{% include 'icons/association_mark.jinja' %}
+			{% include 'icons/association_unmark.jinja' %}
+			{% include 'icons/association_cancel.jinja' %}
+			</div>
+
+			<div class="iconsubset">
+			{% with rule_title='Always use these artists for this title…', rule_query={'type':'fixartists','f0':info.track.artists | join('␟'),'f1':info.track.title,'scope':info.track.artists[0]}, rule_icon='filter' %}
+				{% include 'icons/rule_link.jinja' %}
+			{% endwith %}
+			</div>
+		</div>
+		{% endif %}
 	</div>
 </section>
