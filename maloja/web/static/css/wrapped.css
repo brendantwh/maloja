@@ -168,9 +168,9 @@ body.wrapped-page { margin: 0; background: var(--color-paper); transition: backg
 .story :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .story .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .story[hidden] { display: none; }
-.story-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--gutter); }
+.story-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--gutter); }
 .story-controls { display: flex; gap: var(--space-xs); }
-.progress { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.progress { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); }
 .progress span { height: 3px; border-radius: 2px; background: color-mix(in oklch, currentColor 28%, transparent); }
 .progress span.done { background: currentColor; }
 .story .btn { min-height: 44px; border-color: color-mix(in oklch, currentColor 35%, transparent); background: transparent; color: inherit; }
@@ -245,6 +245,7 @@ body.story-open { overflow: hidden; }
 	.bars .value { display: none; }
 	.bars .peak .value { display: block; }
 	.movers .num { width: 2.5rem; }
+	.story .btn { padding-inline: var(--space-sm); }
 }
 @media (min-width: 40.01rem) { .clock .day-short { display: none; } }
 @media (prefers-reduced-motion: reduce) {
