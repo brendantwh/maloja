@@ -220,7 +220,8 @@ article.day > .strip, .day > .loupe { grid-area: strip; }
 .empty-note { margin: 0; padding-block: var(--space-lg); }
 
 /* the No. 1 lockup */
-.number-one { display: grid; grid-template-columns: auto 132px; justify-content: start; grid-template-areas: "numeral cover" "lockup lockup"; gap: var(--space-sm) var(--space-md); align-items: end; padding-bottom: var(--space-md); border-bottom: var(--rule-heavy) solid var(--color-rule-strong); }
+/* the last column is flexible so the lockup row, spanning all three, doesn't widen the numeral's column and push the cover away */
+.number-one { display: grid; grid-template-columns: auto 132px minmax(0, 1fr); grid-template-areas: "numeral cover ." "lockup lockup lockup"; gap: var(--space-sm) var(--space-md); align-items: end; padding-bottom: var(--space-md); border-bottom: var(--rule-heavy) solid var(--color-rule-strong); }
 .numeral {
 	grid-area: numeral; margin: 0 0 0 calc(-1 * var(--space-2xs));
 	font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display);
@@ -627,7 +628,7 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 	.frame.rest .print { padding: var(--space-3xs); font-size: var(--text-xs); line-height: 1.1; }
 	.page-head h1 { font-size: var(--text-3xl); }
 	.numeral { font-size: 8rem; }
-	.number-one { grid-template-columns: auto 112px; }
+	.number-one { grid-template-columns: auto 112px minmax(0, 1fr); }
 	.number-one .cover .print { width: 112px; }
 	.number-one.wide .top-title, .chart-head h1 { font-size: var(--text-3xl); }
 	.c-art { width: 52px; }
