@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<style>.a { fill: #b71fab; } .i { fill: #0f141d; }
+	@media (prefers-color-scheme: dark) { .a { fill: #dc60ce; } .i { fill: #e8edf4; } }</style>
+	<polygon class="a" points="8,46 20,24 31,36 44,13 56,46"/>
+	<rect class="i" x="5" y="46" width="54" height="4"/>
+</svg>

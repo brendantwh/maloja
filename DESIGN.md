@@ -35,6 +35,7 @@ The spacing, type scale, easings and durations live there too.
 - Martian Grotesk's digits are proportional, so figures that compare go in the mono. Korean and Japanese fall back to system faces.
 
 ## Objects
+- Logo: a ridge of two summits, the later one higher, in the accent, standing on the ink rule: the plays-per-month chart in small, and an M. Solid below 48px; at home-screen sizes a line over a tint, as the chart is drawn. Fixed, the same on every install. The masthead uses the wordmark alone.
 - Masthead: wordmark, four sections (Home, Charts, Scrobbles, Wrapped), search, Admin, over a 3px ink rule. The footer is a rule and a few links.
 - The day strip: the date in compressed numerals, the covers played in order, each frame noted underneath as on a contact sheet (the time, the title in two lines at most, then the artist where the page doesn't already name it), a run of plays from one cover merged into one larger frame (×2, ×5), capped at 24 frames with a link to the rest; a missing cover is its title set in the compressed face, a thumbnail its first letter. "Most played" shows only when something was played twice.
 - The No. 1 lockup: a giant compressed numeral in the accent, the cover, the title, then plays, last chart, weeks at No. 1 and certification as a fact row.

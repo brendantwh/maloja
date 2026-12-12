@@ -9,7 +9,9 @@
 
 		<title>{% block title %}{% endblock %}</title>
 		<meta name="description" content="{% block description %}Maloja is a self-hosted music scrobble server.{% endblock %}" />
-		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<!-- the logo: the SVG follows light and dark, the .ico is for browsers without SVG icons (both from dev/ui/make-icons.py) -->
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" type="image/svg+xml" href="/static/svg/logo.svg?v={{ asset_version }}" />
 
 		<meta name="color-scheme" content="light dark" />
 		<meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)" />

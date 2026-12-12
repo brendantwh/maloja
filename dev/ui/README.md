@@ -47,6 +47,10 @@ Every stylesheet starts with a Hallmark stamp: comment lines recording the syste
     - There is deliberately no `viewport-fit=cover`, so iOS keeps the page clear of the notch itself.
 11. **Chart tabs and period switches** swap the page's `[data-swap]` region in place (`swap.js`), so the scroll stays put. Page numbers are ordinary links, so the next page opens at its top.
 12. **Admin icons** (edit, merge, associate, rules) sit in the entity header under the facts, not in a bar above the page.
+13. **The logo** is a ridge of two summits, the later one higher, standing on the ink rule. It's the plays-per-month chart in small, and it makes an M (and the Maloja Pass is a mountain pass).
+    - It's one fixed shape, the same on every install. A logo drawn from each user's own listening was tried and dropped: an empty or sparse history draws a flat line or a lone spike, and phones keep a home-screen icon as it was when it was added.
+    - Small sizes (the browser tab) use the solid ridge; the home-screen icons draw it as the chart is drawn, a line over a tint. Below about 48px the line and tint blur together.
+    - The masthead keeps the plain wordmark. The old yellow ring is only left in `png/favicon_large.png`, for the browser scrobbler's icons (`dev/update_scrobbler.sh`).
 
 ## Lessons the build paid for
 
@@ -98,7 +102,7 @@ Edit markup in place. Never drop an `id`, `name`, `href`, `data-*` attribute or 
 |---|---|
 | `seed.py` | Fills an empty data directory with about 40,000 fictional scrobbles over eight years, ending now, plus generated cover art |
 | `capture-html.sh` | Saves every route of the dev server as rendered HTML, logged out and in admin mode, for linting or before/after comparisons |
-| `make-icons.py` | Rebuilds the home-screen icons from the logo and prints the paper colours for the manifest and `theme-color`. Run it again when the logo or paper colour changes. |
+| `make-icons.py` | Draws the logo from its coordinates and writes every icon: `svg/logo.svg`, `ico/favicon.ico` and the three home-screen PNGs. Prints the paper colours for the manifest and `theme-color`. Run it again when the logo or a colour token changes. |
 | `custom-css-gt-flexa.example.css` | The shape of an instance's licensed-font override: the `@font-face` rules, then the type tokens |
 
 The seed data has deliberate quirks to test against:
@@ -139,5 +143,4 @@ uv run python -m maloja run
 
 - Keyboard navigation in search results
 - A new `screenshot.png` for the README
-- A new browser icon to match the wordmark
 - Moving the owner's footer links into a setting
