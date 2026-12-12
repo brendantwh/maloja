@@ -54,7 +54,8 @@ def test_merged_frame_is_named_for_what_was_played(home, titles, caption):
 		scrobble(minute, title, album="Ostbahnhof")
 	body = page()
 	assert body.count('<a class="frame') == 1
-	assert f'<span class="cap">{caption} <span class="by">' in body
+	# the note under the frame names it, then its artist
+	assert f'<span class="cap"><span class="ti">{caption}</span> <span class="by"><span class="visually-hidden">by </span>Bruno Kastell</span>' in body
 
 
 def test_long_day_stops_after_24_frames(home):

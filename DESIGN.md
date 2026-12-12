@@ -36,7 +36,7 @@ The spacing, type scale, easings and durations live there too.
 
 ## Objects
 - Masthead: wordmark, four sections (Home, Charts, Scrobbles, Wrapped), search, Admin, over a 3px ink rule. The footer is a rule and a few links.
-- The day strip: the date in compressed numerals, the covers played in order, a run of plays from one cover merged into one larger frame (×2, ×5), capped at 24 frames with a link to the rest; a missing cover is its title set in the compressed face, a thumbnail its first letter. "Most played" shows only when something was played twice.
+- The day strip: the date in compressed numerals, the covers played in order, each frame noted underneath as on a contact sheet (the time, the title in two lines at most, then the artist where the page doesn't already name it), a run of plays from one cover merged into one larger frame (×2, ×5), capped at 24 frames with a link to the rest; a missing cover is its title set in the compressed face, a thumbnail its first letter. "Most played" shows only when something was played twice.
 - The No. 1 lockup: a giant compressed numeral in the accent, the cover, the title, then plays, last chart, weeks at No. 1 and certification as a fact row.
 - The ranking: a real table, rank in compressed numerals, movement as glyph plus number plus hidden text (never colour alone), a heavier rule every fifth row.
 - Honours: medals as pills in gold, silver and bronze; certifications as a disc and a word. The honour colours mean nothing else.

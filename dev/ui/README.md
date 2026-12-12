@@ -57,6 +57,7 @@ Every stylesheet starts with a Hallmark stamp: comment lines recording the syste
   - With `fancy_placeholder_art` on, every cover counts as having art, because `/image` always serves a picture.
 - **Day strips:**
   - Back-to-back plays sharing a cover merge into one frame (×n). The frame is named and linked as the album only when it holds different tracks; one track on repeat stays that track.
+  - Every frame carries a note underneath: time, title (two lines at most), then the artist unless the page already names it. The note keeps a fixed height, so frames of different sizes still stand on one line. Phones keep 72px frames so a title fits.
   - The strip stops at 24 frames, then shows an "and N more" frame linking to that day's scrobbles.
   - "Most played" shows only when the top count is 2 or more.
 - **Entity "Last scrobbles"** groups the newest plays into days. When the fetch runs out inside the oldest day, that day is loaded whole, so its count is never short.

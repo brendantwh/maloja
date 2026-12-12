@@ -130,9 +130,10 @@
 						href="{% if merged_album %}{{ links.url(album) | trim }}{% else %}{{ links.url(fr.track) | trim }}{% endif %}">
 						{{ cover(fr.img, (album.albumtitle if merged_album else fr.track.title), 144, has_art=images.has_image(track=fr.track), eager=eager, high=(eager and loop.first)) }}
 						<span class="t num" aria-hidden="true"><span>{{ t0 }}</span>{% if fr.n > 1 %}<b>&times;{{ fr.n }}</b>{% endif %}</span>
+						{#- the contact sheet's note under the frame: the title, then the artist; the rest of the sentence is for screen readers #}
 						<span class="cap">
-							{%- if merged_album %}{{ album.albumtitle | e }} <span class="by">by {{ (album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') | e }}, {{ fr.n }} plays from {{ t0 }}</span>
-							{%- else %}{{ fr.track.title | e }} <span class="by">{% if show_artist %}by {{ fr.track.artists | join(', ') | e }}, {% endif %}{% if fr.n > 1 %}{{ fr.n }} plays from {% endif %}{{ t0 }}</span>{% endif -%}
+							{%- if merged_album %}<span class="ti">{{ album.albumtitle | e }}</span>{% if show_artist %} <span class="by"><span class="visually-hidden">by </span>{{ (album.artists or [settings['DEFAULT_ALBUM_ARTIST']]) | join(', ') | e }}</span>{% endif %}<span class="visually-hidden">, {{ fr.n }} plays from {{ t0 }}</span>
+							{%- else %}<span class="ti">{{ fr.track.title | e }}</span>{% if show_artist %} <span class="by"><span class="visually-hidden">by </span>{{ fr.track.artists | join(', ') | e }}</span>{% endif %}<span class="visually-hidden">, {% if fr.n > 1 %}{{ fr.n }} plays from {% endif %}{{ t0 }}</span>{% endif -%}
 						</span>
 					</a>
 				</li>

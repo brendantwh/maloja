@@ -199,15 +199,17 @@ article.day > .strip, .day > .loupe { grid-area: strip; }
 .frame.rest .print { display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--space-xs); background: transparent; box-shadow: inset 0 0 0 1px var(--color-rule); font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--color-ink-2); }
 .frame.rest:hover .print { box-shadow: inset 0 0 0 1px var(--color-ink-2); color: var(--color-ink); }
 
-/* the loupe line names the frame under the pointer or focus, else the day's most played */
-.loupe, .frame .cap { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); min-height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frame .cap { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; pointer-events: none; color: var(--color-ink); font-weight: var(--weight-strong); }
-.frame:is(:hover, :focus-visible) .cap { opacity: 1; }
-.strip:has(.frame:is(:hover, :focus-visible)) .loupe { opacity: 0; }
-.cap .by, .loupe .by { color: var(--color-muted); font-weight: var(--weight-body); }
+/* under every frame, as on a contact sheet: the title in two lines at most, then the artist in one. The note keeps
+   the same height whatever it holds, so frames of every size still stand on one line */
+.frame .cap { --cap-lines: 2; display: flex; flex-direction: column; width: var(--size, var(--frame-1)); height: calc(var(--cap-lines) * 1.25em); font-size: var(--text-xs); line-height: 1.25; color: var(--color-ink); }
+.frame .cap:has(.by) { --cap-lines: 3; }
+.cap .ti { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; hyphens: auto; overflow-wrap: anywhere; font-weight: var(--weight-strong); }
+.cap .by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-muted); }
+/* the loupe line names the day's most played */
+.loupe { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loupe:empty { display: none; }
+.loupe .by { color: var(--color-muted); font-weight: var(--weight-body); }
 .diary > .more { padding-top: var(--space-lg); }
-/* without hover nothing fills an empty loupe line, so it gives its space back */
-@media (hover: none) { .loupe:empty { display: none; } }
 
 /* the margin: the chart, compact */
 .margin { position: sticky; top: var(--space-lg); display: grid; gap: var(--space-md); align-content: start; }
