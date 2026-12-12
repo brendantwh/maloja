@@ -4,7 +4,7 @@
 
 /* ---------- every admin page: the head and its tabs ---------- */
 .admin-head { display: grid; gap: var(--space-sm); padding-block: var(--space-md) var(--space-md); border-bottom: var(--rule) solid var(--color-rule); }
-.admin-head h1 { margin: 0; font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-4xl); line-height: 0.95; letter-spacing: -0.015em; }
+.admin-head h1 { margin: 0; font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: var(--text-4xl); line-height: 0.95; letter-spacing: -0.015em; }
 .admin-tabs { flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
 .admin-tabs a { font-size: var(--text-md); }
 .admin-body { padding-block: var(--space-lg) var(--space-2xl); }

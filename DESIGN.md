@@ -31,7 +31,7 @@ The spacing, type scale, easings and durations live there too.
 - **Head**, expanded (`--wdth-head`): section heads, the Tracks / Artists / Albums tabs, the wordmark. Keep these heads short; the wide cut runs long.
 - **Body**, normal width: everything read, tables, controls.
 - **Mono**: play counts, times, stats. Mono never sets labels or table heads.
-- The repo bundles Martian Grotesk and Martian Mono (OFL), self-hosted, no outside requests. A licensed face is never committed: an instance puts its files in the data directory's `custom_css/` folder, adds its own `@font-face`, and overrides the font and width tokens (the owner's instance runs GT Flexa: `--wdth-display: 40; --wdth-head: 160`, GT Flexa Mono for figures). A family without a width axis sets `--font-display` to its compressed cut and the `--wdth-*` tokens to 100.
+- The repo bundles Martian Grotesk and Martian Mono (OFL), self-hosted, no outside requests. A licensed face is never committed: an instance puts its files in the data directory's `custom_css/` folder, adds its own `@font-face`, and overrides the font and width tokens (the owner's instance runs GT Flexa: `--wdth-display: 40; --wdth-head: 160`, GT Flexa Mono for figures). Each voice asks for its width with `font-stretch` (the `--wdth-*` token as a percentage), so a variable font's width axis follows it, and a family of static widths declares each file with its own `font-stretch` under one family name.
 - Martian Grotesk's digits are proportional, so figures that compare go in the mono. Korean and Japanese fall back to system faces.
 
 ## Objects

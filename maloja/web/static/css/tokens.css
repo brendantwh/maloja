@@ -3,8 +3,9 @@
  * Every block is wrapped in :where() so it has no specificity: custom CSS from /static_custom/css loads last,
  * and a plain `:root { --token: … }` there wins in light and dark alike.
  * Colours carry both modes through light-dark(); [data-mode] forces one, otherwise the device decides.
- * To use another face, override --font-display / --font-body / --font-mono and the --wdth-* values
- * (a family without a width axis sets --font-display to its compressed cut and the --wdth-* values to 100). */
+ * To use another face, override --font-display / --font-body / --font-mono and the --wdth-* values.
+ * Each voice asks for its width with font-stretch, the --wdth-* value as a percentage: a variable font's width axis
+ * follows it, and a family of static widths declares each file with its own font-stretch so the nearest is picked. */
 
 @font-face { font-family: "Martian Grotesk"; src: url("/static/fonts/MartianGrotesk-VF.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 75% 200%; font-style: normal; font-display: swap; }
 @font-face { font-family: "Martian Mono"; src: url("/static/fonts/MartianMono-VF.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-style: normal; font-display: swap; }

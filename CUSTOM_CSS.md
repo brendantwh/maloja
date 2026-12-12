@@ -66,10 +66,10 @@ Maloja follows the device's light or dark setting. Its colour tokens hold both v
 
 | Token | What it sets |
 |---|---|
-| `--font-display` | The compressed, heavy face: ranks, the No. 1 numeral, dates, titles, names; set wide, the wordmark |
-| `--font-body` | Everything you read; set wide, the section heads and tabs |
+| `--font-display` | The compressed, heavy voice: ranks, the No. 1 numeral, dates, titles, names. Set wide, it's also the "head" voice: the wordmark, section heads and the Tracks / Artists / Albums tabs |
+| `--font-body` | Everything you read |
 | `--font-mono` | Play counts, times and stats |
-| `--wdth-display`, `--wdth-head`, `--wdth-body`, `--wdth-mono` | The width axis for each voice (75 compressed, 100 normal, 150 expanded) |
+| `--wdth-display`, `--wdth-mid`, `--wdth-head`, `--wdth-body`, `--wdth-mono` | The width each voice asks for, as a `font-stretch` percentage (75 compressed, 87 for the named peaks, 100 normal, 150 expanded) |
 | `--weight-body`, `--weight-strong`, `--weight-display`, `--weight-head` | Weights for each voice |
 | `--text-xs` … `--text-4xl`, `--text-numeral` | The type scale, and the size of the giant No. 1 numeral |
 
@@ -110,10 +110,12 @@ Maloja bundles Martian Grotesk and Martian Mono. To use your own fonts, put the 
 }
 ```
 
-- **A variable font with a width axis** (`wdth`) works best: set `--wdth-display` to its most compressed width and `--wdth-head` to a wide one.
-- **A family without a width axis:** set `--font-display` to its condensed cut (a separate family name), and set every `--wdth-*` token to `100`.
+- **Each voice picks its width with `font-stretch`**, using the `--wdth-*` tokens as percentages. So both kinds of font work:
+  - **A variable font with a width axis:** declare its range (`font-stretch: 50% 200%` above), then set `--wdth-display` to a compressed width and `--wdth-head` to a wide one.
+  - **Static fonts, one file per width:** declare every file under **one** family name, each with its own `font-stretch` and `font-weight`. The browser picks the nearest width and weight for each voice. Set the `--wdth-*` tokens to the widths you declared. [`dev/ui/custom-css-gt-flexa.example.css`](dev/ui/custom-css-gt-flexa.example.css) does exactly this.
+  - **A family with only one width:** declare it once and set every `--wdth-*` token to `100`. Ranks and titles then run at normal width.
 - **Figures** (play counts, times) stay in `--font-mono` so columns line up. If you swap the mono, pick one with even-width digits.
-- [`dev/ui/custom-css-gt-flexa.example.css`](dev/ui/custom-css-gt-flexa.example.css) is a real example of this shape.
+- **Weights:** declare only the weights the site uses: 400 (body), 700 (strong text, heads), 900 (display), plus 500 if you use the admin pages. The browser rounds `--weight-strong: 600` up to 700, and `--weight-display: 850` up to 900.
 - Only use font files your licence allows you to serve from your own server.
 
 ## Wrapped

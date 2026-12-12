@@ -86,6 +86,7 @@ Before adding a page, a section or a control, check `DESIGN.md` "Objects" and "C
 - **Specificity:** general rules like `.ranking thead th` beat a lone `th.c-plays`. Write a column's rule at least as specific as the general one (`.ranking thead th:is(.c-rank, .c-plays)`), or it silently loses.
 - **Grids with a spanning row:** an `auto` column grows to fit any row that spans it. Give the grid a flexible last column (`minmax(0, 1fr)`) so the spanning row can't push the other columns apart (the No. 1 lockup).
 - **Voices** live in one rule block, so a licensed family needs only tokens. Long expanded heads run wide, so keep them short.
+- **Widths go through `font-stretch`,** never `font-variation-settings: "wdth"`: `font-stretch: calc(var(--wdth-display) * 1%)`. It drives a variable font's width axis just the same, and it's the only way a family of static widths (one file per width) can be picked by width.
 - **Static files** carry `?v=<fingerprint>` and are cached for a year. Any new stylesheet or script needs `?v={{ asset_version }}` too, or an upgrade can serve stale files for an hour.
 - **Album counts on an artist's page** include only that artist's tracks on a shared album. Don't use them for certifications.
 

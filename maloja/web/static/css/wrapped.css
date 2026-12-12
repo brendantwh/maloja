@@ -30,15 +30,15 @@ main#main:has(> .wrapped) { max-width: none; padding: 0; }
 html, body { overflow-x: clip; }
 body.wrapped-page { margin: 0; background: var(--color-paper); transition: background-color var(--dur-long) var(--ease-out); }
 
-.wrapped { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-size: var(--text-md); font-weight: var(--weight-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.wrapped { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-stretch: calc(var(--wdth-body) * 1%); font-size: var(--text-md); font-weight: var(--weight-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 .wrapped *, .wrapped *::before, .wrapped *::after { box-sizing: border-box; }
 .wrapped ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
 .wrapped a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .wrapped a:hover { color: var(--color-accent); }
 .wrapped :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-.wrapped h1, .wrapped h2, .wrapped h3 { margin: 0; font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-synthesis: none; letter-spacing: -0.015em; line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
+.wrapped h1, .wrapped h2, .wrapped h3 { margin: 0; font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-synthesis: none; letter-spacing: -0.015em; line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
 .wrapped h2 { font-size: var(--text-section); max-width: 22ch; }
-.wrapped h3 { font-family: var(--font-body); font-variation-settings: "wdth" var(--wdth-body); font-size: var(--text-lg); font-weight: var(--weight-strong); letter-spacing: 0; line-height: 1.25; }
+.wrapped h3 { font-family: var(--font-body); font-stretch: calc(var(--wdth-body) * 1%); font-size: var(--text-lg); font-weight: var(--weight-strong); letter-spacing: 0; line-height: 1.25; }
 .wrapped p { margin: 0; text-wrap: pretty; max-width: 60ch; }
 .wrapped ol, .wrapped ul { margin: 0; padding: 0; list-style: none; }
 .wrapped .num { font-variant-numeric: tabular-nums; }
@@ -82,7 +82,7 @@ body.wrapped-page { margin: 0; background: var(--color-paper); transition: backg
 .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); border-top: var(--rule) solid var(--color-rule); }
 .totals div { padding: var(--space-lg) var(--space-lg) 0 0; }
 .totals dt { color: var(--color-muted); font-size: var(--text-sm); }
-.totals dd { margin: var(--space-2xs) 0 0; font-family: var(--font-mono); font-variation-settings: "wdth" var(--wdth-mono); font-weight: var(--weight-strong); font-size: var(--text-xl); line-height: 1.1; }
+.totals dd { margin: var(--space-2xs) 0 0; font-family: var(--font-mono); font-stretch: calc(var(--wdth-mono) * 1%); font-weight: var(--weight-strong); font-size: var(--text-xl); line-height: 1.1; }
 
 .band { padding-block: var(--space-3xl) 0; }
 .band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-xl); }
@@ -132,7 +132,7 @@ body.wrapped-page { margin: 0; background: var(--color-paper); transition: backg
 
 /* debut artists */
 .debuts { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: start; }
-.figure { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: var(--text-figure); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.figure { font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: var(--text-figure); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .debuts .figure + p { margin-top: var(--space-sm); color: var(--color-muted); max-width: 28ch; }
 .debut-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-lg); }
 .debut-grid a { display: grid; gap: var(--space-xs); text-decoration: none; min-width: 0; }
@@ -182,8 +182,8 @@ body.wrapped-page { margin: 0; background: var(--color-paper); transition: backg
 .card { grid-area: 1 / 1; display: grid; align-content: safe center; gap: var(--space-lg); padding: clamp(var(--space-md), 5vh, var(--space-xl)) var(--gutter) clamp(var(--space-2xl), 10vh, var(--space-3xl)); width: 100%; max-width: 980px; height: 100%; margin-inline: auto; overflow-y: auto; overscroll-behavior: contain; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 /* the cards only exist once wrapped.js has built them, it marks the body so the waiting ones can hide */
 .js .card:not(.is-current) { opacity: 0; transform: translateY(8px); pointer-events: none; }
-.card .big { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: clamp(2.25rem, min(9vw, 10vh), 7.5rem); line-height: 0.95; letter-spacing: -0.02em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-.card .huge { font-family: var(--font-display); font-variation-settings: "wdth" var(--wdth-display); font-weight: var(--weight-display); font-size: clamp(3.5rem, min(16vw, 20vh), 12rem); line-height: 0.88; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.card .big { font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: clamp(2.25rem, min(9vw, 10vh), 7.5rem); line-height: 0.95; letter-spacing: -0.02em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.card .huge { font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: clamp(3.5rem, min(16vw, 20vh), 12rem); line-height: 0.88; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .card .line { font-size: var(--text-xl); line-height: 1.3; max-width: 26ch; color: var(--card-muted, var(--color-muted)); }
 .card .line strong { color: var(--card-ink, var(--color-ink)); font-weight: var(--weight-strong); }
 .card .art { width: min(34vh, 340px); }
@@ -254,4 +254,4 @@ body.story-open { overflow: hidden; }
 }
 
 /* section heads go wide, in the head voice, against the compressed year, names and figures */
-.wrapped h2:not(.name) { font-variation-settings: "wdth" var(--wdth-head); font-weight: var(--weight-head); letter-spacing: -0.01em; line-height: 1.1; }
+.wrapped h2:not(.name) { font-stretch: calc(var(--wdth-head) * 1%); font-weight: var(--weight-head); letter-spacing: -0.01em; line-height: 1.1; }
