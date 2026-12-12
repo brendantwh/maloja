@@ -3,7 +3,8 @@
 Read this, and [`DESIGN.md`](../../DESIGN.md) at the repo root, before touching anything in `maloja/web/`.
 
 - **`DESIGN.md`** is the design language: tokens, faces, voices, objects and their rules. It is locked. Change it on purpose, and then change the code to match.
-- **This file** holds the decisions behind the design, the wiring scripts depend on, the lessons the build paid for, and the dev tools in this folder.
+- **This file** holds the decisions behind the design, the rules for building something new, the wiring scripts depend on, the lessons the build paid for, and the dev tools in this folder.
+- **[`CUSTOM_CSS.md`](../../CUSTOM_CSS.md)** is for users restyling their own instance. Themes live in the instance's `custom_css` folder, never in `maloja/web/`. If you rename a class or token listed there, update that guide too.
 
 ## Where things live
 
@@ -52,6 +53,21 @@ Every stylesheet starts with a Hallmark stamp: comment lines recording the syste
     - Small sizes (the browser tab) use the solid ridge; the home-screen icons draw it as the chart is drawn, a line over a tint. Below about 48px the line and tint blur together.
     - The masthead keeps the plain wordmark. The old yellow ring is only left in `png/favicon_large.png`, for the browser scrobbler's icons (`dev/update_scrobbler.sh`).
 
+## Building something new
+
+Before adding a page, a section or a control, check `DESIGN.md` "Objects" and "Controls": most needs are already one of them. Then:
+
+- **Tokens only.** Every colour, size, space, radius, weight and duration comes from `tokens.css`. No raw hex, px sizes off the scale, or new fonts.
+- **One accent.** Magenta is the signal: the current item, the No. 1, chart lines, focus. Don't spread it to decoration, and don't add a second accent.
+- **Honour colours mean honours.** Gold, platinum, diamond, silver and bronze are for certifications and medals only.
+- **Pick the voice by job:** display (compressed, heavy) for ranks, dates, titles and names; head (expanded) for short section heads and tabs; body for everything read; mono for figures that compare (counts, times, stats) and nothing else.
+- **Never colour alone.** Movement is a glyph, a number and hidden text; states have words.
+- **State in the URL.** Switches are links with `aria-current`. Inside a `[data-swap]` region, `swap.js` makes them swap in place for free.
+- **Still, not animated.** Colour and opacity changes at `--dur-micro` on hover; no reveals or scroll effects. Wrapped is the one exception.
+- **Rules, not boxes.** Sections are separated by hairlines (`--rule`) and heavy ink rules (`--rule-heavy`), not cards. `--radius-card` is only for toasts and the admin panels, and nothing casts a shadow (`--shadow-card` is `none`; `box-shadow` only draws lines).
+- **Shared pieces go in `snippets/ui.jinja`**, page styles in `maloja.css` under a comment heading for their section, admin styles in `admin.css` under `.library`.
+- **Record it.** A new object or rule goes into `DESIGN.md`; a decision with a reason goes under "Decisions" above.
+
 ## Lessons the build paid for
 
 - **All time:** an unlimited range encodes as *no* range, so `mlj_uri.create_uri(…, {'timerange': alltime})` falls back to the default period. Spell out `?in=alltime`.
@@ -67,6 +83,8 @@ Every stylesheet starts with a Hallmark stamp: comment lines recording the syste
 - **Entity "Last scrobbles"** groups the newest plays into days. When the fetch runs out inside the oldest day, that day is loaded whole, so its count is never short.
 - **Grid areas:** `.kinds` and `.ranges` carry `grid-area` names. Reset them (`grid-area: auto`) wherever they are reused outside the chart head.
 - **Mono** goes on figures only. Put it on `td.c-plays`, never on the `th`.
+- **Specificity:** general rules like `.ranking thead th` beat a lone `th.c-plays`. Write a column's rule at least as specific as the general one (`.ranking thead th:is(.c-rank, .c-plays)`), or it silently loses.
+- **Grids with a spanning row:** an `auto` column grows to fit any row that spans it. Give the grid a flexible last column (`minmax(0, 1fr)`) so the spanning row can't push the other columns apart (the No. 1 lockup).
 - **Voices** live in one rule block, so a licensed family needs only tokens. Long expanded heads run wide, so keep them short.
 - **Static files** carry `?v=<fingerprint>` and are cached for a year. Any new stylesheet or script needs `?v={{ asset_version }}` too, or an upgrade can serve stale files for an hour.
 - **Album counts on an artist's page** include only that artist's tracks on a shared album. Don't use them for certifications.
@@ -125,7 +143,7 @@ uv run python -m maloja run
 ```
 
 - Dev mode reloads templates and tells browsers to revalidate static files. It does not reload Python: restart after changing `conf.py`, `images.py` or `server.py`.
-- The `custom_css/` file list is read once at startup.
+- The `custom_css/` file list is read once at startup. To try a theme on the dev copy, put it in `<dev data dir>/custom_css/` and restart (see [`CUSTOM_CSS.md`](../../CUSTOM_CSS.md)).
 - **Admin mode for curl:** `POST /auth/authenticate` with `user=admin&password=redesign-dev`, then send `Cookie: maloja_sessiontoken=<token>; adminmode=true`.
 
 ## Checks for UI changes

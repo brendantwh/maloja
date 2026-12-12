@@ -2,7 +2,7 @@
 
 The locked system. Every Hallmark run reads this first and pages share it. Change it on purpose; the file is the rule.
 
-The decisions behind it, the wiring scripts rely on, and the dev tools for UI work are in [`dev/ui/README.md`](dev/ui/README.md).
+The decisions behind it, the rules for building something new, the wiring scripts rely on, and the dev tools for UI work are in [`dev/ui/README.md`](dev/ui/README.md). Restyling one instance with custom CSS is covered in [`CUSTOM_CSS.md`](CUSTOM_CSS.md).
 
 ## System
 - Genre: editorial
