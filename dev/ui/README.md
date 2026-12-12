@@ -161,5 +161,4 @@ uv run python -m maloja run
 ## Later, not done yet
 
 - Keyboard navigation in search results
-- A new `screenshot.png` for the README
 - Moving the owner's footer links into a setting

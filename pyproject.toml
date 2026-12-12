@@ -7,9 +7,9 @@ requires-python = "==3.12.*"
 license = { file="LICENSE" }
 authors = [ { name="Johannes Krattenmacher", email="maloja@dev.krateng.ch" } ]
 
-urls.repository = "https://github.com/krateng/maloja"
-urls.documentation = "https://github.com/krateng/maloja"
-urls.homepage = "https://github.com/krateng/maloja"
+urls.repository = "https://github.com/brendantwh/maloja"
+urls.documentation = "https://github.com/brendantwh/maloja"
+urls.homepage = "https://github.com/brendantwh/maloja"
 
 keywords = ["scrobbling", "music", "selfhosted", "database", "charts", "statistics"]
 classifiers = [

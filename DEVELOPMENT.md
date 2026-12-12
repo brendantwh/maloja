@@ -3,7 +3,7 @@
 Clone the repository and enter it.
 
 ```console
-	git clone https://github.com/krateng/maloja
+	git clone https://github.com/brendantwh/maloja
 	cd maloja
 ```
 
@@ -25,4 +25,4 @@ Read [`DESIGN.md`](DESIGN.md) (the design language) and [`dev/ui/README.md`](dev
 
 ## Further help
 
-Feel free to [ask](https://github.com/krateng/maloja/discussions) if you need some help!
+Feel free to ask on [the repository](https://github.com/brendantwh/maloja) if you need some help!
