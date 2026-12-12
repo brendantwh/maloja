@@ -236,10 +236,10 @@ article.day > .strip, .day > .loupe { grid-area: strip; }
 	font-size: var(--text-3xl); line-height: 0.95; letter-spacing: -0.015em; overflow-wrap: break-word; min-width: 0; text-wrap: balance;
 }
 .top-by { font-size: var(--text-lg); color: var(--color-ink-2); }
-dl.facts { display: flex; flex-wrap: wrap; margin: var(--space-sm) 0 0; }
-dl.facts > div { padding-inline: var(--space-md); border-left: var(--rule) solid var(--color-rule); }
-dl.facts > div:first-child { padding-left: 0; border-left: 0; }
-dl.facts > div:last-child { padding-right: 0; }
+/* every fact has a divider on its left; the row is shifted left by one divider and clipped there, so the first fact
+   of every line, the ones that wrap included, loses its divider instead of keeping it at the start of the line */
+dl.facts { --fact-pad: var(--space-md); display: flex; flex-wrap: wrap; row-gap: var(--space-xs); margin: var(--space-sm) 0 0 calc(-1 * (var(--fact-pad) + var(--rule))); clip-path: inset(-4px -4px -4px calc(var(--fact-pad) + var(--rule))); }
+dl.facts > div { padding-inline: var(--fact-pad); border-left: var(--rule) solid var(--color-rule); }
 dl.facts dt { font-size: var(--text-xs); color: var(--color-muted); }
 dl.facts dd { margin: 0; font-family: var(--font-mono); font-weight: var(--weight-strong); font-size: var(--text-lg); line-height: 1.2; }
 
@@ -642,8 +642,8 @@ table.plays tr.removed td.scrobble_action_area span.scrobble_action_type { displ
 	.ident .over { order: -1; margin-bottom: 0; }
 	.portrait .print { width: 112px; }
 	.portrait .print.type span { font-size: var(--text-md); }
-	dl.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	dl.facts > div, .facts > div:first-child { padding: var(--space-xs) 0; border-left: 0; border-top: var(--rule) solid var(--color-rule); }
+	dl.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 0; clip-path: none; }
+	dl.facts > div { padding: var(--space-xs) 0; border-left: 0; border-top: var(--rule) solid var(--color-rule); }
 	.run { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.run li:nth-child(6n) { border-right: var(--rule) solid var(--color-rule); }
 	.run li:nth-child(4n) { border-right: 0; }
