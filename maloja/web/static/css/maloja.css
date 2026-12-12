@@ -253,7 +253,7 @@ dl.facts dd { margin: 0; font-family: var(--font-mono); font-weight: var(--weigh
 .ranking tbody tr:hover { background: var(--color-paper-2); }
 .ranking tbody tr:nth-child(5n) td { border-bottom-color: var(--color-ink-2); }
 .c-rank { width: 76px; }
-th.c-rank, th.c-plays { text-align: right; }
+.ranking thead th:is(.c-rank, .c-plays) { text-align: right; } /* more specific than the header rule above, which would otherwise win */
 td.c-rank .rankcell { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-xs); }
 .ranking .rank {
 	order: 2; min-width: 2ch; text-align: right; color: var(--color-ink);
