@@ -1,0 +1,27 @@
+/* Instance override: GT Flexa VAR and GT Flexa Mono VAR, the variable fonts (one file per family).
+   GT Flexa is licensed: the files are never committed. Copy GTFlexaVAR.woff2 and GTFlexaMonoVAR.woff2 into the
+   instance's custom_css/fonts/GTFlexa/, and this file into custom_css/, then restart Maloja (see CUSTOM_CSS.md).
+   For the static .otf files, use custom-css-gt-flexa.example.css instead; load only one of the two.
+
+   Each voice asks for its width with font-stretch, which drives the font's width axis. GT Flexa VAR's axis runs from
+   0 (X Compressed) to 200 (X Expanded); its named widths are where the --wdth-* tokens below sit:
+     50   Compressed   the display voice: ranks, the No. 1 numeral, dates, titles, names
+     75   Condensed    the named peaks on the plays-per-month chart
+     100  Standard     the body voice
+     150  Expanded     the head voice: the wordmark, section heads and tabs
+   Any value in between works too, as on the trial font. The weight axis stops at 800 (Black), so the display voice
+   asks for 800.
+   The woff2 files were converted from the .ttf with
+     uv run --with fonttools --with brotli python -m fontTools.ttLib.woff2 compress GTFlexaVAR.ttf
+   (about a third of the size); the .ttf also works, with format("truetype"). */
+
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexaVAR.woff2") format("woff2"); font-weight: 100 800; font-stretch: 0% 200%; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa Mono"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexaMonoVAR.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+:root {
+	--font-display: "GT Flexa", "Martian Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--font-body: "GT Flexa", "Martian Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "GT Flexa Mono", "Martian Mono", ui-monospace, monospace;
+	--wdth-display: 50; --wdth-mid: 75; --wdth-body: 100; --wdth-head: 150; --wdth-mono: 100;
+	--weight-display: 800;
+}

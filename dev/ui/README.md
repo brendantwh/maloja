@@ -35,7 +35,7 @@ Every stylesheet starts with a Hallmark stamp: comment lines recording the syste
    - Year-end medals and weeks at No. 1.
 5. **Themes are gone:** so are the `theme` setting and `css/themes/`. Custom CSS from the data directory's `custom_css/` folder stays. It loads last in `<head>`, and the tokens sit in `:where()`, so a plain `:root {}` override wins.
 6. **Fonts:**
-   - The repo bundles Martian Grotesk and Martian Mono. A licensed face is never committed: its licence forbids public repos. An instance adds it through its own custom CSS (see `custom-css-gt-flexa.example.css`).
+   - The repo bundles Martian Grotesk and Martian Mono. A licensed face is never committed: its licence forbids public repos. An instance adds it through its own custom CSS (see the two `custom-css-gt-flexa*.example.css` files).
    - Figures use the Mono, because Martian Grotesk's digits are proportional and it has no `tnum` feature.
 7. **Wrapped** keeps its structure (story intro, summary, year switcher, four states). Its accent and paper tint take the hue of the year's top cover, at fixed lightness and chroma.
 8. **Settings:**
@@ -122,7 +122,8 @@ Edit markup in place. Never drop an `id`, `name`, `href`, `data-*` attribute or 
 | `seed.py` | Fills an empty data directory with about 40,000 fictional scrobbles over eight years, ending now, plus generated cover art |
 | `capture-html.sh` | Saves every route of the dev server as rendered HTML, logged out and in admin mode, for linting or before/after comparisons |
 | `make-icons.py` | Draws the logo from its coordinates and writes every icon: `svg/logo.svg`, `ico/favicon.ico` and the three home-screen PNGs. Prints the paper colours for the manifest and `theme-color`. Run it again when the logo or a colour token changes. |
-| `custom-css-gt-flexa.example.css` | The shape of an instance's licensed-font override: the `@font-face` rules, then the type tokens |
+| `custom-css-gt-flexa.example.css` | An instance's licensed-font override from **static** files (one per width and weight): the `@font-face` rules, then the type tokens |
+| `custom-css-gt-flexa-variable.example.css` | The same from the **variable** files (one per family), as woff2 |
 
 The seed data has deliberate quirks to test against:
 

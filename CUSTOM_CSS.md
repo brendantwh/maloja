@@ -111,7 +111,7 @@ Maloja bundles Martian Grotesk and Martian Mono. To use your own fonts, put the 
 ```
 
 - **Each voice picks its width with `font-stretch`**, using the `--wdth-*` tokens as percentages. So both kinds of font work:
-  - **A variable font with a width axis:** declare its range (`font-stretch: 50% 200%` above), then set `--wdth-display` to a compressed width and `--wdth-head` to a wide one.
+  - **A variable font with a width axis:** declare its range (`font-stretch: 50% 200%` above), then set `--wdth-display` to a compressed width and `--wdth-head` to a wide one. The numbers are the font's own axis values, which differ between families: check the font's named widths. [`dev/ui/custom-css-gt-flexa-variable.example.css`](dev/ui/custom-css-gt-flexa-variable.example.css) does this.
   - **Static fonts, one file per width:** declare every file under **one** family name, each with its own `font-stretch` and `font-weight`. The browser picks the nearest width and weight for each voice. Set the `--wdth-*` tokens to the widths you declared. [`dev/ui/custom-css-gt-flexa.example.css`](dev/ui/custom-css-gt-flexa.example.css) does exactly this.
   - **A family with only one width:** declare it once and set every `--wdth-*` token to `100`. Ranks and titles then run at normal width.
 - **Figures** (play counts, times) stay in `--font-mono` so columns line up. If you swap the mono, pick one with even-width digits.
