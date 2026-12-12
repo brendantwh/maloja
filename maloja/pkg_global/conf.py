@@ -183,7 +183,7 @@ malojaconfig = Configuration(
 			"delete_double_scrobble":(tp.Integer(),								"Delete double scrobbles",		0,					"Ignore a scrobble if the same track was already scrobbled within this many seconds of it. 0 = disabled")
 		},
 		"Third Party Services":{
-			"metadata_providers":(tp.List(tp.String()),							"Metadata Providers",			['lastfm','spotify','deezer','audiodb','musicbrainz'],	"List of which metadata providers should be used in what order. Musicbrainz is rate-limited and should not be used first."),
+			"metadata_providers":(tp.List(tp.String()),							"Metadata Providers",			['deezer','audiodb','musicbrainz','lastfm','spotify'],	"List of which metadata providers should be used in what order. Musicbrainz is rate-limited and should not be used first. Last.fm now needs a Pro account and Spotify a Premium one for this, so they come last."),
 			"scrobble_lastfm":(tp.Boolean(),									"Proxy-Scrobble to Last.fm",	False),
 			"lastfm_api_key":(tp.String(),										"Last.fm API Key",				None),
 			"lastfm_api_secret":(tp.String(),									"Last.fm API Secret",			None),
@@ -192,7 +192,7 @@ malojaconfig = Configuration(
 			"lastfm_password":(tp.String(),										"Last.fm Password",				None),
 			"spotify_api_id":(tp.String(),										"Spotify API ID",				None),
 			"spotify_api_secret":(tp.String(),									"Spotify API Secret",			None),
-			"audiodb_api_key":(tp.String(),										"TheAudioDB API Key",			None),
+			"audiodb_api_key":(tp.String(),										"TheAudioDB API Key",			"123",	"TheAudioDB's free public key is 123; a premium key raises its limits"),
 			"other_maloja_url":(tp.String(),									"Other Maloja Instance URL",	None),
 			"other_maloja_api_key":(tp.String(),								"Other Maloja Instance API Key",None),
 			"track_search_provider":(tp.String(),								"Track Search Provider",		None),
