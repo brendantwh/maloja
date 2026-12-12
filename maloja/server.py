@@ -64,7 +64,7 @@ def customerror(error):
 	traceback = error.traceback
 	body = error.body or ""
 	traceback = traceback.strip() if traceback is not None else "No Traceback"
-	adminmode = request.cookies.get("adminmode") == "true" and auth.check(request)
+	adminmode = request.cookies.get("adminmode") == "true" and auth.check_request(request)
 
 	template = jinja_environment.get_template('error.jinja')
 	return template.render(
@@ -73,6 +73,7 @@ def customerror(error):
 		traceback=traceback,
 		error_full_desc=body,
 		adminmode=adminmode,
+		request=request,
 	)
 
 
@@ -188,6 +189,12 @@ def static_proxied_image(uuid):
 		resp.set_header("Cache-Control", "public, max-age=31536000, immutable")
 	return resp
 
+# the login page in maloja's own shell; doreah also shows it in place of any admin page to a visitor
+def login_page():
+	template = jinja_environment.get_template('login.jinja')
+	return template.render(adminmode=False, request=request)
+auth.get_login_page = login_page
+
 @webserver.route("/login")
 def login():
 	return auth.get_login_page()
@@ -198,6 +205,9 @@ def set_static_cache_header(response):
 	versioned = request.query.get("v") and not malojaconfig["DEV_MODE"]
 	if versioned and response.status_code in (200, 304):
 		response.set_header("Cache-Control", "public, max-age=31536000, immutable")
+	elif malojaconfig["DEV_MODE"]:
+		# the fingerprint is taken at startup, so in dev mode browsers check every file again to see edits
+		response.set_header("Cache-Control", "no-cache")
 	else:
 		response.set_header("Cache-Control", "public, max-age=3600")
 	return response

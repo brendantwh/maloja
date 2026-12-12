@@ -1,30 +1,134 @@
+{# home: the last days as strips of covers, newest first, with the chart in the margin #}
 {% extends "abstracts/base.jinja" %}
+{% import 'snippets/ui.jinja' as ui with context %}
+{% import 'snippets/links.jinja' as links %}
+
+{# how many days the diary shows: the startpage_days setting, kept between 1 and 31 #}
+{% set DAYS = [[(settings['STARTPAGE_DAYS'] or 7) | int, 1] | max, 31] | min %}
+
+{# the margin chart: ?in= and ?chart= like the charts page, the startpage range setting otherwise #}
+{% set defaults = {'alltime':malojatime.alltime(),'year':malojatime.thisyear(),'month':malojatime.thismonth(),'week':malojatime.thisweek(),'day':malojatime.today()} %}
+{% set thisrange = limitkeys.get('timerange') if request.query.get('in') else defaults.get(settings['DEFAULT_RANGE_STARTPAGE'], malojatime.thisweek()) %}
+{% set prevrange = thisrange.next(step=-1) %}
+{% set period = thisrange.desc() or 'All time' %}
+{% set kind = request.query.get('chart') or 'tracks' %}
+{% if kind not in ['tracks','artists','albums'] %}{% set kind = 'tracks' %}{% endif %}
+{% set kindnames = {'tracks':'Top tracks','artists':'Top artists','albums':'Top albums'} %}
+
 {% block title %}Maloja{% endblock %}
+{% block description %}The last {{ DAYS }} days of scrobbles and the {{ kindnames[kind] | lower }} for {{ period | lower }}.{% endblock %}
 
-{% block scripts %}
+{% macro with_kind(url, k) -%}{{ url }}{{ '&' if '?' in url else '?' }}chart={{ k }}{%- endmacro %}
 
-<script src="/statselect.js?v={{ asset_version }}"></script>
+{% block content %}
+{# ---------- the days ---------- #}
+{% set days = [] %}
+{% set roll = namespace(total=0) %}
+{% for i in range(DAYS) %}
+	{% set day = malojatime.today().next(-i) %}
+	{% set sc = dbc.get_scrobbles({}, {'timerange': day}, {}) %}
+	{% set roll.total = roll.total + sc | length %}
+	{% if days.append({'i': i, 'range': day, 'scrobbles': sc}) %}{% endif %}
+{% endfor %}
+{% set shownrange = malojatime.MTRangeComposite(since=days[-1].range, to=days[0].range) %}
 
-	<link rel="stylesheet" href="/static/css/startpage.css?v={{ asset_version }}" />
-{% endblock %}
+{# ---------- the chart for the margin ---------- #}
+{% if kind == 'tracks' %}
+	{% set charts = dbc.get_charts_tracks({'timerange':thisrange}) %}
+	{% set prev = dbc.get_charts_tracks({'timerange':prevrange}) if prevrange else [] %}
+{% elif kind == 'artists' %}
+	{% set charts = dbc.get_charts_artists({'timerange':thisrange},{}) %}
+	{% set prev = dbc.get_charts_artists({'timerange':prevrange},{}) if prevrange else [] %}
+{% else %}
+	{% set charts = dbc.get_charts_albums({'timerange':thisrange}) %}
+	{% set prev = dbc.get_charts_albums({'timerange':prevrange}) if prevrange else [] %}
+{% endif %}
+{% macro key(e) -%}
+	{%- if kind == 'tracks' -%}{{ e.track.artists | join('|') }}||{{ e.track.title }}
+	{%- elif kind == 'artists' -%}{{ e.artist }}
+	{%- else -%}{{ (e.album.artists or []) | join('|') }}||{{ e.album.albumtitle }}{%- endif -%}
+{%- endmacro %}
+{% set lastranks = {} %}
+{% for e in prev %}{% if lastranks.update({key(e): e.rank}) %}{% endif %}{% endfor %}
+{% macro ent_url(e) -%}{{ (links.url(e.track) if kind == 'tracks' else links.url(e.artist) if kind == 'artists' else links.url(e.album)) | trim }}{%- endmacro %}
+{% macro ent_img(e) -%}{{ images.get_track_image(e.track) if kind == 'tracks' else images.get_artist_image(e.artist) if kind == 'artists' else images.get_album_image(e.album) }}{%- endmacro %}
+{% macro ent_name(e) -%}{{ (e.track.title if kind == 'tracks' else e.artist if kind == 'artists' else e.album.albumtitle) | e }}{%- endmacro %}
+{% macro ent_by(e) -%}
+	{%- if kind == 'tracks' -%}{{ links.links(e.track.artists, restrict_amount=True) }}
+	{%- elif kind == 'albums' -%}{{ links.links(e.album.artists, restrict_amount=True) }}{%- endif -%}
+{%- endmacro %}
 
-{% block content -%}
+<div class="home">
 
-	<div id="startpage">
-
-
-	{% for module in ['charts_artists','charts_tracks','charts_albums','pulse','lastscrobbles'] %}
-	<section id="start_page_module_{{ module }}" style="grid-area: {{ module }}">
-	<!-- MODULE: {{ module }} -->
-
-	{% include 'startpage_modules/' + module + '.jinja' %}
-
-
-	<!-- END MODULE: {{ module }} -->
+	<section class="diary" aria-labelledby="diary-title">
+		<div class="page-head">
+			<h1 id="diary-title">Last {{ DAYS }} days</h1>
+			<p class="page-figure num"><a href="{{ mlj_uri.create_uri('/scrobbles', {'timerange': shownrange}) }}">{{ ui.fmt(roll.total) }} plays</a></p>
+		</div>
+		{% set seen = namespace(days=0) %}
+		{% for day in days %}
+			{% set label = 'Today' if day.i == 0 else ('Yesterday' if day.i == 1 else day.range.dateobject.strftime('%A')) %}
+			{{ ui.day(day.range.dateobject, day.scrobbles, day.range, label, 'day-' ~ day.i, eager=(seen.days < 2)) }}
+			{% if day.scrobbles %}{% set seen.days = seen.days + 1 %}{% endif %}
+		{% endfor %}
+		<p class="more"><a href="/scrobbles">All scrobbles</a></p>
 	</section>
-	{% endfor %}
 
-	</div>
+	<aside class="margin" id="margin" data-swap aria-labelledby="chart-title">
+		<div class="margin-head">
+			<h2 id="chart-title"><a href="{{ ui.range_url('/charts_' ~ kind, thisrange) }}">{{ kindnames[kind] }}</a></h2>
+			<p class="period">{{ period }}</p>
+		</div>
+		<nav class="kinds small" aria-label="Chart">
+			{% for k in ['tracks','artists','albums'] %}
+			<a href="{{ with_kind(ui.range_url('/', thisrange), k) }}" {% if k == kind %}aria-current="page"{% endif %}>{{ k.capitalize() }}</a>
+			{% endfor %}
+		</nav>
+		<nav class="ranges" aria-label="Period">
+			{% for r, label in [(malojatime.today(),'Today'),(malojatime.thisweek(),'Week'),(malojatime.thismonth(),'Month'),(malojatime.thisyear(),'Year'),(malojatime.alltime(),'All time')] %}
+			<a href="{{ with_kind(ui.range_url('/', r), kind) }}" {% if r == thisrange %}aria-current="page"{% endif %}>{{ label }}</a>
+			{% endfor %}
+		</nav>
 
+		{% if charts | length == 0 %}
+			<p class="quiet empty-note">No scrobbles yet.</p>
+		{% else %}
+			{% set top = charts[0] %}
+			{% if kind == 'tracks' %}{% set topinfo = dbc.track_info({'track':top.track}) %}
+			{% elif kind == 'artists' %}{% set topinfo = dbc.artist_info({'artist':top.artist}) %}
+			{% else %}{% set topinfo = dbc.album_info({'album':top.album}) %}{% endif %}
+			{% set top_art = images.has_image(track=top.track) if kind == 'tracks' else images.has_image(artist=top.artist) if kind == 'artists' else images.has_image(album=top.album) %}
+			<article class="number-one compact">
+				<p class="numeral" aria-hidden="true">1</p>
+				<a class="cover" href="{{ ent_url(top) }}" tabindex="-1" aria-hidden="true">{{ ui.cover(ent_img(top), ent_name(top), 132, has_art=top_art) }}</a>
+				<div class="lockup">
+					<h3 class="visually-hidden">Number one</h3>
+					<p class="top-title"><a href="{{ ent_url(top) }}">{{ ent_name(top) }}</a></p>
+					<p class="top-by">{{ ent_by(top) }}</p>
+					<dl class="facts">
+						<div><dt>Plays</dt><dd class="num">{{ ui.fmt(top.scrobbles) }}</dd></div>
+						{% if prevrange %}<div><dt>Last chart</dt><dd class="num">{% set k = key(top) %}{% if k in lastranks %}No. {{ lastranks[k] }}{% else %}New{% endif %}</dd></div>{% endif %}
+						{% if topinfo.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num">{{ topinfo.topweeks }}</dd></div>{% endif %}
+						{% if topinfo.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(topinfo.certification) }}</dd></div>{% endif %}
+					</dl>
+				</div>
+			</article>
+			<table class="ranking compact">
+				<caption class="visually-hidden">{{ kindnames[kind] }}, {{ period }}, numbers 2 to {{ [charts | length, 10] | min }}</caption>
+				<thead><tr><th scope="col" class="c-rank">No.</th><th scope="col" class="c-title">{{ kind[:-1].capitalize() }}</th><th scope="col" class="c-plays">Plays</th></tr></thead>
+				<tbody>
+				{% for e in charts[1:10] %}
+					<tr>
+						<td class="c-rank"><div class="rankcell"><span class="rank num">{% if loop.changed(e.rank) %}{{ e.rank }}{% else %}<span class="visually-hidden">{{ e.rank }}, tied</span>{% endif %}</span>{{ ui.move(e.rank, lastranks.get(key(e)), has_last=(prevrange is not none)) }}</div></td>
+						<td class="c-title"><a class="name" href="{{ ent_url(e) }}">{{ ent_name(e) }}</a><span class="by">{{ ent_by(e) }}</span></td>
+						<td class="c-plays num">{{ ui.fmt(e.scrobbles) }}</td>
+					</tr>
+				{% endfor %}
+				</tbody>
+			</table>
+			<p class="more"><a href="{{ ui.range_url('/charts_' ~ kind, thisrange) }}">See charts</a></p>
+		{% endif %}
+	</aside>
 
-{%- endblock %}
+</div>
+{% endblock %}

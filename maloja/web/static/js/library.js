@@ -3,6 +3,9 @@
 // pages register their handlers with Lib.actions({...}) and use data-click, data-change
 // and data-input attributes instead of inline handlers
 
+// states that only a script sets (a duplicate group leaving) are scoped under .js, so the page reads fine without it
+document.documentElement.classList.add("js");
+
 const Lib = (function() {
 
 	const $ = id => document.getElementById(id);
@@ -235,11 +238,6 @@ const Lib = (function() {
 		}
 		return { types, SEP, isList, scopable: type => serverTypes[type].scopable, info, values, stored, sourceLabel, describe };
 	}
-
-	document.addEventListener('DOMContentLoaded', () => {
-		const footer = document.getElementById('footer');
-		if (footer) { document.documentElement.style.setProperty('--lib-footer', footer.offsetHeight + 'px'); }
-	});
 
 	function setBadge(id, n) {
 		const b = $(id);

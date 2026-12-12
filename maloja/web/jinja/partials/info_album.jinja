@@ -1,45 +1,44 @@
+{# an album's header: the cover (drop an image on it in admin mode), the artists, the title and the facts #}
 {% import 'snippets/links.jinja' as links %}
-{% import 'partials/awards_album.jinja' as awards with context %}
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% set album = filterkeys.album %}
 {% set info = dbc.album_info({'album':album}) %}
 {% set encodedalbum = mlj_uri.uriencode({'album':album}) %}
 
+<section class="entity-head" aria-labelledby="main_entity_name">
+	<div class="portrait{{ ' changeable-image' if adminmode }}"{% if adminmode %} data-uploader="b64=>upload('{{ encodedalbum }}',b64)" title="Drop an image here to replace this one"{% endif %}>
+		{{ ui.cover(images.get_album_image(info.album), info.album.albumtitle, 240, has_art=images.has_image(album=info.album), eager=true, high=true) }}
+	</div>
+	<div class="ident">
+		<p class="over">{{ links.links(album.artists) }}</p>
+		<h1 id="main_entity_name">{{ info.album.albumtitle | e }}</h1>
+		<dl class="facts">
+			{% if info.position %}<div><dt>All-time rank</dt><dd class="num"><a href="/charts_albums?max=100">No. {{ info.position }}</a></dd></div>{% endif %}
+			<div><dt>Plays</dt><dd class="num"><a href="{{ mlj_uri.create_uri('/scrobbles',filterkeys) }}">{{ ui.fmt(info['scrobbles']) }}</a></dd></div>
+			{% if info.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num"><a href="/performance?{{ encodedalbum }}&amp;step=week">{{ info.topweeks }}</a></dd></div>{% endif %}
+			{% if info.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(info.certification) }}</dd></div>{% endif %}
+		</dl>
+		{% if adminmode %}
+		<div id="icon_bar" class="icon-bar" role="group" aria-label="Admin">
+			{% include 'icons/edit.jinja' %}
 
-<table class="top_info">
-	<tr>
-		<td class="image">
-			{% if adminmode %}
-			<div
-				class="shiny alwaysshiny changeable-image" data-uploader="b64=>upload('{{ encodedalbum }}',b64)"
-				style="background-image:url('{{ images.get_album_image(info.album) }}');"
-				title="Drag & Drop to upload new image"
-			></div>
-			{% else %}
-			<div class="shiny alwaysshiny" style="background-image:url('{{ images.get_album_image(album) }}');">
+			<div class="iconsubset mergeicons" data-entity_type="album" data-entity_id="{{ info.id }}" data-entity_name="{{ info.album.albumtitle }}">
+			{% include 'icons/merge.jinja' %}
+			{% include 'icons/merge_mark.jinja' %}
+			{% include 'icons/merge_unmark.jinja' %}
+			{% include 'icons/merge_cancel.jinja' %}
 			</div>
-			{% endif %}
-		</td>
-		<td class="text">
-			<span>{{ links.links(album.artists) }}</span><br/>
-			{% if condensed %}<a href="/album?{{ encodedalbum }}">{% endif %}
-			<h1 id="main_entity_name" class="headerwithextra">{{ info.album.albumtitle | e }}</h1>
-			{%- if condensed -%}</a>{% endif %}
-				{% if info.position %}<span class="rank"><a href="/charts_albums?max=100">#{{ info.position }}</a></span>{% endif %}
-				<br/>
 
-			<p class="stats">
-				<a href="{{ mlj_uri.create_uri("/scrobbles",filterkeys) }}">{{ info['scrobbles'] }} Scrobbles</a>
-			</p>
-
-
-
-
-
-			{{ awards.medals(info) }}
-			{{ awards.topweeks(info) }}
-            {{ awards.subcerts(info) }}
-
-		</td>
-	</tr>
-</table>
+			<div class="iconsubset associateicons" data-entity_type="album" data-entity_id="{{ info.id }}" data-entity_name="{{ info.album.albumtitle }}">
+			{% include 'icons/add_album.jinja' %}
+			<!-- no remove album since that is not a specified association - every track only has one album, so the removal should
+			be handled on the track page (or for now, not at all) -->
+			{% include 'icons/association_mark.jinja' %}
+			{% include 'icons/association_unmark.jinja' %}
+			{% include 'icons/association_cancel.jinja' %}
+			</div>
+		</div>
+		{% endif %}
+	</div>
+</section>

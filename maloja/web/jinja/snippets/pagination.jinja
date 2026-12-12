@@ -1,46 +1,18 @@
 {% macro pagination(filterkeys,limitkeys,delimitkeys,amountkeys,pages=1) %}
 
 {% set page = amountkeys.page %}
+{% macro pagelink(n) -%}<a href='{{ mlj_uri.create_uri("",filterkeys,limitkeys,delimitkeys,amountkeys,{'page':n}) }}' {% if n == page %}aria-current="page"{% endif %} aria-label="Page {{ n + 1 }}">{{ n + 1 }}</a>{%- endmacro %}
 
-
-
-
-<div class='paginate'>
-
-	{% if pages > 1 %}
-		{% if page > 1 %}
-			<a href='{{ mlj_uri.create_uri("",filterkeys,limitkeys,delimitkeys,amountkeys,{'page':0}) }}'>
-				<span class='stat_selector'>1</span></a> |
-		{% endif %}
-
-		{% if page > 2 %}
-			... |
-		{% endif %}
-
-		{% if page > 0 %}
-			<a href='{{ mlj_uri.create_uri("",filterkeys,limitkeys,delimitkeys,amountkeys,{'page':page-1}) }}'>
-				<span class='stat_selector'>{{ page }}</span></a> «
-		{% endif %}
-
-		<span style='opacity:0.5;' class='stat_selector'>
-			{{ page + 1 }}
-		</span>
-
-		{% if page < pages-1 %}
-			 » <a href='{{ mlj_uri.create_uri("",filterkeys,limitkeys,delimitkeys,amountkeys,{'page':page+1}) }}'>
-				 <span class='stat_selector'>{{ page+2 }}</span></a>
-		{% endif %}
-
-		{% if page < pages-3 %}
-			| ...
-		{% endif %}
-
-		{% if page < pages-2 %}
-			 | <a href='{{ mlj_uri.create_uri("",filterkeys,limitkeys,delimitkeys,amountkeys,{'page':pages-1}) }}'>
-				 <span class='stat_selector'>{{ pages }}</span></a>
-		{% endif %}
-	{% endif %}
-
-</div>
+{% if pages > 1 %}
+<nav class="paginate ranges" aria-label="Pages">
+	{% if page > 1 %}{{ pagelink(0) }}{% endif %}
+	{% if page > 2 %}<span class="gap" aria-hidden="true">…</span>{% endif %}
+	{% if page > 0 %}{{ pagelink(page - 1) }}{% endif %}
+	{{ pagelink(page) }}
+	{% if page < pages - 1 %}{{ pagelink(page + 1) }}{% endif %}
+	{% if page < pages - 3 %}<span class="gap" aria-hidden="true">…</span>{% endif %}
+	{% if page < pages - 2 %}{{ pagelink(pages - 1) }}{% endif %}
+</nav>
+{% endif %}
 
 {% endmacro %}

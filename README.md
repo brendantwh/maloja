@@ -1,17 +1,13 @@
 # Maloja
 
-> [!IMPORTANT] 
-> Maloja is only receiving security updates. You can install it as is and it will work, but I'm working on a [successor](https://github.com/krateng/maloja-rs).
+> [!NOTE]
+> This is a fork of [krateng/maloja](https://github.com/krateng/maloja) with a redesigned web interface (see [DESIGN.md](DESIGN.md)) and image lookups that work without paid accounts. Upstream's Docker image and PyPI package don't include these changes, so build it from this repository (see [How to install](#how-to-install)).
 
-[![](https://img.shields.io/github/v/tag/krateng/maloja?label=GitHub&style=for-the-badge&logo=github&logoColor=white)](https://github.com/krateng/maloja)
-[![](https://img.shields.io/pypi/v/malojaserver?label=PyPI&style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/malojaserver/)
-[![](https://img.shields.io/docker/v/krateng/maloja?label=Dockerhub&style=for-the-badge&logo=docker&logoColor=white)](https://hub.docker.com/r/krateng/maloja)
+[![](https://img.shields.io/github/v/tag/brendantwh/maloja?label=GitHub&style=for-the-badge&logo=github&logoColor=white)](https://github.com/brendantwh/maloja)
 
 Simple self-hosted music scrobble database to create personal listening statistics.
 
-![screenshot](https://raw.githubusercontent.com/krateng/maloja/master/screenshot.png)
-
-You can check [my own Maloja page](https://maloja.krateng.ch) as an example instance.
+![The home page: the last seven days as strips of album covers, with the year's top tracks beside them](screenshot.png)
 
 
 ## Table of Contents
@@ -39,10 +35,17 @@ You can check [my own Maloja page](https://maloja.krateng.ch) as an example inst
 
 ## How to install
 
-To avoid issues with version / dependency mismatches, Maloja should only be used in **Docker** or **Podman**, not on bare metal.
-I cannot offer any help for bare metal installations (but using venv should help).
+To avoid issues with version / dependency mismatches, Maloja should only be used in **Docker** or **Podman**, not on bare metal. Bare-metal installations aren't supported (but using a venv should help).
 
-Pull the [latest image](https://hub.docker.com/r/krateng/maloja) or check out the repository and use the included Containerfile.
+Build the image from this repository with the included Containerfile:
+
+```console
+	git clone https://github.com/brendantwh/maloja
+	cd maloja
+	docker build -t maloja -f Containerfile .
+```
+
+With Podman, use `podman build` the same way.
 
 Of note are these settings which should be passed as environmental variables to the container:
 
@@ -56,7 +59,7 @@ You must publish a port on your host machine to bind to the container's web port
 An example of a minimum run configuration to access maloja via `localhost:42010`:
 
 ```console
-	docker run -p 42010:42010 -v $PWD/malojadata:/mljdata -e MALOJA_DATA_DIRECTORY=/mljdata krateng/maloja
+	docker run -p 42010:42010 -v $PWD/malojadata:/mljdata -e MALOJA_DATA_DIRECTORY=/mljdata maloja
 ```
 
 If you are using [rootless containers with Podman](https://developers.redhat.com/blog/2020/09/25/rootless-containers-with-podman-the-basics#why_podman_) the following DOES NOT apply to you, but if you are running **Docker** on a **Linux Host** you should specify `user:group` ids of the user who owns the folder on the host machine bound to `MALOJA_DATA_DIRECTORY` in order to avoid [docker file permission problems.](https://ikriv.com/blog/?p=4698) These can be specified using the [environmental variables **PUID** and **PGID**.](https://docs.linuxserver.io/general/understanding-puid-and-pgid)
@@ -69,13 +72,13 @@ To get the UID and GID for the current user run these commands from a terminal:
 The modified run command with these variables would look like:
 
 ```console
-	docker run -e PUID=1000 -e PGID=1001 -p 42010:42010 -v $PWD/malojadata:/mljdata -e MALOJA_DATA_DIRECTORY=/mljdata krateng/maloja
+	docker run -e PUID=1000 -e PGID=1001 -p 42010:42010 -v $PWD/malojadata:/mljdata -e MALOJA_DATA_DIRECTORY=/mljdata maloja
 ```
 
 
 ### Extras
 
-* If you'd like to display images, you will need API keys for [Last.fm](https://www.last.fm/api/account/create) and [Spotify](https://developer.spotify.com/dashboard/applications). These are free of charge!
+* Images are looked up from Deezer, TheAudioDB and MusicBrainz out of the box, with no keys needed. Last.fm and Spotify can be added with your own API keys, but their image lookups now need a Last.fm Pro or Spotify Premium account. See `metadata_providers` in [settings.md](settings.md).
 
 * Put your server behind a reverse proxy for SSL encryption. Make sure that you're proxying to the IPv6 or IPv4 address according to your settings.
 
@@ -102,7 +105,7 @@ If you would like to import your previous scrobbles, copy them into the import f
 
 * If you have activated admin mode in your web interface, you can upload custom images for artists or tracks by simply dragging them onto the existing image on the artist or track page. You can also manage custom images directly in the file system - consult `images.info` in the `/var/lib/maloja/images` folder.
 
-* To restyle the web interface, put `.css` files in the `custom_css` folder of your config directory (e.g. `/etc/maloja/custom_css`). They load after Maloja's own styles, so your rules win. The Wrapped page takes its colour from your top album cover; set `--wrapped-hue` (0 to 360) on `body.wrapped-page` to fix it, or override its tokens (`--color-paper`, `--color-ink`, `--color-accent`, `--font-display`, `--font-body`, …) the same way.
+* To restyle the web interface, put a `.css` file in the `custom_css` folder of your config directory (e.g. `/etc/maloja/custom_css`). It loads after Maloja's own styles, so your rules win. [CUSTOM_CSS.md](CUSTOM_CSS.md) lists the design tokens to change (colours, fonts, sizes), with examples, and has step-by-step instructions you can hand to an AI agent to make a theme for you.
 
 * To specify custom rules, consult the `rules.info` file in `/etc/maloja/rules`. You can also apply some predefined rules on the `/admin_setup` page of your server.
 

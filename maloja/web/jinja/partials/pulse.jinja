@@ -1,29 +1,34 @@
+{# plays per period: the line with the peaks named, then every period with its plays #}
 {% import 'snippets/links.jinja' as links %}
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% set ranges = dbc.get_pulse(filterkeys,limitkeys,delimitkeys) %}
 
 {% set maxbar = ranges|map(attribute="scrobbles")|max|default(1) %}
 {% if maxbar < 1 %}{% set maxbar = 1 %}{% endif %}
 
-<table class="list">
-	{% for t in ranges %}
+{% with peaks_points = ranges, peaks_filter = filterkeys, peaks_name = (filterkeys.get('artist') or (filterkeys.get('track') or {}).get('title') or (filterkeys.get('album') or {}).get('albumtitle') or 'everything'), name_peaks = ('track' not in filterkeys), peaks_heading = 'h2' %}
+{% include 'partials/entity_peaks.jinja' %}
+{% endwith %}
 
-	{% set thisrange = t.range %}
-	<tr>
-		<td class="timerange">{{ thisrange.desc() }}</td>
-		<td class="amount">
-			{{ links.link_scrobbles([filterkeys,{'timerange':thisrange}],amount=t.scrobbles) }}
-		</td>
-		<td class="bar">
-		    {% if 'artist' in filterkeys and filterkeys.get('associated') %}
-		        {{ links.link_scrobbles([{'artist':filterkeys.artist,'associated':False,'timerange':thisrange}],percent=t.real_scrobbles*100/maxbar) }}
-                {%- if t.real_scrobbles != t.scrobbles -%}
-                {{ links.link_scrobbles([{'artist':filterkeys.artist,'associated':True,'timerange':thisrange}],percent=(t.scrobbles-t.real_scrobbles)*100/maxbar) }}
-                {%- endif %}
-		    {% else %}
-		        {{ links.link_scrobbles([filterkeys,{'timerange':thisrange}],percent=t.scrobbles*100/maxbar) }}
-		    {% endif %}
-		</td>
-	</tr>
+<table class="ranking periods pulse">
+	<caption class="visually-hidden">Plays per period</caption>
+	<thead><tr><th scope="col" class="c-period">Period</th><th scope="col" class="c-plays">Plays</th><th scope="col" class="c-bar"><span class="visually-hidden">Share of the busiest period</span></th></tr></thead>
+	<tbody>
+	{% for t in ranges %}
+		{% set thisrange = t.range %}
+		<tr>
+			<td class="c-period">{{ thisrange.desc() }}</td>
+			<td class="c-plays num">{{ links.link_scrobbles([filterkeys,{'timerange':thisrange}],amount=ui.fmt(t.scrobbles)) }}</td>
+			<td class="c-bar">
+				{%- if 'artist' in filterkeys and filterkeys.get('associated') %}
+				<a class="bar" href='{{ mlj_uri.create_uri("/scrobbles",{'artist':filterkeys.artist,'associated':False,'timerange':thisrange}) }}' style="--v: {{ t.real_scrobbles / maxbar }}" aria-label="{{ t.real_scrobbles }} by {{ filterkeys.artist }} alone"></a>
+				{%- if t.real_scrobbles != t.scrobbles %}<a class="bar extra" href='{{ mlj_uri.create_uri("/scrobbles",{'artist':filterkeys.artist,'associated':True,'timerange':thisrange}) }}' style="--v: {{ (t.scrobbles - t.real_scrobbles) / maxbar }}" aria-label="{{ t.scrobbles - t.real_scrobbles }} through associated artists"></a>{% endif %}
+				{%- else %}
+				<a class="bar" href='{{ mlj_uri.create_uri("/scrobbles",filterkeys,{'timerange':thisrange}) }}' style="--v: {{ t.scrobbles / maxbar }}" tabindex="-1" aria-hidden="true"></a>
+				{%- endif %}
+			</td>
+		</tr>
 	{% endfor %}
+	</tbody>
 </table>

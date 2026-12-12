@@ -183,7 +183,7 @@ malojaconfig = Configuration(
 			"delete_double_scrobble":(tp.Integer(),								"Delete double scrobbles",		0,					"Ignore a scrobble if the same track was already scrobbled within this many seconds of it. 0 = disabled")
 		},
 		"Third Party Services":{
-			"metadata_providers":(tp.List(tp.String()),							"Metadata Providers",			['lastfm','spotify','deezer','audiodb','musicbrainz'],	"List of which metadata providers should be used in what order. Musicbrainz is rate-limited and should not be used first."),
+			"metadata_providers":(tp.List(tp.String()),							"Metadata Providers",			['deezer','audiodb','musicbrainz','lastfm','spotify'],	"List of which metadata providers should be used in what order. Musicbrainz is rate-limited and should not be used first. Last.fm now needs a Pro account and Spotify a Premium one for this, so they come last."),
 			"scrobble_lastfm":(tp.Boolean(),									"Proxy-Scrobble to Last.fm",	False),
 			"lastfm_api_key":(tp.String(),										"Last.fm API Key",				None),
 			"lastfm_api_secret":(tp.String(),									"Last.fm API Secret",			None),
@@ -192,7 +192,7 @@ malojaconfig = Configuration(
 			"lastfm_password":(tp.String(),										"Last.fm Password",				None),
 			"spotify_api_id":(tp.String(),										"Spotify API ID",				None),
 			"spotify_api_secret":(tp.String(),									"Spotify API Secret",			None),
-			"audiodb_api_key":(tp.String(),										"TheAudioDB API Key",			None),
+			"audiodb_api_key":(tp.String(),										"TheAudioDB API Key",			"123",	"TheAudioDB's free public key is 123; a premium key raises its limits"),
 			"other_maloja_url":(tp.String(),									"Other Maloja Instance URL",	None),
 			"other_maloja_api_key":(tp.String(),								"Other Maloja Instance API Key",None),
 			"track_search_provider":(tp.String(),								"Track Search Provider",		None),
@@ -225,20 +225,18 @@ malojaconfig = Configuration(
 		"Web Interface":{
 			"default_range_startpage":(tp.Choice({'alltime':'All Time','year':'Year','month':"Month",'week':'Week'}),	"Default Range for Startpage Stats",	"year"),
 			"default_step_pulse":(tp.Choice({'year':'Year','month':"Month",'week':'Week','day':'Day'}),						"Default Pulse Step",			"month"),
+			"startpage_days":(tp.Integer(),										"Days on the Startpage",		7,						"How many days the start page shows"),
 			"wrapped_start":(tp.String(),										"Wrapped Start",				"01-01",				"First day (MM-DD) of each year's Wrapped. Single years can be changed in the admin area under Wrapped"),
 			"wrapped_end":(tp.String(),											"Wrapped End",					"11-15",				"Last day (MM-DD) of each year's Wrapped. The new Wrapped shows up the day after"),
-			"charts_display_tiles":(tp.Boolean(),								"Display Chart Tiles",			False),
 			"album_showcase":(tp.Boolean(),										"Display Album Showcase",		True,		"Display a graphical album showcase for artist overview pages instead of a chart list"),
 			"display_art_icons":(tp.Boolean(),									"Display Album/Artist Icons",	True),
 			"default_album_artist":(tp.String(),								"Default Albumartist",			"Various Artists"),
 			"use_album_artwork_for_tracks":(tp.Boolean(),						"Use Album Artwork for tracks",	True),
 			"fancy_placeholder_art":(tp.Boolean(),								"Use fancy placeholder artwork",False),
-			"show_play_number_on_tiles":(tp.Boolean(),							"Show amount of plays on tiles",False),
 			"discourage_cpu_heavy_stats":(tp.Boolean(),							"Discourage CPU-heavy stats",	False,					"Prevent visitors from mindlessly clicking on CPU-heavy options. Does not actually disable them for malicious actors!"),
 			"use_local_images":(tp.Boolean(),									"Use Local Images",				True),
 			#"local_image_rotate":(tp.Integer(),									"Local Image Rotate",			3600),
-			"time_format":(tp.String(),											"Time Format",					"%d. %b %Y %I:%M %p"),
-			"theme":(tp.String(),												"Theme",						"maloja")
+			"time_format":(tp.String(),											"Time Format",					"%d. %b %Y %I:%M %p")
 		}
 	},
 	configfile=settingsfile,

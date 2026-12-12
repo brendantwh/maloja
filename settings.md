@@ -45,7 +45,7 @@ Settings File			| Environment Variable			| Type			| Description
 `album_trim`	| `MALOJA_ALBUM_TRIM`  | Boolean | Removes EP and Single from album titles (affects mainly Apple Music scrobbles)
 `delete_double_scrobble`	| `MALOJA_DELETE_DOUBLE_SCROBBLE`  | Integer | Ignore a scrobble if the same track was already scrobbled within this many seconds of it. 0 = disabled
 **Third Party Services**
-`metadata_providers`	| `MALOJA_METADATA_PROVIDERS`  | List | List of which metadata providers should be used in what order. Musicbrainz is rate-limited and should not be used first.
+`metadata_providers`	| `MALOJA_METADATA_PROVIDERS`  | List | List of which metadata providers should be used in what order. Musicbrainz is rate-limited and should not be used first. Last.fm now needs a Pro account and Spotify a Premium one for this, so they come last.
 `scrobble_lastfm`	| `MALOJA_SCROBBLE_LASTFM`  | Boolean | Proxy-Scrobble to Last.fm
 `lastfm_api_key`	| `MALOJA_LASTFM_API_KEY`  | String | Last.fm API Key
 `lastfm_api_secret`	| `MALOJA_LASTFM_API_SECRET`  | String | Last.fm API Secret
@@ -54,7 +54,7 @@ Settings File			| Environment Variable			| Type			| Description
 `lastfm_password`	| `MALOJA_LASTFM_PASSWORD`  | String | Last.fm Password
 `spotify_api_id`	| `MALOJA_SPOTIFY_API_ID`  | String | Spotify API ID
 `spotify_api_secret`	| `MALOJA_SPOTIFY_API_SECRET`  | String | Spotify API Secret
-`audiodb_api_key`	| `MALOJA_AUDIODB_API_KEY`  | String | TheAudioDB API Key
+`audiodb_api_key`	| `MALOJA_AUDIODB_API_KEY`  | String | TheAudioDB API Key. TheAudioDB's free public key is 123; a premium key raises its limits
 `other_maloja_url`	| `MALOJA_OTHER_MALOJA_URL`  | String | Other Maloja Instance URL
 `other_maloja_api_key`	| `MALOJA_OTHER_MALOJA_API_KEY`  | String | Other Maloja Instance API Key
 `track_search_provider`	| `MALOJA_TRACK_SEARCH_PROVIDER`  | String | Track Search Provider
@@ -75,16 +75,14 @@ Settings File			| Environment Variable			| Type			| Description
 **Web Interface**
 `default_range_startpage`	| `MALOJA_DEFAULT_RANGE_STARTPAGE`  | Choice | Default Range for Startpage Stats
 `default_step_pulse`	| `MALOJA_DEFAULT_STEP_PULSE`  | Choice | Default Pulse Step
+`startpage_days`	| `MALOJA_STARTPAGE_DAYS`  | Integer | How many days the start page shows
 `wrapped_start`	| `MALOJA_WRAPPED_START`  | String | First day (MM-DD) of each year's Wrapped. Single years can be changed in the admin area under Wrapped
 `wrapped_end`	| `MALOJA_WRAPPED_END`  | String | Last day (MM-DD) of each year's Wrapped. The new Wrapped shows up the day after
-`charts_display_tiles`	| `MALOJA_CHARTS_DISPLAY_TILES`  | Boolean | Display Chart Tiles
 `album_showcase`	| `MALOJA_ALBUM_SHOWCASE`  | Boolean | Display a graphical album showcase for artist overview pages instead of a chart list
 `display_art_icons`	| `MALOJA_DISPLAY_ART_ICONS`  | Boolean | Display Album/Artist Icons
 `default_album_artist`	| `MALOJA_DEFAULT_ALBUM_ARTIST`  | String | Default Albumartist
 `use_album_artwork_for_tracks`	| `MALOJA_USE_ALBUM_ARTWORK_FOR_TRACKS`  | Boolean | Use Album Artwork for tracks
 `fancy_placeholder_art`	| `MALOJA_FANCY_PLACEHOLDER_ART`  | Boolean | Use fancy placeholder artwork
-`show_play_number_on_tiles`	| `MALOJA_SHOW_PLAY_NUMBER_ON_TILES`  | Boolean | Show amount of plays on tiles
 `discourage_cpu_heavy_stats`	| `MALOJA_DISCOURAGE_CPU_HEAVY_STATS`  | Boolean | Prevent visitors from mindlessly clicking on CPU-heavy options. Does not actually disable them for malicious actors!
 `use_local_images`	| `MALOJA_USE_LOCAL_IMAGES`  | Boolean | Use Local Images
 `time_format`	| `MALOJA_TIME_FORMAT`  | String | Time Format
-`theme`	| `MALOJA_THEME`  | String | Theme

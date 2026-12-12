@@ -1,61 +1,48 @@
-/* Hallmark · shape: custom · genre: atmospheric · theme: custom · idea: "your year pressed as a record you made by listening, coloured by the cover you played most" · vibe: "a sleeve, a tracklist, your own colour"
- * nav: the site's own, a year row in the sleeve · signature: the sleeve, four covers of the year and its number, tinted by the top cover · states: full, in progress, empty, no such year
- * paper: dark, tinted to the cover's hue · accent: the cover's hue at L 80 · faces: Ubuntu 300/400/500 (bundled with Maloja, no outside requests)
- * axes: dark/grotesk-sans/chromatic-dynamic · posture: restrained on the summary, committed on the story cards · contrast: pass at every hue (lightness and chroma fixed, only hue moves) · v2.0.0 */
+/* Hallmark · variant: Wrapped (DESIGN.md) · the yearly celebration on maloja.css's shell, tokens, faces and voices; only the accent and a light paper tint take the hue of the year's top cover · idea: "your year pressed as a record you made by listening, coloured by the cover you played most" · modes: light+dark, following the system · contrast: pass at every hue (lightness and chroma fixed, only the hue moves) · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the summary's list sections share one rhythm; the spotlight, clock and comparison each take a different composition to break it */
 /* Hallmark · waive 38iii · .headliner .facts is the paragraph under the artist name, not part of the head · your most played artist and its plays sit in one muted sentence below the name */
+/* Hallmark · dismissed 25 · .debuts .figure + p and .versus .figure + p are one-sentence captions under a figure, which the gate allows from 28ch */
 
-@font-face { font-family: 'Ubuntu'; font-style: normal; font-weight: 300; font-display: swap; src: local('Ubuntu Light'), local('Ubuntu-Light'), url('/static/ttf/Ubuntu-Light.ttf') format('truetype'); }
-@font-face { font-family: 'Ubuntu'; font-style: normal; font-weight: 500; font-display: swap; src: local('Ubuntu Medium'), local('Ubuntu-Medium'), url('/static/ttf/Ubuntu-Medium.ttf') format('truetype'); }
-
-/* the theme block: every colour of the page comes from one hue, set by wrapped.js from the year's top cover
- * :where() keeps it at zero specificity, so any custom css that sets one of these tokens wins.
- * --wrapped-hue (0 to 360) fixes the colour instead of taking it from the cover */
+/* the variant: the hue comes from the year's top cover (wrapped.js sets --cover-hue); --wrapped-hue (0 to 360) in custom css fixes it.
+ * Only the paper tint and the accent move, at fixed lightness and chroma; ink, rules, faces and voices stay the system's.
+ * :where() keeps it at zero specificity, so custom css that sets one of these tokens wins. */
 :where(body.wrapped-page) {
-	--hue: var(--wrapped-hue, var(--cover-hue, 25));
-	--color-paper: oklch(17% 0.028 var(--hue));
-	--color-paper-2: oklch(21% 0.034 var(--hue));
-	--color-paper-3: oklch(26% 0.04 var(--hue));
-	--color-ink: oklch(95.5% 0.014 var(--hue));
-	--color-muted: oklch(77% 0.03 var(--hue));
-	--color-rule: oklch(33% 0.036 var(--hue));
-	--color-bar: oklch(42% 0.045 var(--hue));
-	--color-accent: oklch(80% 0.13 var(--hue));
-	--color-accent-ink: oklch(19% 0.04 var(--hue));
-	--color-accent-muted: oklch(32% 0.06 var(--hue));
-	--color-focus: oklch(88% 0.15 var(--hue));
-	--color-scrim: oklch(12% 0.02 var(--hue) / 0.6);
+	--hue: var(--wrapped-hue, var(--cover-hue, 332));
+	--color-paper:        light-dark(oklch(97% 0.014 var(--hue)),  oklch(16% 0.024 var(--hue)));
+	--color-paper-2:      light-dark(oklch(93.5% 0.02 var(--hue)), oklch(20% 0.03 var(--hue)));
+	--color-paper-3:      light-dark(oklch(90% 0.026 var(--hue)),  oklch(24.5% 0.036 var(--hue)));
+	--color-accent:       light-dark(oklch(50% 0.15 var(--hue)),   oklch(80% 0.13 var(--hue)));
+	--color-accent-ink:   light-dark(oklch(98.5% 0.01 var(--hue)), oklch(19% 0.04 var(--hue)));
+	--color-accent-muted: light-dark(oklch(88% 0.05 var(--hue)),   oklch(32% 0.06 var(--hue)));
+	--color-focus:        light-dark(oklch(48% 0.16 var(--hue)),   oklch(88% 0.15 var(--hue)));
+	--color-scrim:        oklch(12% 0.02 var(--hue) / 0.6);
 
-	--font-display: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
-	--font-body: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
-
-	--text-sm: 0.875rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.75rem;
-	--text-section: clamp(2rem, 3.4vw, 2.75rem); --text-figure: clamp(3rem, 6vw, 4.75rem);
+	/* Wrapped's own sizes, on top of the system scale */
+	--text-section: clamp(1.6rem, 2.6vw, 2.1rem); --text-figure: clamp(3rem, 6vw, 4.75rem);
 	--text-name: clamp(2.75rem, 6.4vw, 5.5rem); --text-year: clamp(6rem, 17vw, 13.5rem);
-	--space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 112px;
-	--container: 1200px; --gutter: clamp(16px, 4vw, 48px);
-	--radius-art: 6px; --radius-pill: 999px; --rule: 1px;
-	--ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-	--dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-	--z-story: 400;
+	--radius-pill: var(--radius-chip);
+	--z-story: var(--z-modal);
 }
 
-html, body { overflow-x: clip; }
-body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper); transition: background-color var(--dur-long) var(--ease-out); }
+/* the shell's container steps aside: Wrapped's sections carry their own */
+main#main:has(> .wrapped) { max-width: none; padding: 0; }
 
-.wrapped { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); font-weight: 400; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+html, body { overflow-x: clip; }
+body.wrapped-page { margin: 0; background: var(--color-paper); transition: background-color var(--dur-long) var(--ease-out); }
+
+.wrapped { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-stretch: calc(var(--wdth-body) * 1%); font-size: var(--text-md); font-weight: var(--weight-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 .wrapped *, .wrapped *::before, .wrapped *::after { box-sizing: border-box; }
 .wrapped ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
 .wrapped a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .wrapped a:hover { color: var(--color-accent); }
 .wrapped :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-.wrapped h1, .wrapped h2, .wrapped h3 { margin: 0; font-family: var(--font-display); font-weight: 300; font-synthesis: none; letter-spacing: -0.03em; line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
+.wrapped h1, .wrapped h2, .wrapped h3 { margin: 0; font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-synthesis: none; letter-spacing: -0.015em; line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
 .wrapped h2 { font-size: var(--text-section); max-width: 22ch; }
-.wrapped h3 { font-size: var(--text-lg); font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+.wrapped h3 { font-family: var(--font-body); font-stretch: calc(var(--wdth-body) * 1%); font-size: var(--text-lg); font-weight: var(--weight-strong); letter-spacing: 0; line-height: 1.25; }
 .wrapped p { margin: 0; text-wrap: pretty; max-width: 60ch; }
 .wrapped ol, .wrapped ul { margin: 0; padding: 0; list-style: none; }
 .wrapped .num { font-variant-numeric: tabular-nums; }
-.wrapped strong { font-weight: 500; }
+.wrapped strong { font-weight: var(--weight-strong); }
 .wrapped .quiet { color: var(--color-muted); }
 .wrapped .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wrapped .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
@@ -65,7 +52,7 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .art--round { border-radius: 50%; }
 
 /* controls */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: var(--rule) solid var(--color-rule); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font: 500 var(--text-md)/1 var(--font-body); text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: var(--rule) solid var(--color-rule); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); font-weight: var(--weight-strong); line-height: 1; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 /* every state sets its own background, or maloja.css paints buttons yellow on hover */
 .btn:hover { border-color: var(--color-muted); background: var(--color-paper-2); color: var(--color-ink); }
 .btn:active { transform: translateY(1px); }
@@ -85,9 +72,9 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .cover { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); aspect-ratio: 1; max-width: 480px; }
 .cover .art { width: 100%; border-radius: 2px; }
 .cover--one { grid-template-columns: minmax(0, 1fr); }
-.sleeve h1 { font-size: var(--text-year); letter-spacing: -0.055em; line-height: 0.86; margin-left: -0.06em; }
+.sleeve h1 { font-size: var(--text-year); letter-spacing: -0.03em; line-height: 0.82; margin-left: -0.04em; font-variant-numeric: tabular-nums; }
 .sleeve .lead { margin-top: var(--space-lg); font-size: var(--text-lg); max-width: 34ch; color: var(--color-muted); }
-.sleeve .lead strong { color: var(--color-ink); font-weight: 500; }
+.sleeve .lead strong { color: var(--color-ink); font-weight: var(--weight-strong); }
 .sleeve .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
 .notice { margin-top: var(--space-lg); padding-left: var(--space-md); border-left: 2px solid var(--color-accent); color: var(--color-muted); max-width: 46ch; }
 
@@ -95,7 +82,7 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); border-top: var(--rule) solid var(--color-rule); }
 .totals div { padding: var(--space-lg) var(--space-lg) 0 0; }
 .totals dt { color: var(--color-muted); font-size: var(--text-sm); }
-.totals dd { margin: var(--space-2xs) 0 0; font: 300 var(--text-xl)/1.1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.totals dd { margin: var(--space-2xs) 0 0; font-family: var(--font-mono); font-stretch: calc(var(--wdth-mono) * 1%); font-weight: var(--weight-strong); font-size: var(--text-xl); line-height: 1.1; }
 
 .band { padding-block: var(--space-3xl) 0; }
 .band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-xl); }
@@ -104,7 +91,7 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 /* the headliner */
 .headliner { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: center; }
 .headliner .art { width: 100%; max-width: 420px; }
-.headliner .name { margin-top: var(--space-xs); font-size: var(--text-name); letter-spacing: -0.045em; max-width: 14ch; }
+.headliner .name { margin-top: var(--space-xs); font-size: var(--text-name); line-height: 0.95; letter-spacing: -0.02em; max-width: 14ch; }
 .headliner .name a { text-decoration: none; }
 .headliner .facts { margin-top: var(--space-lg); font-size: var(--text-lg); color: var(--color-muted); max-width: 40ch; }
 
@@ -145,7 +132,7 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 
 /* debut artists */
 .debuts { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: start; }
-.figure { font: 300 var(--text-figure)/1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.figure { font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: var(--text-figure); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .debuts .figure + p { margin-top: var(--space-sm); color: var(--color-muted); max-width: 28ch; }
 .debut-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-lg); }
 .debut-grid a { display: grid; gap: var(--space-xs); text-decoration: none; min-width: 0; }
@@ -157,7 +144,7 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .versus { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: start; }
 .versus .figure + p { margin-top: var(--space-sm); color: var(--color-muted); max-width: 30ch; }
 .movers { width: 100%; border-collapse: collapse; }
-.movers th { padding: 0 var(--space-sm) var(--space-sm) 0; color: var(--color-muted); font-size: var(--text-sm); font-weight: 400; text-align: left; white-space: nowrap; border-bottom: var(--rule) solid var(--color-rule); }
+.movers th { padding: 0 var(--space-sm) var(--space-sm) 0; color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--weight-strong); text-align: left; white-space: nowrap; border-bottom: var(--rule) solid var(--color-rule); }
 .movers td { padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; border-bottom: var(--rule) solid var(--color-rule); }
 .movers .num { width: 4rem; color: var(--color-muted); }
 .movers .move { width: 7rem; text-align: right; color: var(--color-muted); white-space: nowrap; }
@@ -181,9 +168,9 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .story :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .story .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .story[hidden] { display: none; }
-.story-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--gutter); }
+.story-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--gutter); }
 .story-controls { display: flex; gap: var(--space-xs); }
-.progress { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.progress { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); }
 .progress span { height: 3px; border-radius: 2px; background: color-mix(in oklch, currentColor 28%, transparent); }
 .progress span.done { background: currentColor; }
 .story .btn { min-height: 44px; border-color: color-mix(in oklch, currentColor 35%, transparent); background: transparent; color: inherit; }
@@ -195,10 +182,10 @@ body.wrapped-page { margin: 0; padding: 0 0 60px; background: var(--color-paper)
 .card { grid-area: 1 / 1; display: grid; align-content: safe center; gap: var(--space-lg); padding: clamp(var(--space-md), 5vh, var(--space-xl)) var(--gutter) clamp(var(--space-2xl), 10vh, var(--space-3xl)); width: 100%; max-width: 980px; height: 100%; margin-inline: auto; overflow-y: auto; overscroll-behavior: contain; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 /* the cards only exist once wrapped.js has built them, it marks the body so the waiting ones can hide */
 .js .card:not(.is-current) { opacity: 0; transform: translateY(8px); pointer-events: none; }
-.card .big { font: 300 clamp(2.25rem, min(9vw, 10vh), 7.5rem)/0.95 var(--font-display); letter-spacing: -0.045em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-.card .huge { font: 300 clamp(3.5rem, min(16vw, 20vh), 12rem)/0.88 var(--font-display); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.card .big { font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: clamp(2.25rem, min(9vw, 10vh), 7.5rem); line-height: 0.95; letter-spacing: -0.02em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.card .huge { font-family: var(--font-display); font-stretch: calc(var(--wdth-display) * 1%); font-weight: var(--weight-display); font-size: clamp(3.5rem, min(16vw, 20vh), 12rem); line-height: 0.88; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .card .line { font-size: var(--text-xl); line-height: 1.3; max-width: 26ch; color: var(--card-muted, var(--color-muted)); }
-.card .line strong { color: var(--card-ink, var(--color-ink)); font-weight: 500; }
+.card .line strong { color: var(--card-ink, var(--color-ink)); font-weight: var(--weight-strong); }
 .card .art { width: min(34vh, 340px); }
 .card-split { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl); align-items: center; }
 .card-list { display: grid; gap: var(--space-sm); font-size: var(--text-xl); }
@@ -258,9 +245,13 @@ body.story-open { overflow: hidden; }
 	.bars .value { display: none; }
 	.bars .peak .value { display: block; }
 	.movers .num { width: 2.5rem; }
+	.story .btn { padding-inline: var(--space-sm); }
 }
 @media (min-width: 40.01rem) { .clock .day-short { display: none; } }
 @media (prefers-reduced-motion: reduce) {
 	.wrapped *, .story, .card { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 	.card { transform: none; }
 }
+
+/* section heads go wide, in the head voice, against the compressed year, names and figures */
+.wrapped h2:not(.name) { font-stretch: calc(var(--wdth-head) * 1%); font-weight: var(--weight-head); letter-spacing: -0.01em; line-height: 1.1; }

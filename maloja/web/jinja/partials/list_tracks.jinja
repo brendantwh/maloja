@@ -1,27 +1,32 @@
+{# a plain list of tracks (set by the includer: list, amountkeys), each with its admin merge and associate icons #}
 {% import 'snippets/links.jinja' as links %}
-{% import 'snippets/entityrow.jinja' as entityrow %}
-
-
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% set firstindex = amountkeys.page * amountkeys.perpage %}
 {% set lastindex = firstindex + amountkeys.perpage %}
 
-
-<table class='list'>
+<table class="ranking">
+	<caption class="visually-hidden">Tracks</caption>
+	<thead>
+		<tr>
+			{% if settings['DISPLAY_ART_ICONS'] %}<th scope="col" class="c-art"><span class="visually-hidden">Cover</span></th>{% endif %}
+			<th scope="col" class="c-title">Track</th>
+			{% if adminmode %}<th scope="col" class="c-admin"><span class="visually-hidden">Merge and associate</span></th>{% endif %}
+		</tr>
+	</thead>
+	<tbody>
 	{% for e in list %}
 		{% if loop.index0 >= firstindex and loop.index0 < lastindex %}
+		{% set url = links.url(e.track) | trim %}
 		<tr class="listrow associateicons mergeicons" data-entity_id="{{ e['track_id'] }}" data-entity_type="track" data-entity_name="{{ e['track'].title }}">
-
-			<!-- artist -->
-			{{ entityrow.row(e['track'],adminmode=adminmode) }}
-
+			{% if settings['DISPLAY_ART_ICONS'] %}<td class="c-art"><a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_track_image(e.track), e.track.title, 44, has_art=images.has_image(track=e.track)) }}</a></td>{% endif %}
+			<td class="c-title">
+				<a class="name" href="{{ url }}">{{ e.track.title | e }}</a>
+				<span class="by">{{ links.links(e.track.artists, restrict_amount=True) }}{% if settings['TRACK_SEARCH_PROVIDER'] %} <span class="searchProvider">{{ links.link_search(e.track) }}</span>{% endif %}</span>
+			</td>
+			{% if adminmode %}{{ ui.rowicons() }}{% endif %}
 		</tr>
 		{% endif %}
 	{% endfor %}
+	</tbody>
 </table>
-
-<script>
-
-
-
-</script>

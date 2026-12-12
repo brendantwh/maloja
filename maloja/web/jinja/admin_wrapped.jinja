@@ -4,7 +4,6 @@
 
 {# reuses the Library tab's look, library.js loads with defer, so Lib is only used from DOMContentLoaded #}
 {% block scripts %}
-	<link rel="stylesheet" href="/library.css?v={{ asset_version }}" />
 	<script src="/library.js?v={{ asset_version }}" defer></script>
 	<style>
 	/* on a phone each year is a block: the year, then start and end side by side */

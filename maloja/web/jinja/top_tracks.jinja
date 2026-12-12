@@ -1,31 +1,10 @@
 {% extends "abstracts/base.jinja" %}
-{% block title %}Maloja - #1 Tracks{% endblock %}
+{% set swap_main = true %}
+{% set kind = 'tracks' %}
 
-{% import 'snippets/filterdescription.jinja' as filterdesc %}
-
-<!-- find representative -->
-
-{% set entries = dbc.get_top_tracks(filterkeys,limitkeys,delimitkeys) %}
-{% set repr = entries | find_representative('track','scrobbles') %}
-{% set img = "/favicon.png" if repr is none else images.get_track_image(repr.track) %}
-
+{% block title %}No. 1 tracks, Maloja{% endblock %}
+{% block description %}The No. 1 track of each period.{% endblock %}
 
 {% block content %}
-		<table class="top_info">
-			<tr>
-				<td class="image">
-					<div style="background-image:url('{{ img }}')"></div>
-				</td>
-				<td class="text">
-					<h1>#1 Tracks</h1><br/>
-					{{ filterdesc.desc(filterkeys,limitkeys) }}
-
-					<br/><br/>
-					{% include 'snippets/timeselection.jinja' %}
-				</td>
-			</tr>
-		</table>
-
-		{% include 'partials/top_tracks.jinja' %}
-
+{% include 'partials/top_sheet.jinja' %}
 {% endblock %}

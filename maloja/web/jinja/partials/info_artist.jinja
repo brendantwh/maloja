@@ -1,6 +1,6 @@
+{# an artist's header: the portrait (drop an image on it in admin mode), the name, who they count or chart as, and the facts #}
 {% import 'snippets/links.jinja' as links %}
-{% import 'partials/awards_artist.jinja' as awards with context %}
-
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% set artist = filterkeys.artist %}
 {% set info = dbc.artist_info({'artist':artist}) %}
@@ -16,47 +16,49 @@
 	{% set competes = true %}
 {% endif %}
 
+<section class="entity-head" aria-labelledby="main_entity_name">
+	<div class="portrait{{ ' changeable-image' if adminmode }}"{% if adminmode %} data-uploader="b64=>upload('{{ encodedartist }}',b64)" title="Drop an image here to replace this one"{% endif %}>
+		{{ ui.cover(images.get_artist_image(info.artist), info.artist, 240, has_art=images.has_image(artist=info.artist), eager=true, high=true) }}
+	</div>
+	<div class="ident">
+		<h1 id="main_entity_name">{{ info.artist | e }}</h1>
+		{% if competes and included %}
+			<p class="sub">Including {{ links.links(included) }}</p>
+		{% elif not competes %}
+			<p class="sub">Part of {{ links.link(credited) }}{% if info.position %} (No. {{ info.position }}){% endif %}</p>
+		{% endif %}
+		<dl class="facts">
+			{% if competes and info['scrobbles'] > 0 and info.position %}<div><dt>All-time rank</dt><dd class="num"><a href="/charts_artists?max=100">No. {{ info.position }}</a></dd></div>{% endif %}
+			<div><dt>Plays</dt><dd class="num"><a href="{{ mlj_uri.create_uri('/scrobbles',filterkeys) }}">{{ ui.fmt(info['scrobbles']) }}</a></dd></div>
+			{% if competes and info.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num"><a href="/performance?{{ encodedartist }}&amp;step=week">{{ info.topweeks }}</a></dd></div>{% endif %}
+			{% if info.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(info.certification) }}</dd></div>{% endif %}
+		</dl>
+		{% if adminmode %}
+		<div id="icon_bar" class="icon-bar" role="group" aria-label="Admin">
+			{% include 'icons/edit.jinja' %}
 
-<table class="top_info">
-	<tr>
-		<td class="image">
-			{% if adminmode %}
-			<div
-				class="shiny alwaysshiny changeable-image" data-uploader="b64=>upload('{{ encodedartist }}',b64)"
-				style="background-image:url('{{ images.get_artist_image(info.artist) }}');"
-				title="Drag & Drop to upload new image"
-			></div>
-			{% else %}
-			<div class="shiny alwaysshiny" style="background-image:url('{{ images.get_artist_image(artist) }}');">
+			<div class="iconsubset mergeicons" data-entity_type="artist" data-entity_id="{{ info.id }}" data-entity_name="{{ info.artist }}">
+			{% include 'icons/merge.jinja' %}
+			{% include 'icons/merge_mark.jinja' %}
+			{% include 'icons/merge_unmark.jinja' %}
+			{% include 'icons/merge_cancel.jinja' %}
 			</div>
-			{% endif %}
-		</td>
-		<td class="text">
-			{% if condensed %}<a href="/artist?{{ encodedartist }}">{% endif %}
-			<h1 id="main_entity_name" class="headerwithextra">{{ info.artist | e }}</h1>
-			{%- if condensed -%}</a>{% endif %}
-				{% if competes and info['scrobbles']>0 %}<span class="rank"><a href="/charts_artists?max=100">#{{ info.position }}</a></span>{% endif %}
-				<br/>
-				{% if competes and included and (not condensed) %}
-					<span>associated: {{ links.links(included) }}</span>
-				{% elif not competes %}
-					<span>Competing under {{ links.link(credited) }} (#{{ info.position }})</span>
-				{% endif %}
 
-			<p class="stats">
-				<a href="{{ mlj_uri.create_uri("/scrobbles",filterkeys) }}">{{ info['scrobbles'] }} Scrobbles</a>
-			</p>
+			<div class="iconsubset associateicons" data-entity_type="artist" data-entity_id="{{ info.id }}" data-entity_name="{{ info.artist }}">
+			{% include 'icons/add_artist.jinja' %}
+			{% include 'icons/remove_artist.jinja' %}
+			{% include 'icons/association_cancel.jinja' %}
+			</div>
 
-
-
-
-			{% if competes %}
-				{{ awards.medals(info) }}
-				{{ awards.topweeks(info) }}
-			{% endif %}
-			{{ awards.subcerts(artist) }}
-
-
-		</td>
-	</tr>
-</table>
+			<div class="iconsubset">
+			{% with rule_title='Add a rule only for this artist…', rule_query={'type':'replacetitle','scope':info.artist}, rule_icon='filter' %}
+				{% include 'icons/rule_link.jinja' %}
+			{% endwith %}
+			{% with rule_title='Count this artist as another one in charts…', rule_query={'type':'countas','f0':info.artist}, rule_icon='arrow' %}
+				{% include 'icons/rule_link.jinja' %}
+			{% endwith %}
+			</div>
+		</div>
+		{% endif %}
+	</div>
+</section>

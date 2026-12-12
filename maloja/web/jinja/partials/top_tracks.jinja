@@ -1,30 +1,36 @@
+{# the No. 1 track of each period, oldest first, each period linking to its chart #}
 {% import 'snippets/links.jinja' as links %}
-{% import 'snippets/entityrow.jinja' as entityrow %}
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% set ranges = dbc.get_top_tracks(filterkeys,limitkeys,delimitkeys) %}
 
-{% set maxbar = ranges|map(attribute="scrobbles")|max|default(1) %}
-{% if maxbar < 1 %}{% set maxbar = 1 %}{% endif %}
-
-<table class="list">
+<table class="ranking periods">
+	<caption class="visually-hidden">The No. 1 track of each period</caption>
+	<thead>
+		<tr>
+			<th scope="col" class="c-period">Period</th>
+			{% if settings['DISPLAY_ART_ICONS'] %}<th scope="col" class="c-art"><span class="visually-hidden">Cover</span></th>{% endif %}
+			<th scope="col" class="c-title">Track</th>
+			<th scope="col" class="c-plays">Plays</th>
+		</tr>
+	</thead>
+	<tbody>
 	{% for e in ranges %}
-
-	{% set thisrange = e.range %}
-	{% set track = e.track %}
-	<tr>
-		<td><a href="{{ mlj_uri.create_uri("/charts_tracks",{'timerange':thisrange}) }}">{{ thisrange.desc() }}</a></td>
-
-		{% if track is none %}
-			<td><div></div></td>
-			<td class='stats'>n/a</td>
-			<td class='amount'>0</td>
-			<td class='bar'></td>
-		{% else %}
-		{{ entityrow.row(track) }}
-			<td class='amount'>{{ links.link_scrobbles([{'track':track,'timerange':thisrange}],amount=e.scrobbles) }}</td>
-			<td class='bar'> {{ links.link_scrobbles([{'track':track,'timerange':thisrange}],percent=e.scrobbles*100/maxbar) }}</td>
-		{% endif %}
-
-	</tr>
+		{% set thisrange = e.range %}
+		{% set track = e.track %}
+		<tr>
+			<td class="c-period"><a href="{{ mlj_uri.create_uri("/charts_tracks",{'timerange':thisrange}) }}">{{ thisrange.desc() }}</a></td>
+			{% if track is none %}
+			{% if settings['DISPLAY_ART_ICONS'] %}<td class="c-art"></td>{% endif %}
+			<td class="c-title quiet">No scrobbles</td>
+			<td class="c-plays num">0</td>
+			{% else %}
+			{% set url = links.url(track) | trim %}
+			{% if settings['DISPLAY_ART_ICONS'] %}<td class="c-art"><a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_track_image(track), track.title, 44, has_art=images.has_image(track=track)) }}</a></td>{% endif %}
+			<td class="c-title"><a class="name" href="{{ url }}">{{ track.title | e }}</a><span class="by">{{ links.links(track.artists, restrict_amount=True) }}</span></td>
+			<td class="c-plays num">{{ links.link_scrobbles([{'track':track,'timerange':thisrange}],amount=ui.fmt(e.scrobbles)) }}</td>
+			{% endif %}
+		</tr>
 	{% endfor %}
+	</tbody>
 </table>

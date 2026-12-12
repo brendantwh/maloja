@@ -1,27 +1,18 @@
+{# the rank in each period's chart, each linking to that chart; the top three in their honour colours #}
 {% import 'snippets/links.jinja' as links %}
 
 {% set ranges = dbc.get_performance(filterkeys,limitkeys,delimitkeys,specialkeys) %}
 
-{% set minrank = ranges|map(attribute="rank")|reject("none")|max|default(60) %}
-{% set minrank = minrank + 20 %}
-{% if minrank < 80 %}{% set minrank = 80 %}{% endif %}
-
-<table class="list">
+<table class="ranking periods performance">
+	<caption class="visually-hidden">Rank in each period's chart</caption>
+	<thead><tr><th scope="col" class="c-period">Period</th><th scope="col" class="c-rank">Rank</th></tr></thead>
+	<tbody>
 	{% for t in ranges %}
-
-	{% set thisrange = t.range %}
-	<tr>
-		<td class="timerange">{{ thisrange.desc() }}</td>
-		<td class="rank">
-			{{ links.link_rank(filterkeys,specialkeys,thisrange,rank=t.rank) }}
-		</td>
-		<td class="chart">
-			{% set prct = ((minrank+1-t.rank)*100/minrank if t.rank is not none else 0) %}
-			{{ links.link_rank(filterkeys,specialkeys,thisrange,percent=prct,rank=t.rank) }}
-		</td>
-
-
-
-	</tr>
+		{% set thisrange = t.range %}
+		<tr class="{{ {1:'p1',2:'p2',3:'p3'}.get(t.rank, '') }}">
+			<td class="c-period">{{ thisrange.desc() }}</td>
+			<td class="c-rank">{{ links.link_rank(filterkeys,specialkeys,thisrange,rank=t.rank) }}</td>
+		</tr>
 	{% endfor %}
+	</tbody>
 </table>

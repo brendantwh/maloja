@@ -78,12 +78,13 @@ function createTrackCell(trackinfo) {
 	trackquery.append('title',trackinfo.title);
 
 	tracklink = document.createElement('a');
+	tracklink.classList.add('name');
 	tracklink.href = "/track?" + trackquery.toString();
 	tracklink.textContent = trackinfo.title;
 
 	artistelements = []
 	var artistholder = document.createElement('span');
-	artistholder.classList.add('artist_in_trackcolumn');
+	artistholder.classList.add('by', 'artist_in_trackcolumn');
 	for (var a of trackinfo.artists) {
 		var artistquery = new URLSearchParams();
 		artistquery.append('artist',a);
@@ -96,7 +97,8 @@ function createTrackCell(trackinfo) {
 	}
 
 	artistholder.innerHTML = artistelements.join(", ");
-	return artistholder.outerHTML + " – " + tracklink.outerHTML;
+	// the same cell as partials/scrobbles.jinja: the title, then the artists under it
+	return tracklink.outerHTML + artistholder.outerHTML;
 }
 
 
@@ -336,6 +338,15 @@ function toggleAssociationIcons(element) {
 		element.classList.remove('sources_marked_for_associate');
 	}
 
+	disableBlockedIcons(element);
+}
+
+// the stylesheet blocks icons that can't be used right now (pointer-events: none); the icons are buttons,
+// so they are disabled as well, which stops the keyboard too
+function disableBlockedIcons(element) {
+	for (var icon of element.querySelectorAll('button.clickable_icon')) {
+		icon.disabled = getComputedStyle(icon).pointerEvents == 'none';
+	}
 }
 
 function toggleMergeIcons(element) {
@@ -359,20 +370,26 @@ function toggleMergeIcons(element) {
 	else {
 		element.classList.remove('somethingmarked_for_merge');
 	}
+
+	disableBlockedIcons(element);
 }
 
-document.addEventListener('DOMContentLoaded',function(){
-	var listrows = document.getElementsByClassName('listrow');
+function initEditState(root) {
+	var listrows = root.getElementsByClassName('listrow');
 	for (var row of listrows) {
 		toggleAssociationIcons(row);
 		toggleMergeIcons(row); //just for the coloring, no icons
 	}
-	var topbars = document.getElementsByClassName('iconsubset');
+	var topbars = root.getElementsByClassName('iconsubset');
 	for (var bar of topbars) {
 		toggleAssociationIcons(bar);
 		toggleMergeIcons(bar);
 	}
-})
+}
+
+document.addEventListener('DOMContentLoaded',function(){ initEditState(document); })
+// swap.js replaced part of the page with fresh rows
+document.addEventListener('maloja:swapped',function(evt){ initEditState(evt.detail); })
 
 
 

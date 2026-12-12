@@ -1,0 +1,123 @@
+{# the chart sheet for one kind and one period: the No. 1 lockup, the ranking with movement since the period before,
+   and the other two charts in the side column. Set by the page: kind ('tracks', 'artists' or 'albums') and charts. #}
+{% import 'snippets/links.jinja' as links %}
+{% import 'snippets/ui.jinja' as ui with context %}
+{% import 'snippets/filterdescription.jinja' as filterdesc %}
+{% import 'snippets/pagination.jinja' as pagination %}
+
+{% set kindnames = {'tracks':'Top tracks','artists':'Top artists','albums':'Top albums'} %}
+{% set thisrange = limitkeys.timerange %}
+{% set period = thisrange.desc() or 'All time' %}
+{% set prevrange = thisrange.next(step=-1) %}
+{% set pages = math.ceil(charts.__len__() / amountkeys.perpage) %}
+
+{% macro key(e) -%}
+	{%- if kind == 'tracks' -%}{{ e.track.artists | join('|') }}||{{ e.track.title }}
+	{%- elif kind == 'artists' -%}{{ e.artist }}
+	{%- else -%}{{ (e.album.artists or []) | join('|') }}||{{ e.album.albumtitle }}{%- endif -%}
+{%- endmacro %}
+{# the other charts keep the period and, where it makes sense, the artist filter #}
+{% macro kind_url(k) -%}{{ mlj_uri.create_uri('/charts_' ~ k, {} if k == 'artists' else filterkeys, limitkeys) }}{%- endmacro %}
+
+<section class="chart-head" aria-labelledby="chart-title">
+	<div class="titleblock">
+		<h1 id="chart-title">{{ kindnames[kind] }}</h1>
+		{% if filterkeys %}<p class="filter">{{ filterdesc.desc(filterkeys,{'timerange':malojatime.alltime()}) }}</p>{% endif %}
+	</div>
+	<nav class="kinds" aria-label="Chart">
+		{% for k in ['tracks','artists','albums'] %}
+		<a href="{{ kind_url(k) }}" {% if k == kind %}aria-current="page"{% endif %}>{{ k.capitalize() }}</a>
+		{% endfor %}
+	</nav>
+	<div class="controls">
+		{% with delimitkeys = {}, artistchart = (kind == 'artists') %}
+		{% include 'snippets/timeselection.jinja' %}
+		{% endwith %}
+		<p class="toplink"><a href="{{ toppage }}">No. 1 {{ kind }}</a></p>
+	</div>
+</section>
+
+<div class="sheet">
+	<section class="chart" aria-label="{{ kindnames[kind] }}, {{ period }}">
+	{% if charts | length == 0 %}
+		<div class="empty">
+			<h2>No scrobbles yet</h2>
+		</div>
+	{% else %}
+		{% if amountkeys.page == 0 %}
+		{% set top = charts[0] %}
+		{% if kind == 'tracks' %}
+			{% set topinfo = dbc.track_info({'track':top.track}) %}
+			{% set prev = dbc.get_charts_tracks(filterkeys,{'timerange':prevrange}) if prevrange else [] %}
+			{% set topurl, topname, topimg, topart = links.url(top.track) | trim, top.track.title, images.get_track_image(top.track), images.has_image(track=top.track) %}
+			{% set topplays = mlj_uri.create_uri("/scrobbles", {"track": top.track, "timerange": limitkeys.timerange}) %}
+		{% elif kind == 'artists' %}
+			{% set topinfo = dbc.artist_info({'artist':top.artist}) %}
+			{% set prev = dbc.get_charts_artists({'timerange':prevrange},specialkeys) if prevrange else [] %}
+			{% set topurl, topname, topimg, topart = links.url(top.artist) | trim, top.artist, images.get_artist_image(top.artist), images.has_image(artist=top.artist) %}
+			{% set topplays = mlj_uri.create_uri("/scrobbles", {"artist": top.artist, "associated": (not specialkeys.separate), "timerange": limitkeys.timerange}) %}
+		{% else %}
+			{% set topinfo = dbc.album_info({'album':top.album}) %}
+			{% set prev = dbc.get_charts_albums(filterkeys,{'timerange':prevrange}) if prevrange else [] %}
+			{% set topurl, topname, topimg, topart = links.url(top.album) | trim, top.album.albumtitle, images.get_album_image(top.album), images.has_image(album=top.album) %}
+			{% set topplays = mlj_uri.create_uri("/scrobbles", {"album": top.album, "timerange": limitkeys.timerange}) %}
+		{% endif %}
+		{% set topkey = key(top) %}
+		{% set ns = namespace(last=none) %}
+		{% for e in prev %}{% if key(e) == topkey %}{% set ns.last = e.rank %}{% endif %}{% endfor %}
+		<article class="number-one wide">
+			<p class="numeral" aria-hidden="true">1</p>
+			<a class="cover" href="{{ topurl }}" tabindex="-1" aria-hidden="true">{{ ui.cover(topimg, topname, 208, has_art=topart, eager=true, high=true) }}</a>
+			<div class="lockup">
+				<h2 class="visually-hidden">Number one</h2>
+				<p class="top-title"><a href="{{ topurl }}">{{ topname | e }}</a></p>
+				<p class="top-by">
+					{%- if kind == 'tracks' %}{{ links.links(top.track.artists, restrict_amount=True) }}
+					{%- elif kind == 'albums' %}{{ links.links(top.album.artists, restrict_amount=True) }}
+					{%- elif top.associated_artists and not specialkeys.separate %}including {{ links.links(top.associated_artists) }}{% endif -%}
+				</p>
+				<dl class="facts">
+					<div><dt>Plays</dt><dd class="num"><a href="{{ topplays }}">{{ ui.fmt(top.scrobbles) }}</a></dd></div>
+					{% if prevrange %}<div><dt>Last chart</dt><dd class="num">{% if ns.last is not none %}No. {{ ns.last }}{% else %}New{% endif %}</dd></div>{% endif %}
+					{% if topinfo.topweeks %}<div><dt>Weeks at No. 1</dt><dd class="num">{{ topinfo.topweeks }}</dd></div>{% endif %}
+					{% if topinfo.certification %}<div><dt>Certified</dt><dd>{{ ui.certchip(topinfo.certification) }}</dd></div>{% endif %}
+				</dl>
+			</div>
+		</article>
+		{% endif %}
+
+		{% with compare = true, skip_first = true %}
+		{% include 'partials/charts_' ~ kind ~ '.jinja' %}
+		{% endwith %}
+		{{ pagination.pagination(filterkeys,limitkeys,delimitkeys,amountkeys,pages) }}
+	{% endif %}
+	</section>
+
+	{% if not filterkeys %}
+	<aside class="side" aria-label="Other charts">
+		{% for other in ['tracks','artists','albums'] if other != kind %}
+		<section class="mini">
+			<h2><a href="{{ kind_url(other) }}">{{ kindnames[other] }}</a></h2>
+			{% if other == 'tracks' %}{% set mc = dbc.get_charts_tracks({},limitkeys) %}
+			{% elif other == 'artists' %}{% set mc = dbc.get_charts_artists(limitkeys,{}) %}
+			{% else %}{% set mc = dbc.get_charts_albums({},limitkeys) %}{% endif %}
+			{% if mc %}
+			<ol class="minilist">
+				{% for e in mc[:5] %}
+				<li>
+					<span class="r num">{{ e.rank }}</span>
+					<span class="t">
+						{% if other == 'tracks' %}<a href="{{ links.url(e.track) | trim }}">{{ e.track.title | e }}</a><span class="by">{{ links.links(e.track.artists, restrict_amount=True) }}</span>
+						{% elif other == 'artists' %}<a href="{{ links.url(e.artist) | trim }}">{{ e.artist | e }}</a>
+						{% else %}<a href="{{ links.url(e.album) | trim }}">{{ e.album.albumtitle | e }}</a><span class="by">{{ links.links(e.album.artists, restrict_amount=True) }}</span>{% endif %}
+					</span>
+					<span class="p num">{{ ui.fmt(e.scrobbles) }}</span>
+				</li>
+				{% endfor %}
+			</ol>
+			{% else %}<p class="quiet">No scrobbles yet.</p>{% endif %}
+		</section>
+		{% endfor %}
+	</aside>
+	{% endif %}
+</div>

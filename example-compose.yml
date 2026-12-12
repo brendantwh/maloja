@@ -1,11 +1,9 @@
 services:
   maloja:
-    # from dockerhub
-    image: "krateng/maloja:latest"
-    # or built locally
-    #build:
-    #  context: .
-    #  dockerfile: ./Containerfile
+    # built from this repository (upstream's krateng/maloja image doesn't include this fork's changes)
+    build:
+      context: .
+      dockerfile: ./Containerfile
     ports:
     - "42010:42010"
     # different directories for configuration, state and logs

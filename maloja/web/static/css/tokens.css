@@ -1,0 +1,80 @@
+/* Hallmark · tokens · theme: custom · idea: "your listening kept as a diary of covers and published as a chart: the days lead, the chart sheet sums them up" · see DESIGN.md · modes: light+dark · v2.0.0 */
+/* Maloja design tokens: the source of truth for colour, type, space and motion.
+ * Every block is wrapped in :where() so it has no specificity: custom CSS from /static_custom/css loads last,
+ * and a plain `:root { --token: … }` there wins in light and dark alike.
+ * Colours carry both modes through light-dark(); [data-mode] forces one, otherwise the device decides.
+ * To use another face, override --font-display / --font-body / --font-mono and the --wdth-* values.
+ * Each voice asks for its width with font-stretch, the --wdth-* value as a percentage: a variable font's width axis
+ * follows it, and a family of static widths declares each file with its own font-stretch so the nearest is picked. */
+
+@font-face { font-family: "Martian Grotesk"; src: url("/static/fonts/MartianGrotesk-VF.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 75% 200%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("/static/fonts/MartianMono-VF.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-style: normal; font-display: swap; }
+
+:where(:root) {
+	color-scheme: light dark;
+
+	/* space */
+	--space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+
+	/* type: a 1.2 scale from a 16px body, plus the chart numeral */
+	--text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.488rem; --text-4xl: 3.583rem;
+	--text-numeral: 16rem;
+
+	/* faces: four voices from one family and its mono
+	   display, compressed: ranks, dates, titles, names · head, expanded: section heads, tabs, wordmark
+	   body, normal: everything read · mono: counts, times, stats */
+	--font-display: "Martian Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--font-body: "Martian Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "Martian Mono", ui-monospace, monospace;
+	--wdth-display: 75; --wdth-mid: 87; --wdth-body: 100; --wdth-head: 150; --wdth-mono: 100;
+	--weight-body: 400; --weight-strong: 600; --weight-display: 850; --weight-head: 600; --weight-mono: 400;
+
+	/* motion */
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+	/* layout */
+	--container: 1360px; --gutter: 40px; --gap-columns: 40px; --margin-col: 400px; --date-col: 7.5rem;
+	--frame-1: 72px; --frame-2: 108px; --frame-3: 144px;
+	--z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+	--radius-chip: 999px; --radius-art: 2px; --radius-card: 6px; --rule: 1px; --rule-heavy: 3px; --shadow-card: none;
+
+	/* colour: a cool chart sheet, near-black ink, one magenta signal; light value first, dark second */
+	--color-paper:      light-dark(oklch(97.2% 0.006 250), oklch(15.5% 0.012 262));
+	--color-paper-2:    light-dark(oklch(94.4% 0.008 250), oklch(19% 0.014 262));
+	--color-paper-3:    light-dark(oklch(91% 0.01 250),    oklch(22.5% 0.016 262));
+	--color-ink:        light-dark(oklch(19% 0.02 262),    oklch(94.5% 0.01 255));
+	--color-ink-2:      light-dark(oklch(34% 0.02 262),    oklch(84% 0.012 255));
+	--color-muted:      light-dark(oklch(47% 0.018 260),   oklch(72% 0.014 255));
+	--color-rule:       light-dark(oklch(86% 0.01 255),    oklch(30% 0.014 260));
+	--color-rule-strong: var(--color-ink);
+	--color-bar:        light-dark(oklch(74% 0.015 258),   oklch(46% 0.016 258));
+	--color-accent:     light-dark(oklch(55% 0.23 332),    oklch(68% 0.2 332));
+	--color-accent-ink: light-dark(oklch(98.5% 0.005 332), oklch(16% 0.02 332));
+	--color-focus:      light-dark(oklch(53% 0.22 332),    oklch(70% 0.19 332));
+	--color-up: var(--color-ink);
+	--color-down: var(--color-muted);
+	--color-error:      light-dark(oklch(52% 0.19 27),     oklch(72% 0.15 27));
+	--color-success:    light-dark(oklch(50% 0.12 150),    oklch(76% 0.12 150));
+	--color-frame-edge: light-dark(oklch(19% 0.02 262 / 0.1), oklch(94.5% 0.01 255 / 0.1));
+
+	/* honours: certifications and medals, and nothing else */
+	--color-gold:          light-dark(oklch(82% 0.15 86),   oklch(80% 0.13 86));
+	--color-gold-edge:     oklch(62% 0.13 80);
+	--color-platinum:      light-dark(oklch(88% 0.012 250), oklch(84% 0.01 250));
+	--color-platinum-edge: oklch(62% 0.015 250);
+	--color-diamond:       light-dark(oklch(82% 0.09 225),  oklch(80% 0.08 225));
+	--color-diamond-edge:  oklch(58% 0.11 230);
+	--color-silver:        light-dark(oklch(84% 0.006 250), oklch(80% 0.006 250));
+	--color-bronze:        light-dark(oklch(70% 0.11 58),   oklch(70% 0.1 58));
+	--color-honour-ink:    oklch(22% 0.03 70);
+}
+
+/* a forced mode; light-on-dark text reads heavier, so dark takes the body down 50 */
+:where([data-mode="light"]) { color-scheme: light; }
+:where([data-mode="dark"]) { color-scheme: dark; --weight-body: 350; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-mode])) { --weight-body: 350; } }
+
+@media (max-width: 60rem) {
+	:where(:root) { --gutter: 20px; --gap-columns: 24px; --text-numeral: 13rem; --text-4xl: 2.6rem; --frame-1: 72px; --frame-2: 100px; --frame-3: 128px; }
+}

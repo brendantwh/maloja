@@ -1,5 +1,7 @@
+{# the tracks ranking. Set by the includer: charts (else fetched), compare (true: the period before), amountkeys (the page),
+   skip_first (the page shows No. 1 in its own lockup) #}
 {% import 'snippets/links.jinja' as links %}
-{% import 'snippets/entityrow.jinja' as entityrow %}
+{% import 'snippets/ui.jinja' as ui with context %}
 
 {% if charts is undefined %}
 	{% set charts = dbc.get_charts_tracks(filterkeys,limitkeys) %}
@@ -25,33 +27,46 @@
 	{% endif %}
 {% endif %}
 
+{# certifications count every play of a track, whatever the period. An all-time list already has
+   those counts, so the whole library's chart is only worked out for a shorter period #}
+{% set allplays = {} %}
+{% if limitkeys.timerange and not limitkeys.timerange.unlimited() %}
+{% for t in dbc.get_charts_tracks({},{'timerange':malojatime.alltime()}) %}{% if allplays.update({t.track_id: t.scrobbles}) %}{% endif %}{% endfor %}
+{% endif %}
+
 {% set firstindex = amountkeys.page * amountkeys.perpage %}
 {% set lastindex = firstindex + amountkeys.perpage %}
+{% set firstshown = firstindex + (1 if skip_first and amountkeys.page == 0 else 0) %}
 
-
-{% set maxbar = charts[0]['scrobbles'] if charts != [] else 0 %}
-<table class='list'>
+{% if charts | length > firstshown %}
+<table class="ranking">
+	<caption class="visually-hidden">Tracks{% if limitkeys.timerange %}, {{ limitkeys.timerange.desc() or 'all time' }}{% endif %}</caption>
+	<thead>
+		<tr>
+			<th scope="col" class="c-rank">No.</th>
+			{% if settings['DISPLAY_ART_ICONS'] %}<th scope="col" class="c-art"><span class="visually-hidden">Cover</span></th>{% endif %}
+			<th scope="col" class="c-title">Track</th>
+			<th scope="col" class="c-plays">Plays</th>
+			{% if adminmode %}<th scope="col" class="c-admin"><span class="visually-hidden">Merge and associate</span></th>{% endif %}
+		</tr>
+	</thead>
+	<tbody>
 	{% for e in charts %}
-		{% if loop.index0 >= firstindex and loop.index0 < lastindex %}
+		{% if loop.index0 >= firstshown and loop.index0 < lastindex %}
+		{% set url = links.url(e.track) | trim %}
 		<tr class="listrow associateicons mergeicons" data-entity_id="{{ e['track_id'] }}" data-entity_type="track" data-entity_name="{{ e['track'].title }}">
-			<!-- Rank -->
-			<td class="rank">{%if loop.changed(e.scrobbles) %}#{{ e.rank }}{% endif %}</td>
-			<!-- Rank change -->
-			{% if compare %}
-				{% if e.last_rank is undefined %}<td class='rankup' title='New'>🆕</td>
-				{% elif e.last_rank < e.rank %}<td class='rankdown' title='Down from #{{ e.last_rank }}'>↘</td>
-				{% elif e.last_rank > e.rank %}<td class='rankup' title='Up from #{{ e.last_rank }}'>↗</td>
-				{% elif e.last_rank == e.rank %}<td class='ranksame' title='Unchanged'>➡</td>
-				{% endif %}
-			{% endif %}
-
-			<!-- artist -->
-			{{ entityrow.row(e['track'],adminmode=adminmode) }}
-
-			<!-- scrobbles -->
-			<td class="amount">{{ links.link_scrobbles([{'track':e.track,'timerange':limitkeys.timerange}],amount=e['scrobbles']) }}</td>
-			<td class="bar">{{ links.link_scrobbles([{'track':e.track,'timerange':limitkeys.timerange}],percent=e['scrobbles']*100/maxbar) }}</td>
+			{{ ui.rankcell(e, loop.changed(e.scrobbles), compare) }}
+			{% if settings['DISPLAY_ART_ICONS'] %}<td class="c-art"><a href="{{ url }}" tabindex="-1" aria-hidden="true">{{ ui.cover(images.get_track_image(e.track), e.track.title, 44, has_art=images.has_image(track=e.track)) }}</a></td>{% endif %}
+			<td class="c-title">
+				<a class="name" href="{{ url }}">{{ e.track.title | e }}</a>
+				{{ ui.certchip(ui.trackcert(allplays.get(e.track_id, e.scrobbles))) }}
+				<span class="by">{{ links.links(e.track.artists, restrict_amount=True) }}{% if settings['TRACK_SEARCH_PROVIDER'] %} <span class="searchProvider">{{ links.link_search(e.track) }}</span>{% endif %}</span>
+			</td>
+			<td class="c-plays num">{{ links.link_scrobbles([{'track':e.track,'timerange':limitkeys.timerange}],amount=ui.fmt(e['scrobbles'])) }}</td>
+			{% if adminmode %}{{ ui.rowicons() }}{% endif %}
 		</tr>
 		{% endif %}
 	{% endfor %}
+	</tbody>
 </table>
+{% endif %}

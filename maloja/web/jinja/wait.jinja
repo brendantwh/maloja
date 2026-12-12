@@ -1,11 +1,5 @@
 {% extends "abstracts/base.jinja" %}
-{% block title %}Maloja - Please wait...{% endblock %}
-
-{% block heading %}Rebuilding the database{% endblock %}
-
-{% block top_info %}
-	Please wait...
-{% endblock %}
+{% block title %}Please wait, Maloja{% endblock %}
 
 {% block scripts %}
 <script>
@@ -39,4 +33,11 @@
 	}
 
 </script>
+{% endblock %}
+
+{% block content %}
+<section class="page wait" aria-labelledby="wait-title" aria-live="polite">
+	<h1 id="wait-title">Rebuilding the database</h1>
+	<p class="lede">Please wait…</p>
+</section>
 {% endblock %}

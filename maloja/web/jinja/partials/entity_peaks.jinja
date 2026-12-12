@@ -1,0 +1,91 @@
+{# plays per month since the first play: one line over a tinted fill, the top three peaks named after the track played
+   most that month. Set by the includer: peaks_filter (the pulse filter), peaks_name (the entity, for the chart's label),
+   name_peaks (false on a track's own page) #}
+{% import 'snippets/links.jinja' as links %}
+
+{% set allpoints = peaks_points if peaks_points is defined else dbc.get_pulse(peaks_filter, {'since': malojatime.month_from_timestamp(malojatime.FIRST_SCROBBLE)}, {'step': 'month', 'trail': 1}) %}
+{% set monthly = peaks_points is not defined %}
+{# a period's short name: months as 'Sep 2026' on the monthly chart, every other step by its own description #}
+{% macro short(r) -%}{{ r.first_day().dateobject.strftime('%b %Y') if monthly else r.desc() }}{%- endmacro %}
+{% macro long(r) -%}{{ r.first_day().dateobject.strftime('%B %Y') if monthly else r.desc() }}{%- endmacro %}
+{% set lead = namespace(i=0, found=false) %}
+{% for p in allpoints %}{% if not lead.found and p.scrobbles > 0 %}{% set lead.i = loop.index0 %}{% set lead.found = true %}{% endif %}{% endfor %}
+{% set points = allpoints[lead.i:] %}
+{% set ns = namespace(maxv=0) %}
+{% for p in points %}{% if p.scrobbles > ns.maxv %}{% set ns.maxv = p.scrobbles %}{% endif %}{% endfor %}
+{% set n = points | length %}
+
+{% if n > 1 %}
+{# a round grid step, about four lines up to the highest month #}
+{% set raw = [ns.maxv, 4] | max / 4 %}
+{% set mag = 10 ** (math.floor(math.log10(raw))) %}
+{% set norm = raw / mag %}
+{% set gstep = (1 if norm <= 1 else (2 if norm <= 2 else (5 if norm <= 5 else 10))) * mag %}
+{% set top = gstep * math.ceil(ns.maxv / gstep) if ns.maxv > 0 else gstep * 4 %}
+{% set gridcount = (top / gstep) | int %}
+{% macro px(i) %}{{ '%.2f' | format(i / (n - 1) * 1000) }}{% endmacro %}
+{% macro py(v) %}{{ '%.2f' | format(100 - v / top * 100) }}{% endmacro %}
+
+{# the peaks: local highs, the three biggest that stand apart by a sixth of the span #}
+{% set cands = [] %}
+{% for p in points %}
+	{% set prevv = points[loop.index0 - 1].scrobbles if loop.index0 > 0 else -1 %}
+	{% set nextv = points[loop.index0 + 1].scrobbles if loop.index0 < n - 1 else -1 %}
+	{% if p.scrobbles > 0 and p.scrobbles >= prevv and p.scrobbles > nextv %}{% if cands.append({'i': loop.index0, 'v': p.scrobbles, 'range': p.range}) %}{% endif %}{% endif %}
+{% endfor %}
+{% set gap = [(n / 6) | int, 1] | max %}
+{% set sn = namespace(chosen=[]) %}
+{% for c in cands | sort(attribute='v', reverse=True) %}
+	{% if sn.chosen | length < 3 %}
+		{% set ok = namespace(v=true) %}
+		{% for x in sn.chosen %}{% if (c.i - x.i) | abs < gap %}{% set ok.v = false %}{% endif %}{% endfor %}
+		{% if ok.v %}{% set sn.chosen = sn.chosen + [c] %}{% endif %}
+	{% endif %}
+{% endfor %}
+{% set summits = [] %}
+{% for c in sn.chosen | sort(attribute='i') %}
+	{% set leader = dbc.get_charts_tracks(peaks_filter, {'timerange': c.range}) if name_peaks else [] %}
+	{% if summits.append({'i': c.i, 'v': c.v, 'range': c.range, 'track': leader[0].track if leader else none}) %}{% endif %}
+{% endfor %}
+{% for s in summits | sort(attribute='v', reverse=True) %}{% if s.update({'k': loop.index}) %}{% endif %}{% endfor %}
+
+<figure class="ridge" role="img" aria-label="Chart: plays of {{ peaks_name }} per {{ 'month' if monthly else 'period' }}. Highest: {{ '{:,}'.format(ns.maxv) }} plays.{% for s in summits %} {{ long(s.range) }}, {{ '{:,}'.format(s.v) }} plays{% if s.track %}, most played {{ s.track.title }}{% endif %}.{% endfor %}">
+	<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+		<g class="grid">
+			{% for g in range(1, gridcount + 1) %}<line x1="0" x2="1000" y1="{{ py(g * gstep) }}" y2="{{ py(g * gstep) }}"/>{% endfor %}
+			<line class="base" x1="0" x2="1000" y1="100" y2="100"/>
+		</g>
+		<path class="terrain" d="M0 100{% for p in points %} L{{ px(loop.index0) }} {{ py(p.scrobbles) }}{% endfor %} L1000 100 Z"/>
+		<path class="line" d="{% for p in points %}{{ 'M' if loop.first else ' L' }}{{ px(loop.index0) }} {{ py(p.scrobbles) }}{% endfor %}"/>
+	</svg>
+	<ul class="ylabels" aria-hidden="true">
+		{% for g in range(1, gridcount + 1) %}<li class="num" style="bottom: {{ g * gstep / top * 100 }}%">{{ '{:,}'.format(g * gstep | int) }}</li>{% endfor %}
+		<li class="num" style="bottom: 0%">0</li>
+	</ul>
+	<ul class="summits" aria-hidden="true">
+		{% for s in summits %}
+			{% set x = s.i / (n - 1) * 100 %}
+			<li class="{{ 'edge-l' if x < 8 else ('edge-r' if x > 92 else '') }}" style="left: {{ x }}%; bottom: {{ s.v / top * 100 }}%">
+				<span class="k num">{{ s.k }}</span>{% if s.track %}<a class="who" href="{{ links.url(s.track) | trim }}" tabindex="-1">{{ s.track.title | e }}</a>{% endif %}
+				<span class="when num">{{ short(s.range) }}: {{ '{:,}'.format(s.v) }}</span>
+			</li>
+		{% endfor %}
+	</ul>
+	<ul class="xlabels" aria-hidden="true">
+		{% set ticks = [n, 5] | min %}
+		{% for t in range(ticks) %}
+			{% set i = ((n - 1) * t / (ticks - 1)) | round | int %}
+			<li class="num" style="left: {{ i / (n - 1) * 100 }}%">{{ short(points[i].range) }}</li>
+		{% endfor %}
+	</ul>
+</figure>
+<p class="ridge-note">{% if name_peaks %}Peaks are named after the most played track. {% endif %}{% if points[-1].range.active() %}This {{ 'month' if monthly else 'period' }} isn't over yet.{% endif %}</p>
+<div class="summit-list">
+	{% set ph = peaks_heading | default("h3") %}<{{ ph }}>Peaks</{{ ph }}>
+	<ol>
+		{% for s in summits | sort(attribute='v', reverse=True) %}
+		<li><span class="k num">{{ s.k }}</span>{% if s.track %}<a class="who" href="{{ links.url(s.track) | trim }}">{{ s.track.title | e }}</a>{% else %}<span class="who">{{ long(s.range) }}</span>{% endif %}<span class="when num">{{ short(s.range) }}: {{ '{:,}'.format(s.v) }}</span></li>
+		{% endfor %}
+	</ol>
+</div>
+{% endif %}
