@@ -1,13 +1,34 @@
-/* Instance override: GT Flexa (trial files, local evaluation only; never deploy trial fonts).
-   This is the shape a licensed instance's custom css takes: the font files, then the type tokens. */
+/* Instance override: GT Flexa and GT Flexa Mono, from the static .otf files (one file per width and weight).
+   GT Flexa is licensed: the files are never committed. Copy them into the instance's custom_css/fonts/GTFlexa/,
+   and this file into custom_css/, then restart Maloja (see CUSTOM_CSS.md).
 
-@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GT-Flexa-VF-Trial.woff2") format("woff2"); font-weight: 1 900; font-stretch: 25% 200%; font-style: normal; font-display: swap; }
-@font-face { font-family: "GT Flexa Mono"; src: url("/static_custom/css/fonts/GT-Flexa-Mono-VF-Trial.woff2") format("woff2"); font-weight: 1 900; font-style: normal; font-display: swap; }
+   Every width is declared under the one family name "GT Flexa" with its own font-stretch, at the values of GT Flexa's
+   width axis, so the --wdth-* tokens below pick a cut by width just as they would on the variable font:
+     40%  Compressed   the display voice: ranks, the No. 1 numeral, dates, titles, names
+     70%  Condensed    the named peaks on the plays-per-month chart
+     100% Standard     the body voice
+     160% Expanded     the head voice: the wordmark, section heads and tabs
+   Only the weights the site asks for are declared: 400 body, 500 admin labels, 700 strong text and heads (600 rounds
+   up to it), 900 display. The other cuts (X-Compressed, Extended, X-Expanded, Thin, Lazer, Light, the italics) aren't used.
+   Optional: woff2 files are about half the size; convert each with
+     uv run --with fonttools --with brotli python -m fontTools.ttLib.woff2 compress GTFlexa-CompressedBlack.otf
+   and change the urls and format("opentype") to .woff2 and format("woff2"). */
+
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-CompressedBlack.otf") format("opentype"); font-stretch: 40%; font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-CondensedBlack.otf") format("opentype"); font-stretch: 70%; font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-Regular.otf") format("opentype"); font-stretch: 100%; font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-Medium.otf") format("opentype"); font-stretch: 100%; font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-Bold.otf") format("opentype"); font-stretch: 100%; font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-ExpandedBold.otf") format("opentype"); font-stretch: 160%; font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexa-ExpandedBlack.otf") format("opentype"); font-stretch: 160%; font-weight: 900; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "GT Flexa Mono"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexaMono-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Flexa Mono"; src: url("/static_custom/css/fonts/GTFlexa/GTFlexaMono-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
 
 :root {
 	--font-display: "GT Flexa", "Martian Grotesk", ui-sans-serif, system-ui, sans-serif;
 	--font-body: "GT Flexa", "Martian Grotesk", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "GT Flexa Mono", "Martian Mono", ui-monospace, monospace;
-	--wdth-display: 40; --wdth-mid: 70; --wdth-body: 100; --wdth-head: 160;
-	--weight-display: 800;
+	--wdth-display: 40; --wdth-mid: 70; --wdth-body: 100; --wdth-head: 160; --wdth-mono: 100;
+	--weight-display: 900;
 }
