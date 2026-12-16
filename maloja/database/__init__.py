@@ -479,7 +479,7 @@ def get_artists(dbconn=None):
 @waitfordb
 def get_albums_artist_appears_on(dbconn=None,**keys):
 
-	artist_id = sqldb.get_artist_id(keys['artist'],dbconn=dbconn)
+	artist_id = sqldb.get_artist_id(keys['artist'],create_new=False,dbconn=dbconn)
 
 	albums = sqldb.get_albums_artists_appear_on([artist_id],dbconn=dbconn).get(artist_id) or []
 	ownalbums = sqldb.get_albums_of_artists([artist_id],dbconn=dbconn).get(artist_id) or []
@@ -552,7 +552,9 @@ def get_charts_albums(dbconn=None,resolve_ids=True,only_own_albums=False,**keys)
 		behead = 0
 
 	if 'artist' in keys:
-		artist = sqldb.get_artist(sqldb.get_artist_id(keys['artist']))
+		artist_id = sqldb.get_artist_id(keys['artist'],create_new=False,dbconn=dbconn)
+		if artist_id is None: return []
+		artist = sqldb.get_artist(artist_id,dbconn=dbconn)
 		result = sqldb.count_scrobbles_by_album_combined(since=since,to=to,artist=artist,associated=keys.get('associated',False),resolve_ids=resolve_ids,dbconn=dbconn)
 		if only_own_albums:
 			# TODO: this doesnt take associated into account and doesnt change ranks

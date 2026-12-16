@@ -1,3 +1,5 @@
+import pytest
+
 from maloja.database import sqldb
 
 
@@ -142,3 +144,33 @@ def test_parser_keeps_known_artists_whole(db):
 	# and an old name of a known artist counts too
 	db.edit_artist(sqldb.get_artist_id("Mumford & Sons"), "Mumford and Sons")
 	assert parse("Mumford & Sons") == ["Mumford & Sons"]
+
+
+def stored_artists():
+	# straight from the table, the lookups are cached
+	with sqldb.engine.connect() as conn:
+		return [row.name for row in conn.execute(sqldb.DB['artists'].select())]
+
+
+def view(monkeypatch, path):
+	from maloja import thirdparty
+	from maloja.server import webserver
+	from test_server import get
+	monkeypatch.setitem(thirdparty.services, "metadata", [])
+	status, _, body = get(webserver, path)
+	assert status == 200, body
+
+
+def test_a_page_about_an_unknown_artist_does_not_add_it(db, monkeypatch):
+	scrobble(1, ["Alpha"], "Song")
+	view(monkeypatch, "/charts_albums?artist=Ghost")
+	assert stored_artists() == ["Alpha"]
+
+
+@pytest.mark.parametrize("path", ["/charts_tracks?artist=Ghost", "/charts_tracks?artist=Ghost&associated=yes"])
+def test_a_page_about_an_unknown_artist_does_not_shift_album_credits(db, monkeypatch, path):
+	scrobble(1, ["Alpha"], "Song")
+	view(monkeypatch, path)
+	# the next new artist must not take an id the page looked up for Ghost
+	db.incoming_scrobble({"track_artists": ["Newcomer"], "track_title": "Debut", "album_title": "Record", "album_artists": ["Ghost"], "scrobble_time": 2}, fix=False)
+	assert sqldb.get_scrobble(timestamp=2)["track"]["album"]["artists"] == ["Ghost"]
