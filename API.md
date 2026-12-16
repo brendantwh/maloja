@@ -48,7 +48,47 @@ The user starts playing '(Fine Layers of) Slaysenflite', which is exactly 3:00 m
 <table>
 
 
-# API Documentation
+# API version 2
+
+The native API for apps, widgets and services is at `/apis/mlj_2`. Every endpoint, parameter and field is in the OpenAPI document at `/apis/mlj_2/openapi.json`. This section is the overview.
+
+## Responses
+
+Every response is JSON.
+
+- **Success:** `{"data": …}`. A list also has `"pagination"`.
+- **Error:** a 4xx or 5xx status and `{"error": {"type": …, "message": …, "details": …}}`. The `message` can be shown to people. `details` depends on the type.
+
+| Status | `type` | When |
+| --- | --- | --- |
+| 400 | `invalid_parameter` | A parameter is missing or has a bad value. `details` names it: `{"parameter": "per_page", "value": "abc"}`. |
+| 401 | `auth_required`, `invalid_key` | The request needs a key, or its key is unknown. |
+| 403 | `forbidden` | The key's scope doesn't allow this. |
+| 404 | `not_found` | The entity or endpoint doesn't exist. |
+| 405 | `method_not_allowed` | The endpoint exists, but not for this method. |
+| 409 | `ambiguous_entity`, `duplicate_timestamp`, `exists` | A title matches several entities (`details.candidates` lists them), a different scrobble has the timestamp, or the entity already exists. |
+| 503 | `not_ready` | The database is being upgraded. `Retry-After` says when to try again. |
+
+Like v1, new fields can be added at any time. Don't rely on a field being absent.
+
+## Keys and access
+
+- **Send a key** as `Authorization: Bearer <key>`. `?key=<key>` works too, for widgets that can't set headers, but it ends up in server and proxy logs.
+- **Keys** are made on the API Keys admin page. Each has a scope:
+  - `scrobble` (the default): it can submit scrobbles.
+  - `full`: it can also edit, merge and delete in the library.
+- **Reads** of listening data are public, unless the `api_reads_require_key` setting is on. Then any key opens them. The website stays public either way.
+- **The admin's browser session** counts as full access.
+- `GET /auth/check` tells an app whether its key works and what it may do.
+- **Other websites** can call the API from the browser: every response allows any origin (CORS), and preflight requests are answered.
+
+## The server
+
+`GET /info` gives the server's name and version, and the time zone day, week, month and year ranges are counted in. It also says whether reads need a key.
+
+# API version 1 (frozen)
+
+Version 1 gets bug fixes only. New apps should use [version 2](#api-version-2).
 
 The native Maloja API is reachable at `/apis/mlj_1`. Endpoints are listed on `/api_explorer`.
 
