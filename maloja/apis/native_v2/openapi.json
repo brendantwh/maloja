@@ -493,6 +493,167 @@
 						"$ref": "#/components/schemas/Track"
 					}
 				}
+			},
+			"Range": {
+				"type": "object",
+				"properties": {
+					"from": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "Unix seconds, null for all time"
+					},
+					"to": {
+						"type": [
+							"integer",
+							"null"
+						]
+					},
+					"label": {
+						"type": "string",
+						"description": "e.g. 'June 2024'"
+					},
+					"query": {
+						"type": "string",
+						"description": "The range as query parameters, e.g. 'in=2024/6'"
+					}
+				}
+			},
+			"ArtistChartEntry": {
+				"type": "object",
+				"properties": {
+					"rank": {
+						"type": "integer"
+					},
+					"scrobbles": {
+						"type": "integer"
+					},
+					"real_scrobbles": {
+						"type": "integer",
+						"description": "Without the scrobbles of the artists credited as them"
+					},
+					"artist": {
+						"$ref": "#/components/schemas/Artist"
+					},
+					"associated_artists": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ArtistRef"
+						}
+					}
+				}
+			},
+			"AlbumChartEntry": {
+				"type": "object",
+				"properties": {
+					"rank": {
+						"type": "integer"
+					},
+					"scrobbles": {
+						"type": "integer"
+					},
+					"album": {
+						"$ref": "#/components/schemas/Album"
+					}
+				}
+			},
+			"Wrapped": {
+				"type": "object",
+				"description": "One year of listening. The habit figures (months, clock, busiest_day, streak, top_hour …) are as the Wrapped page shows them.",
+				"properties": {
+					"year": {
+						"type": "integer"
+					},
+					"range": {
+						"$ref": "#/components/schemas/Range"
+					},
+					"in_progress": {
+						"type": "boolean"
+					},
+					"years": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						},
+						"description": "The years that have a Wrapped"
+					},
+					"totals": {
+						"type": "object",
+						"properties": {
+							"scrobbles": {
+								"type": "integer"
+							},
+							"artists": {
+								"type": "integer"
+							},
+							"tracks": {
+								"type": "integer"
+							},
+							"albums": {
+								"type": "integer"
+							}
+						}
+					},
+					"minutes": {
+						"type": [
+							"integer",
+							"null"
+						]
+					},
+					"top_artists": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ArtistChartEntry"
+						}
+					},
+					"top_tracks": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/TrackChartEntry"
+						}
+					},
+					"top_albums": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/AlbumChartEntry"
+						}
+					},
+					"top_artist_track": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/TrackChartEntry"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"discoveries": {
+						"type": "object",
+						"properties": {
+							"artists": {
+								"type": "integer"
+							},
+							"tracks": {
+								"type": "integer"
+							},
+							"top_artists": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/ArtistChartEntry"
+								}
+							}
+						}
+					},
+					"previous": {
+						"type": [
+							"object",
+							"null"
+						],
+						"description": "Last year, for comparison"
+					}
+				}
 			}
 		},
 		"parameters": {
@@ -641,6 +802,64 @@
 				"description": "The id",
 				"schema": {
 					"type": "integer"
+				}
+			},
+			"step": {
+				"name": "step",
+				"in": "query",
+				"required": false,
+				"description": "The length of each step",
+				"schema": {
+					"type": "string",
+					"enum": [
+						"day",
+						"week",
+						"month",
+						"year"
+					],
+					"default": "month"
+				}
+			},
+			"step_size": {
+				"name": "step_size",
+				"in": "query",
+				"required": false,
+				"description": "How many days, weeks, months or years a step has",
+				"schema": {
+					"type": "integer",
+					"minimum": 1,
+					"default": 1
+				}
+			},
+			"trail": {
+				"name": "trail",
+				"in": "query",
+				"required": false,
+				"description": "How many steps up to each one are counted together",
+				"schema": {
+					"type": "integer",
+					"minimum": 1,
+					"default": 1
+				}
+			},
+			"cumulative": {
+				"name": "cumulative",
+				"in": "query",
+				"required": false,
+				"description": "Count everything up to each step",
+				"schema": {
+					"type": "boolean",
+					"default": false
+				}
+			},
+			"separate": {
+				"name": "separate",
+				"in": "query",
+				"required": false,
+				"description": "Count each artist on their own, instead of adding the artists credited as them",
+				"schema": {
+					"type": "boolean",
+					"default": false
 				}
 			}
 		}
@@ -1516,6 +1735,801 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/charts/artists": {
+			"get": {
+				"summary": "The artist chart of a time range",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/separate"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The artist chart of a time range",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/ArtistChartEntry"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/charts/tracks": {
+			"get": {
+				"summary": "The track chart of a time range, optionally of an artist or album",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/album_id"
+					},
+					{
+						"$ref": "#/components/parameters/album"
+					},
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The track chart of a time range, optionally of an artist or album",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/TrackChartEntry"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/charts/albums": {
+			"get": {
+				"summary": "The album chart of a time range, optionally of an artist",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The album chart of a time range, optionally of an artist",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/AlbumChartEntry"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/top/artists": {
+			"get": {
+				"summary": "The No. 1 artists of each step",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/step"
+					},
+					{
+						"$ref": "#/components/parameters/step_size"
+					},
+					{
+						"$ref": "#/components/parameters/trail"
+					},
+					{
+						"$ref": "#/components/parameters/cumulative"
+					},
+					{
+						"$ref": "#/components/parameters/separate"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The No. 1 artists of each step",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"range": {
+													"$ref": "#/components/schemas/Range"
+												},
+												"top": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/ArtistChartEntry"
+													},
+													"description": "Usually one, more when they tie"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/top/tracks": {
+			"get": {
+				"summary": "The No. 1 tracks of each step",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/step"
+					},
+					{
+						"$ref": "#/components/parameters/step_size"
+					},
+					{
+						"$ref": "#/components/parameters/trail"
+					},
+					{
+						"$ref": "#/components/parameters/cumulative"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The No. 1 tracks of each step",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"range": {
+													"$ref": "#/components/schemas/Range"
+												},
+												"top": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/TrackChartEntry"
+													},
+													"description": "Usually one, more when they tie"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/top/albums": {
+			"get": {
+				"summary": "The No. 1 albums of each step",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/step"
+					},
+					{
+						"$ref": "#/components/parameters/step_size"
+					},
+					{
+						"$ref": "#/components/parameters/trail"
+					},
+					{
+						"$ref": "#/components/parameters/cumulative"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The No. 1 albums of each step",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"range": {
+													"$ref": "#/components/schemas/Range"
+												},
+												"top": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/AlbumChartEntry"
+													},
+													"description": "Usually one, more when they tie"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/pulse": {
+			"get": {
+				"summary": "Scrobbles in each step",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/track_id"
+					},
+					{
+						"$ref": "#/components/parameters/album_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/title"
+					},
+					{
+						"$ref": "#/components/parameters/album"
+					},
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/step"
+					},
+					{
+						"$ref": "#/components/parameters/step_size"
+					},
+					{
+						"$ref": "#/components/parameters/trail"
+					},
+					{
+						"$ref": "#/components/parameters/cumulative"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Scrobbles in each step",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"range": {
+													"$ref": "#/components/schemas/Range"
+												},
+												"scrobbles": {
+													"type": "integer"
+												},
+												"real_scrobbles": {
+													"type": "integer",
+													"description": "With associated=true, the scrobbles of the artist alone"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/performance": {
+			"get": {
+				"summary": "The rank of an artist, track or album in each step",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/track_id"
+					},
+					{
+						"$ref": "#/components/parameters/album_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/title"
+					},
+					{
+						"$ref": "#/components/parameters/album"
+					},
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/step"
+					},
+					{
+						"$ref": "#/components/parameters/step_size"
+					},
+					{
+						"$ref": "#/components/parameters/trail"
+					},
+					{
+						"$ref": "#/components/parameters/cumulative"
+					},
+					{
+						"$ref": "#/components/parameters/separate"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The rank of an artist, track or album in each step",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"range": {
+													"$ref": "#/components/schemas/Range"
+												},
+												"rank": {
+													"type": [
+														"integer",
+														"null"
+													],
+													"description": "null when it wasn't in the chart"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"description": "Needs an artist, a track or an album."
+			}
+		},
+		"/summary": {
+			"get": {
+				"summary": "A time range in short",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A time range in short",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"range": {
+													"$ref": "#/components/schemas/Range"
+												},
+												"scrobbles": {
+													"type": "integer"
+												},
+												"top_artist": {
+													"oneOf": [
+														{
+															"$ref": "#/components/schemas/ArtistChartEntry"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"top_track": {
+													"oneOf": [
+														{
+															"$ref": "#/components/schemas/TrackChartEntry"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"top_album": {
+													"oneOf": [
+														{
+															"$ref": "#/components/schemas/AlbumChartEntry"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"latest": {
+													"oneOf": [
+														{
+															"$ref": "#/components/schemas/Scrobble"
+														},
+														{
+															"type": "null"
+														}
+													]
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/wrapped": {
+			"get": {
+				"summary": "The latest Wrapped whose period is over",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "The latest Wrapped whose period is over",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Wrapped"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/wrapped/{year}": {
+			"parameters": [
+				{
+					"name": "year",
+					"in": "path",
+					"required": true,
+					"schema": {
+						"type": "integer"
+					}
+				}
+			],
+			"get": {
+				"summary": "The Wrapped of a year",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "The Wrapped of a year",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Wrapped"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/search": {
+			"get": {
+				"summary": "Artists, tracks and albums whose names contain the query, best matches first",
+				"parameters": [
+					{
+						"name": "q",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "type",
+						"in": "query",
+						"description": "Only these kinds, repeatable",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"artists",
+									"tracks",
+									"albums"
+								]
+							}
+						},
+						"explode": true
+					},
+					{
+						"name": "limit",
+						"in": "query",
+						"required": false,
+						"description": "Results of each kind",
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 50,
+							"default": 10
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Artists, tracks and albums whose names contain the query, best matches first",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"artists": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/Artist"
+													}
+												},
+												"tracks": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/Track"
+													}
+												},
+												"albums": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/Album"
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
 						"$ref": "#/components/responses/Error"
 					}
 				}

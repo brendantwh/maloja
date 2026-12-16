@@ -268,3 +268,67 @@ def test_tracks_count_in_the_time_range(lib):
 def test_an_album_lists_its_tracks_as_a_chart(lib):
 	_, _, body = lib("GET", f"/albums/{ids()['chambre_album']}/tracks")
 	assert [(e["rank"], e["track"]["title"], e["scrobbles"]) for e in body["data"]] == [(1, "Chambre Claire", 3)]
+
+
+### charts and stats
+
+def test_charts_rank_entities_with_their_ids(lib):
+	status, _, body = lib("GET", "/charts/tracks", query={"in": "2024"})
+	assert status == 200, body
+	rows = {(e["track"]["title"], e["track"]["artists"][0]["name"]): (e["rank"], e["scrobbles"]) for e in body["data"]}
+	# two tracks tie at No. 1
+	assert rows == {("Chambre Claire", "Ines Morel"): (1, 2), ("Minuit", "Ines Morel"): (1, 2), ("Minuit", "Other Artist"): (3, 1), ("Undertow", "Marrow"): (3, 1)}
+	chambre = next(e for e in body["data"] if e["track"]["title"] == "Chambre Claire")
+	assert chambre["track"]["id"] == sqldb.get_track_id(CHAMBRE, create_new=False)
+
+
+def test_charts_of_an_artist_by_name(lib):
+	_, _, body = lib("GET", "/charts/tracks", query={"artist": "Ines Morel"})
+	assert [e["track"]["title"] for e in body["data"]] == ["Chambre Claire", "Minuit"]
+
+
+def test_pulse_counts_each_step(lib):
+	status, _, body = lib("GET", "/pulse", query={"from": "2023", "to": "2024", "step": "year", "artist": "Ines Morel"})
+	assert status == 200, body
+	assert [(r["range"]["label"], r["scrobbles"]) for r in body["data"]] == [("2023", 1), ("2024", 4)]
+
+
+def test_top_lists_every_no_1(lib):
+	_, _, body = lib("GET", "/top/artists", query={"in": "2024", "step": "year"})
+	assert [[e["artist"]["name"] for e in r["top"]] for r in body["data"]] == [["Ines Morel"]]
+
+
+def test_performance_needs_an_entity(lib):
+	status, _, body = lib("GET", "/performance")
+	assert status == 400, body
+
+
+def test_steps_need_a_period_not_exact_times(lib):
+	status, _, body = lib("GET", "/pulse", query={"since": T})
+	assert status == 400
+	assert body["error"]["details"]["parameter"] == "since"
+
+
+def test_summary_names_the_no_1s_and_the_latest(lib):
+	_, _, body = lib("GET", "/summary", query={"in": "2024"})
+	data = body["data"]
+	assert data["scrobbles"] == 6
+	assert data["top_artist"]["artist"]["name"] == "Ines Morel"
+	assert data["latest"]["time"] == T + 300
+
+
+def test_search_finds_entities(lib):
+	status, _, body = lib("GET", "/search", query={"q": "minu", "type": "tracks"})
+	assert status == 200, body
+	assert list(body["data"]) == ["tracks"]
+	assert sorted(t["artists"][0]["name"] for t in body["data"]["tracks"]) == ["Ines Morel", "Other Artist"]
+
+
+def test_wrapped_comes_with_entity_objects(lib):
+	status, _, body = lib("GET", "/wrapped/2024")
+	assert status == 200, body
+	data = body["data"]
+	assert data["year"] == 2024
+	assert data["top_artists"][0]["artist"] == {**data["top_artists"][0]["artist"], "name": "Ines Morel", "id": sqldb.get_artist_id("Ines Morel", create_new=False)}
+	assert data["range"]["query"]
+	assert lib("GET", "/wrapped/1999")[0] == 404
