@@ -1376,6 +1376,65 @@
 						"$ref": "#/components/responses/Error"
 					}
 				}
+			},
+			"patch": {
+				"summary": "Rename the artist (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Artist"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"name"
+								],
+								"properties": {
+									"name": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"description": "409 when another one already has the name; merge them instead."
 			}
 		},
 		"/tracks/{id}": {
@@ -1407,6 +1466,65 @@
 						"$ref": "#/components/responses/Error"
 					}
 				}
+			},
+			"patch": {
+				"summary": "Rename the track (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Track"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"title"
+								],
+								"properties": {
+									"title": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"description": "409 when another one already has the name; merge them instead."
 			}
 		},
 		"/albums/{id}": {
@@ -1438,6 +1556,65 @@
 						"$ref": "#/components/responses/Error"
 					}
 				}
+			},
+			"patch": {
+				"summary": "Rename the album (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Album"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"title"
+								],
+								"properties": {
+									"title": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"description": "409 when another one already has the name; merge them instead."
 			}
 		},
 		"/artists/lookup": {
@@ -2531,6 +2708,655 @@
 					},
 					"400": {
 						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/artists/{id}/merge": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"post": {
+				"summary": "Merge other artists into this one (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Artist"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"source_ids"
+								],
+								"properties": {
+									"source_ids": {
+										"type": "array",
+										"items": {
+											"type": "integer"
+										},
+										"minItems": 1,
+										"description": "They go into the one in the path"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/artists/{id}/image": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"put": {
+				"summary": "Set the artist's image (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"image_url": {
+													"type": "string"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"b64"
+								],
+								"properties": {
+									"b64": {
+										"type": "string",
+										"description": "A data URL: data:image/png;base64,…"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/tracks/{id}/merge": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"post": {
+				"summary": "Merge other tracks into this one (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Track"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"source_ids"
+								],
+								"properties": {
+									"source_ids": {
+										"type": "array",
+										"items": {
+											"type": "integer"
+										},
+										"minItems": 1,
+										"description": "They go into the one in the path"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/tracks/{id}/image": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"put": {
+				"summary": "Set the track's image (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"image_url": {
+													"type": "string"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"b64"
+								],
+								"properties": {
+									"b64": {
+										"type": "string",
+										"description": "A data URL: data:image/png;base64,…"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/albums/{id}/merge": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"post": {
+				"summary": "Merge other albums into this one (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Album"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"source_ids"
+								],
+								"properties": {
+									"source_ids": {
+										"type": "array",
+										"items": {
+											"type": "integer"
+										},
+										"minItems": 1,
+										"description": "They go into the one in the path"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/albums/{id}/image": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"put": {
+				"summary": "Set the album's image (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"image_url": {
+													"type": "string"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"b64"
+								],
+								"properties": {
+									"b64": {
+										"type": "string",
+										"description": "A data URL: data:image/png;base64,…"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/tracks/{id}/artists/{artist_id}": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				},
+				{
+					"name": "artist_id",
+					"in": "path",
+					"required": true,
+					"schema": {
+						"type": "integer"
+					}
+				}
+			],
+			"post": {
+				"summary": "Add an artist to the track (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Track"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			},
+			"delete": {
+				"summary": "Take an artist off the track (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Track"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/albums/{id}/artists/{artist_id}": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				},
+				{
+					"name": "artist_id",
+					"in": "path",
+					"required": true,
+					"schema": {
+						"type": "integer"
+					}
+				}
+			],
+			"post": {
+				"summary": "Add an artist to the album (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Album"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			},
+			"delete": {
+				"summary": "Take an artist off the album (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Album"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/tracks/{id}/album": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"put": {
+				"summary": "Put the track on an album, or take it off its album (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The entity as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Track"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"album_id"
+								],
+								"properties": {
+									"album_id": {
+										"type": [
+											"integer",
+											"null"
+										],
+										"description": "null takes it off its album"
+									}
+								}
+							}
+						}
 					}
 				}
 			}

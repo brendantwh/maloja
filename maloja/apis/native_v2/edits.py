@@ -1,0 +1,159 @@
+# changes to the library, for keys with full access: renames, merges, artists and albums of tracks, images
+
+import base64
+import binascii
+import re
+
+from ... import database, images
+from ...malojauri import InvalidParameter
+from . import _params as params
+from . import _serialize as ser
+from ._core import route
+
+
+def name_in(data, field):
+	value = data.get(field)
+	if not isinstance(value, str) or not value.strip():
+		raise InvalidParameter(field, value)
+	return value.strip()
+
+
+def ids_in(data, field, target, lookup):
+	value = data.get(field)
+	if not isinstance(value, list) or not value or not all(isinstance(i, int) and not isinstance(i, bool) for i in value):
+		raise InvalidParameter(field, value)
+	if target in value:
+		raise InvalidParameter(field, f"{value} (can't merge {target} into itself)")
+	for id in value:
+		lookup(id)
+	return value
+
+
+### renames
+
+@route("PATCH", "/artists/{id}", scope="full")
+def rename_artist(id):
+	params.artist_name(id)
+	name = name_in(params.body(), "name")
+	database.edit_artist(id, name)
+	return ser.artist(params.artist_name(id), id)
+
+
+@route("PATCH", "/tracks/{id}", scope="full")
+def rename_track(id):
+	params.track_by_id(id)
+	database.edit_track(id, {"title": name_in(params.body(), "title")})
+	return ser.track(params.track_by_id(id), id)
+
+
+@route("PATCH", "/albums/{id}", scope="full")
+def rename_album(id):
+	params.album_by_id(id)
+	database.edit_album(id, {"albumtitle": name_in(params.body(), "title")})
+	return ser.album(params.album_by_id(id), id)
+
+
+### merges: the sources go into the one in the path
+
+@route("POST", "/artists/{id}/merge", scope="full")
+def merge_artists(id):
+	params.artist_name(id)
+	database.merge_artists(id, ids_in(params.body(), "source_ids", id, params.artist_name))
+	return ser.artist(params.artist_name(id), id)
+
+
+@route("POST", "/tracks/{id}/merge", scope="full")
+def merge_tracks(id):
+	params.track_by_id(id)
+	database.merge_tracks(id, ids_in(params.body(), "source_ids", id, params.track_by_id))
+	return ser.track(params.track_by_id(id), id)
+
+
+@route("POST", "/albums/{id}/merge", scope="full")
+def merge_albums(id):
+	params.album_by_id(id)
+	database.merge_albums(id, ids_in(params.body(), "source_ids", id, params.album_by_id))
+	return ser.album(params.album_by_id(id), id)
+
+
+### who a track or album is by, and a track's album
+
+def track_artist(id, artist_id, remove):
+	params.track_by_id(id)
+	params.artist_name(artist_id)
+	database.associate_tracks_to_artist(artist_id, [id], remove=remove)
+	return ser.track(params.track_by_id(id), id)
+
+
+@route("POST", "/tracks/{id}/artists/{artist_id}", scope="full")
+def add_track_artist(id, artist_id):
+	return track_artist(id, artist_id, remove=False)
+
+
+@route("DELETE", "/tracks/{id}/artists/{artist_id}", scope="full")
+def remove_track_artist(id, artist_id):
+	return track_artist(id, artist_id, remove=True)
+
+
+def album_artist(id, artist_id, remove):
+	params.album_by_id(id)
+	params.artist_name(artist_id)
+	database.associate_albums_to_artist(artist_id, [id], remove=remove)
+	return ser.album(params.album_by_id(id), id)
+
+
+@route("POST", "/albums/{id}/artists/{artist_id}", scope="full")
+def add_album_artist(id, artist_id):
+	return album_artist(id, artist_id, remove=False)
+
+
+@route("DELETE", "/albums/{id}/artists/{artist_id}", scope="full")
+def remove_album_artist(id, artist_id):
+	return album_artist(id, artist_id, remove=True)
+
+
+@route("PUT", "/tracks/{id}/album", scope="full")
+def set_track_album(id):
+	params.track_by_id(id)
+	data = params.body()
+	if "album_id" not in data:
+		raise InvalidParameter("album_id", None)
+	album_id = data["album_id"]
+	if album_id is not None:
+		if not isinstance(album_id, int) or isinstance(album_id, bool):
+			raise InvalidParameter("album_id", album_id)
+		params.album_by_id(album_id)
+	# no album takes the track off its album
+	database.associate_tracks_to_album(album_id, [id])
+	return ser.track(params.track_by_id(id), id)
+
+
+### images
+
+def image_in(data):
+	value = data.get("b64")
+	match = re.fullmatch(r"data:image/(\w+);base64,(.+)", value) if isinstance(value, str) else None
+	try:
+		if not match: raise ValueError
+		base64.b64decode(match[2], validate=True)
+	except (ValueError, binascii.Error):
+		raise InvalidParameter("b64", (value[:40] + "…") if isinstance(value, str) else value)
+	return value
+
+
+@route("PUT", "/artists/{id}/image", scope="full")
+def set_artist_image(id):
+	name = params.artist_name(id)
+	return {"image_url": images.set_image(image_in(params.body()), artist=name)}
+
+
+@route("PUT", "/tracks/{id}/image", scope="full")
+def set_track_image(id):
+	track = params.track_by_id(id)
+	return {"image_url": images.set_image(image_in(params.body()), artists=track["artists"], title=track["title"])}
+
+
+@route("PUT", "/albums/{id}/image", scope="full")
+def set_album_image(id):
+	album = params.album_by_id(id)
+	return {"image_url": images.set_image(image_in(params.body()), artists=album["artists"] or [], albumtitle=album["albumtitle"])}
