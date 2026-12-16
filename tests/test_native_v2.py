@@ -12,8 +12,11 @@ SCROBBLE = {"Authorization": "Bearer testkey"}
 
 
 @pytest.fixture
-def v2(api):
+def v2(api, monkeypatch):
+	from maloja import images
 	from maloja.apis import apikeystore
+	# every entity in a response has an image url, which queues a lookup on the network in the background
+	monkeypatch.setattr(images, "queue_resolve", lambda **ids: None)
 	apikeystore.keys["fullclient"] = "fullkey"
 	apikeystore.scopes["fullclient"] = "full"
 
@@ -332,3 +335,71 @@ def test_wrapped_comes_with_entity_objects(lib):
 	assert data["top_artists"][0]["artist"] == {**data["top_artists"][0]["artist"], "name": "Ines Morel", "id": sqldb.get_artist_id("Ines Morel", create_new=False)}
 	assert data["range"]["query"]
 	assert lib("GET", "/wrapped/1999")[0] == 404
+
+
+### changing the library
+
+def entity_ids():
+	return {
+		"ines": sqldb.get_artist_id("Ines Morel", create_new=False),
+		"other": sqldb.get_artist_id("Other Artist", create_new=False),
+		"minuit_ines": sqldb.get_track_id(MINUIT_INES, create_new=False),
+		"minuit_other": sqldb.get_track_id(MINUIT_OTHER, create_new=False),
+		"undertow": sqldb.get_track_id(UNDERTOW, create_new=False),
+		"chambre_album": sqldb.get_album_id(CHAMBRE["album"], create_new=False),
+	}
+
+
+@pytest.mark.parametrize("headers, status", [(None, 401), (SCROBBLE, 403), (FULL, 200)], ids=["no-key", "scrobble-key", "full-key"])
+def test_merging_needs_full_access(lib, headers, status):
+	i = entity_ids()
+	got, _, body = lib("POST", f"/tracks/{i['minuit_ines']}/merge", json_body={"source_ids": [i["minuit_other"]]}, headers=headers)
+	assert got == status, body
+	# Other Artist's scrobble of Minuit moves to Ines Morel's
+	merged = sqldb.get_scrobble(timestamp=T + 240)["track"]["artists"] == ["Ines Morel"]
+	assert merged == (status == 200)
+
+
+def test_merging_into_itself_is_a_400(lib):
+	i = entity_ids()
+	status, _, body = lib("POST", f"/tracks/{i['undertow']}/merge", json_body={"source_ids": [i["undertow"]]}, headers=FULL)
+	assert status == 400, body
+
+
+def test_renaming(lib):
+	i = entity_ids()
+	status, _, body = lib("PATCH", f"/artists/{i['other']}", json_body={"name": "Someone New"}, headers=FULL)
+	assert status == 200, body
+	assert body["data"] == {**body["data"], "id": i["other"], "name": "Someone New"}
+	assert "Someone New" in sqldb.get_artists()
+	# onto a name that's taken
+	status, _, body = lib("PATCH", f"/artists/{i['other']}", json_body={"name": "Ines Morel"}, headers=FULL)
+	assert status == 409, body
+	assert body["error"]["type"] == "exists"
+
+
+def test_adding_and_removing_a_track_artist(lib):
+	i = entity_ids()
+	_, _, body = lib("POST", f"/tracks/{i['undertow']}/artists/{i['ines']}", headers=FULL)
+	assert [a["name"] for a in body["data"]["artists"]] == ["Marrow", "Tide", "Ines Morel"]
+	_, _, body = lib("DELETE", f"/tracks/{i['undertow']}/artists/{i['ines']}", headers=FULL)
+	assert [a["name"] for a in body["data"]["artists"]] == ["Marrow", "Tide"]
+
+
+def test_moving_a_track_to_an_album_and_off_it(lib):
+	i = entity_ids()
+	_, _, body = lib("PUT", f"/tracks/{i['minuit_ines']}/album", json_body={"album_id": i["chambre_album"]}, headers=FULL)
+	assert body["data"]["album"]["id"] == i["chambre_album"]
+	_, _, body = lib("PUT", f"/tracks/{i['minuit_ines']}/album", json_body={"album_id": None}, headers=FULL)
+	assert body["data"]["album"] is None
+
+
+PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+
+@pytest.mark.parametrize("b64, status", [(PNG, 200), ("data:image/png;base64,not*base64", 400), ("just text", 400)])
+def test_setting_an_image(lib, b64, status):
+	got, _, body = lib("PUT", f"/artists/{entity_ids()['ines']}/image", json_body={"b64": b64}, headers=FULL)
+	assert got == status, body
+	if status == 200:
+		assert body["data"]["image_url"].startswith("/images/")

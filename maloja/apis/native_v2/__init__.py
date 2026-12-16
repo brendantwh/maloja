@@ -4,7 +4,7 @@
 from ._core import build_app, ROUTES
 
 # importing the modules registers their routes
-from . import server, scrobbles, library, charts, search
+from . import server, scrobbles, library, charts, search, edits
 
 PREFIX = "/apis/mlj_2/"
 

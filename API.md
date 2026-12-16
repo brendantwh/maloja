@@ -163,6 +163,22 @@ An artist also has `associated` (the artists credited as them) and `credited_as`
 
 Steps split a time range (`in`, `from`, `to`): `step` is `day`, `week`, `month` (the default) or `year`, `step_size` makes each step several units long, `trail` counts several steps together and `cumulative=true` counts everything up to each step. Artist charts count the artists credited as an artist into them; `separate=true` counts everyone on their own.
 
+## Changing the library
+
+These need a key with full access, or the admin's browser session. Each answers with the entity as it is afterwards.
+
+| Request | Body | Does |
+| --- | --- | --- |
+| `PATCH /artists/{id}` | `{"name": …}` | Rename. 409 `exists` when another artist has the name: merge them instead. |
+| `PATCH /tracks/{id}`, `/albums/{id}` | `{"title": …}` | Rename |
+| `POST /artists/{id}/merge`, `/tracks/{id}/merge`, `/albums/{id}/merge` | `{"source_ids": [3, 4]}` | Merge the sources into the one in the path |
+| `POST` or `DELETE /tracks/{id}/artists/{artist_id}` | | Add an artist to a track, or take them off |
+| `POST` or `DELETE /albums/{id}/artists/{artist_id}` | | The same for albums |
+| `PUT /tracks/{id}/album` | `{"album_id": 7}` or `{"album_id": null}` | Put a track on an album, or take it off its album |
+| `PUT /artists/{id}/image`, `/tracks/{id}/image`, `/albums/{id}/image` | `{"b64": "data:image/png;base64,…"}` | Set the image |
+
+Renames and merges teach Maloja the old names (the `learn_aliases` setting), so later scrobbles with them go to the right place.
+
 # API version 1 (frozen)
 
 Version 1 gets bug fixes only. New apps should use [version 2](#api-version-2).
