@@ -67,6 +67,28 @@ from .. import upgrade
 upgrade.upgrade_apikeys()
 
 
+def key_from_request(request):
+	"""The api key a request carries: an Authorization header (Bearer or Token) or a key in the query"""
+	scheme, _, token = (request.get_header("Authorization") or "").partition(" ")
+	if scheme.lower() in ("bearer","token") and token.strip():
+		return token.strip()
+	return request.query.get("key") or request.query.get("apikey")
+
+
+def client_from_request(request):
+	"""The client whose key the request carries, or None"""
+	key = key_from_request(request)
+	return (apikeystore.check_and_identify_key(key) or None) if key else None
+
+
+def reads_allowed(request):
+	"""Whether a request may read listening data: always, unless the setting asks for a key (or the admin's login)"""
+	from ..pkg_global.conf import malojaconfig, auth
+	if not malojaconfig["API_READS_REQUIRE_KEY"]:
+		return True
+	return client_from_request(request) is not None or bool(auth.check_request(request))
+
+
 # skip regular authentication if api key is present in request
 # an api key now ONLY permits scrobbling tracks, no other admin tasks
 def api_key_correct(request,args,kwargs):

@@ -27,6 +27,7 @@ Settings File			| Environment Variable			| Type			| Description
 **Network**
 `host`	| `MALOJA_HOST`  | String | Host for your server, e.g. '*' for dual stack, '::' for IPv6 or '0.0.0.0' for IPv4
 `port`	| `MALOJA_PORT`  | Integer | Port
+`api_reads_require_key`	| `MALOJA_API_READS_REQUIRE_KEY`  | Boolean | Only answer API requests for your listening data (scrobbles, charts, stats) when they carry one of your API keys. The website stays public either way.
 **Technical**
 `cache_expire_positive`	| `MALOJA_CACHE_EXPIRE_POSITIVE`  | Integer | Days until images are refetched
 `cache_expire_negative`	| `MALOJA_CACHE_EXPIRE_NEGATIVE`  | Integer | Days until failed image fetches are reattempted

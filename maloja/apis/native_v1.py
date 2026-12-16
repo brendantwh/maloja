@@ -2,7 +2,7 @@ import os
 import math
 import traceback
 
-from bottle import response, static_file, FormsDict, HTTPResponse
+from bottle import request, response, static_file, FormsDict, HTTPResponse
 
 from inspect import signature
 
@@ -22,7 +22,7 @@ from ..pkg_global.conf import malojaconfig, data_dir, auth
 from ..__pkginfo__ import VERSION
 from ..malojauri import uri_to_internal, compose_querystring, internal_to_uri, create_uri, InvalidParameter
 from .. import images
-from ._apikeys import apikeystore, api_key_correct, SCOPES
+from ._apikeys import apikeystore, api_key_correct, reads_allowed, SCOPES
 
 
 
@@ -37,6 +37,9 @@ from ._apikeys import apikeystore, api_key_correct, SCOPES
 
 api = API(delay=True)
 api.__apipath__ = "mlj_1"
+
+
+class ReadsNeedKey(Exception): pass
 
 
 
@@ -174,6 +177,14 @@ errors = {
 			'desc':"The provided base 64 string is not valid."
 		}
 	}),
+	ReadsNeedKey: lambda e: (401,{
+		"status":"failure",
+		"error":{
+			'type':'authentication_required',
+			'value':None,
+			'desc':"This server only answers requests with an API key."
+		}
+	}),
 	# for http errors, use their status code
 	Exception: lambda e: (getattr(e,'status_code',500),{
 		"status":"failure",
@@ -204,6 +215,22 @@ def catch_exceptions(func):
 	protector.__annotations__ = func.__annotations__
 	protector.__name__ = f"EXCPR_{func.__name__}"
 	return protector
+
+
+# decorator for endpoints that read listening data: with api_reads_require_key on,
+# they need an api key (Authorization header or key in the query) or the admin's login
+def reads_need_key(func):
+	def wrapper(*args,**kwargs):
+		if not reads_allowed(request):
+			raise ReadsNeedKey()
+		kwargs.pop("key",None)
+		kwargs.pop("apikey",None)
+		return func(*args,**kwargs)
+
+	wrapper.__doc__ = func.__doc__
+	wrapper.__annotations__ = func.__annotations__
+	wrapper.__name__ = f"RDKEY_{func.__name__}"
+	return wrapper
 
 
 # decorator to expand the docstring with common arguments for the API explorer. DOESNT WRAP
@@ -359,6 +386,7 @@ def server_info():
 
 @api.get("summary")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
 @convert_kwargs
 def get_summary(k_filter, k_limit, k_delimit, k_amount, k_special=None):
@@ -416,6 +444,7 @@ def get_summary(k_filter, k_limit, k_delimit, k_amount, k_special=None):
 
 @api.get("scrobbles")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
 @convert_kwargs
 @add_pagination("scrobbles",filterkeys=True,limitkeys=True)
@@ -442,6 +471,7 @@ def get_scrobbles_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("numscrobbles")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
 @convert_kwargs
 def get_scrobbles_num_external(k_filter, k_limit, k_delimit, k_amount):
@@ -462,6 +492,7 @@ def get_scrobbles_num_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("tracks")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True)
 @convert_kwargs
 def get_tracks_external(k_filter, k_limit, k_delimit, k_amount):
@@ -482,6 +513,7 @@ def get_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("artists")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring()
 @convert_kwargs
 def get_artists_external(k_filter, k_limit, k_delimit, k_amount):
@@ -500,6 +532,7 @@ def get_artists_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("albums")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True)
 @convert_kwargs
 def get_albums_external(k_filter, k_limit, k_delimit, k_amount):
@@ -519,6 +552,7 @@ def get_albums_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("charts/artists")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(limitkeys=True,amountkeys=True)
 @convert_kwargs
 @add_pagination("charts/artists",limitkeys=True)
@@ -539,6 +573,7 @@ def get_charts_artists_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("charts/tracks")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
 @convert_kwargs
 @add_pagination("charts/tracks",filterkeys=True,limitkeys=True)
@@ -559,6 +594,7 @@ def get_charts_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("charts/albums")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
 @convert_kwargs
 @add_pagination("charts/albums",filterkeys=True,limitkeys=True)
@@ -579,6 +615,7 @@ def get_charts_albums_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("pulse")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,delimitkeys=True,amountkeys=True)
 @convert_kwargs
 def get_pulse_external(k_filter, k_limit, k_delimit, k_amount):
@@ -598,6 +635,7 @@ def get_pulse_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("performance")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,delimitkeys=True,amountkeys=True)
 @convert_kwargs
 def get_performance_external(k_filter, k_limit, k_delimit, k_amount):
@@ -619,6 +657,7 @@ def get_performance_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("top/artists")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(limitkeys=True,delimitkeys=True)
 @convert_kwargs
 def get_top_artists_external(k_filter, k_limit, k_delimit, k_amount):
@@ -638,6 +677,7 @@ def get_top_artists_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("top/tracks")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(limitkeys=True,delimitkeys=True)
 @convert_kwargs
 def get_top_tracks_external(k_filter, k_limit, k_delimit, k_amount):
@@ -658,6 +698,7 @@ def get_top_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("top/albums")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(limitkeys=True,delimitkeys=True)
 @convert_kwargs
 def get_top_albums_external(k_filter, k_limit, k_delimit, k_amount):
@@ -678,6 +719,7 @@ def get_top_albums_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("artistinfo")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True)
 @convert_kwargs
 def artist_info_external(k_filter, k_limit, k_delimit, k_amount):
@@ -694,6 +736,7 @@ def artist_info_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("trackinfo")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True)
 @convert_kwargs
 def track_info_external(k_filter, k_limit, k_delimit, k_amount):
@@ -708,6 +751,7 @@ def track_info_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("albuminfo")
 @catch_exceptions
+@reads_need_key
 @add_common_args_to_docstring(filterkeys=True)
 @convert_kwargs
 def album_info_external(k_filter, k_limit, k_delimit, k_amount):
@@ -722,6 +766,7 @@ def album_info_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("wrapped")
 @catch_exceptions
+@reads_need_key
 def get_wrapped_external(year=None):
 	"""Returns a summary of one year of listening
 
