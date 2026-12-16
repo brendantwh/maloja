@@ -162,6 +162,7 @@ malojaconfig = Configuration(
 		"Network":{
 			"host":(tp.String(),												"Host",							"*",					"Host for your server, e.g. '*' for dual stack, '::' for IPv6 or '0.0.0.0' for IPv4"),
 			"port":(tp.Integer(),												"Port",							42010),
+			"api_reads_require_key":(tp.Boolean(),								"API Reads Need a Key",			False,					"Only answer API requests for your listening data (scrobbles, charts, stats) when they carry one of your API keys. The website stays public either way."),
 		},
 		"Technical":{
 			"cache_expire_positive":(tp.Integer(),								"Image Cache Expiration", 				60,		"Days until images are refetched"),
