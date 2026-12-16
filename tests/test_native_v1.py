@@ -74,3 +74,9 @@ def test_albums_of_an_artist_are_a_list(lib):
 def test_albums_of_an_unknown_artist_are_not_found(lib):
 	status, body = lib("albums", ("artist", "Nobody"))
 	assert status == 404, body
+
+
+def test_track_counts_follow_the_time_range(lib):
+	status, body = lib("tracks", ("artist", "Ines Morel"), ("in", "2023"))
+	assert status == 200, body
+	assert {t["title"]: t["scrobbles"] for t in body["list"]} == {"Chambre Claire": 1, "Minuit": 0}

@@ -446,16 +446,16 @@ def get_scrobbles_num_external(k_filter, k_limit, k_delimit, k_amount):
 
 @api.get("tracks")
 @catch_exceptions
-@add_common_args_to_docstring(filterkeys=True)
+@add_common_args_to_docstring(filterkeys=True,limitkeys=True)
 @convert_kwargs
 def get_tracks_external(k_filter, k_limit, k_delimit, k_amount):
-	"""Returns all tracks (optionally of an artist or on an album).
+	"""Returns all tracks (optionally of an artist or on an album), with their scrobbles in the time range.
 
 	:return: list (List)
 	:rtype: Dictionary
 	"""
 
-	ckeys = {**k_filter}
+	ckeys = {**k_filter, **k_limit}
 	result = database.get_tracks(**ckeys)
 
 	return {
