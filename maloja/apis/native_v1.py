@@ -1249,7 +1249,7 @@ def merge_artists(target_id,source_ids):
 @api.post("merge_albums")
 @auth.authenticated_function(api=True)
 @catch_exceptions
-def merge_artists(target_id,source_ids):
+def merge_albums(target_id,source_ids):
 	"""Internal Use Only"""
 	result = database.merge_albums(target_id,source_ids)
 	return {
