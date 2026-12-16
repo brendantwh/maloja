@@ -52,6 +52,12 @@ class MissingEntityParameter(Exception):
 	pass
 
 
+# a track or album named by title only, which more than one entity has
+class AmbiguousEntity(Exception):
+	def __init__(self, candidates):
+		self.candidates = candidates
+
+
 class EntityDoesNotExist(HTTPError):
 	entitytype = 'Entity'
 

@@ -92,6 +92,14 @@ errors = {
 			'desc':"This entity does not exist in the database."
 		}
 	}),
+	database.exceptions.AmbiguousEntity: lambda e: (409,{
+		"status":"error",
+		"error":{
+			'type':'ambiguous_entity',
+			'value':e.candidates,
+			'desc':"More than one entity has this title. Add its artists to choose one."
+		}
+	}),
 	database.exceptions.DuplicateTimestamp: lambda e: (409,{
 		"status":"error",
 		"error":{
@@ -241,6 +249,9 @@ def convert_kwargs(func):
 			kwargs.append("trackartist",a)
 
 		k_filter, k_limit, k_delimit, k_amount, k_special = uri_to_internal(kwargs,api=True)
+		# a track or album can be named by its title alone
+		if "track" in k_filter: k_filter["track"] = database.resolve_track(k_filter["track"])
+		if "album" in k_filter: k_filter["album"] = database.resolve_album(k_filter["album"])
 
 		try:
 			return func(*args,k_filter=k_filter, k_limit=k_limit, k_delimit=k_delimit, k_amount=k_amount)

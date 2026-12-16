@@ -374,6 +374,30 @@ def associate_tracks_to_album(target_id,source_ids):
 
 
 @waitfordb
+def resolve_track(track,dbconn=None):
+	"""Fills in the artists of a track that was named by its title only, if only one track has that title"""
+	if track.get('artists'):
+		return track
+	matches = sqldb.get_tracks_by_title(track['title'],dbconn=dbconn)
+	if len(matches) > 1:
+		raise exceptions.AmbiguousEntity(matches)
+	return matches[0] if matches else track
+
+@waitfordb
+def resolve_album(album,dbconn=None):
+	"""Fills in the artists of an album that was named by its title only, if only one album has that title"""
+	if album.get('artists'):
+		return album
+	# no artists is also how an album by various artists is named
+	if sqldb.get_album_id(album,create_new=False,dbconn=dbconn) is not None:
+		return album
+	matches = sqldb.get_albums_by_title(album['albumtitle'],dbconn=dbconn)
+	if len(matches) > 1:
+		raise exceptions.AmbiguousEntity(matches)
+	return matches[0] if matches else album
+
+
+@waitfordb
 def get_scrobbles(dbconn=None,**keys):
 	(since,to) = keys.get('timerange').timestamps()
 

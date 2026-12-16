@@ -45,3 +45,21 @@ def test_artist_with_a_title_means_the_track_or_album_artist(lib, endpoint, quer
 	status, body = lib(endpoint, *query)
 	assert status == 200, body
 	assert check(body), body
+
+
+@pytest.mark.parametrize("endpoint, query, check", [
+	("trackinfo", ("title", "Chambre Claire"), lambda b: b["track"]["artists"] == ["Ines Morel"] and b["scrobbles"] == 3),
+	("scrobbles", ("title", "Chambre Claire"), lambda b: len(b["list"]) == 3),
+	("albuminfo", ("albumtitle", "Chambre Claire"), lambda b: b["album"]["artists"] == ["Ines Morel"]),
+], ids=["trackinfo", "scrobbles", "albuminfo"])
+def test_a_unique_title_is_enough(lib, endpoint, query, check):
+	status, body = lib(endpoint, query)
+	assert status == 200, body
+	assert check(body), body
+
+
+def test_an_ambiguous_title_lists_the_candidates(lib):
+	status, body = lib("trackinfo", ("title", "Minuit"))
+	assert status == 409, body
+	assert body["error"]["type"] == "ambiguous_entity"
+	assert sorted(t["artists"] for t in body["error"]["value"]) == [["Ines Morel"], ["Other Artist"]]
