@@ -63,3 +63,14 @@ def test_an_ambiguous_title_lists_the_candidates(lib):
 	assert status == 409, body
 	assert body["error"]["type"] == "ambiguous_entity"
 	assert sorted(t["artists"] for t in body["error"]["value"]) == [["Ines Morel"], ["Other Artist"]]
+
+
+def test_albums_of_an_artist_are_a_list(lib):
+	status, body = lib("albums", ("artist", "Ines Morel"))
+	assert status == 200, body
+	assert [a["albumtitle"] for a in body["list"]] == ["Chambre Claire"]
+
+
+def test_albums_of_an_unknown_artist_are_not_found(lib):
+	status, body = lib("albums", ("artist", "Nobody"))
+	assert status == 404, body

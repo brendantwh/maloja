@@ -467,7 +467,9 @@ def get_albums(dbconn=None,**keys):
 	if keys.get('artist') is None:
 		result = sqldb.get_albums(dbconn=dbconn)
 	else:
-		result = sqldb.get_albums_of_artists([sqldb.get_artist_id(keys.get('artist'),create_new=False)],dbconn=dbconn)
+		artist_id = sqldb.get_artist_id(keys.get('artist'),create_new=False,dbconn=dbconn)
+		if artist_id is None: raise exceptions.ArtistDoesNotExist(keys.get('artist'))
+		result = sqldb.get_albums_of_artists([artist_id],dbconn=dbconn).get(artist_id,[])
 	return result
 
 @waitfordb
