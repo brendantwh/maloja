@@ -204,3 +204,67 @@ def test_deleting_a_scrobble_needs_full_access(lib, headers, status):
 	got, _, body = lib("DELETE", f"/scrobbles/{T}", headers=headers)
 	assert got == status, body
 	assert scrobble_exists(T) == (status != 204)
+
+
+### artists, tracks and albums
+
+def ids():
+	return {
+		"ines": sqldb.get_artist_id("Ines Morel", create_new=False),
+		"undertow": sqldb.get_track_id(UNDERTOW, create_new=False),
+		"chambre_album": sqldb.get_album_id(CHAMBRE["album"], create_new=False),
+	}
+
+
+@pytest.mark.parametrize("path, query", [
+	("/tracks/lookup", [("title", "Undertow"), ("artist", "Tide"), ("artist", "Marrow")]),
+	("/tracks/lookup", [("title", "Undertow")]),
+], ids=["artists-in-any-order", "title-alone"])
+def test_a_track_lookup_by_name_is_the_same_as_by_id(lib, path, query):
+	status, _, by_name = lib("GET", path, query=query)
+	assert status == 200, by_name
+	_, _, by_id = lib("GET", f"/tracks/{ids()['undertow']}")
+	assert by_name == by_id
+	assert by_id["data"]["stats"]["scrobbles"] == 1
+
+
+def test_an_ambiguous_title_lists_the_candidates(lib):
+	status, _, body = lib("GET", "/tracks/lookup", query={"title": "Minuit"})
+	assert status == 409, body
+	candidates = body["error"]["details"]["candidates"]
+	assert sorted(c["artists"][0]["name"] for c in candidates) == ["Ines Morel", "Other Artist"]
+	assert all(c["id"] for c in candidates)
+
+
+@pytest.mark.parametrize("path", ["/artists/99999", "/tracks/99999", "/albums/99999", "/artists/lookup?artist=Nobody"])
+def test_an_unknown_entity_is_not_found(lib, path):
+	path, _, query = path.partition("?")
+	status, _, body = lib("GET", path, query=dict([query.split("=")]) if query else None)
+	assert status == 404, body
+	assert "Nobody" not in sqldb.get_artists()
+
+
+def test_names_filter_lists_like_ids(lib):
+	_, _, by_name = lib("GET", "/scrobbles", query=[("title", "Minuit"), ("artist", "Other Artist")])
+	assert [s["time"] for s in by_name["data"]] == [T + 240]
+
+
+def test_an_artist_page_has_its_standing_and_albums(lib):
+	status, _, body = lib("GET", f"/artists/{ids()['ines']}")
+	assert status == 200, body
+	assert body["data"]["name"] == "Ines Morel"
+	assert body["data"]["stats"]["scrobbles"] == 5
+	assert body["data"]["stats"]["rank"] == 1
+
+	_, _, albums = lib("GET", f"/artists/{ids()['ines']}/albums")
+	assert [a["title"] for a in albums["data"]["own"]] == ["Chambre Claire"]
+
+
+def test_tracks_count_in_the_time_range(lib):
+	_, _, body = lib("GET", "/tracks", query={"artist": "Ines Morel", "in": "2023"})
+	assert {t["title"]: t["scrobbles"] for t in body["data"]} == {"Chambre Claire": 1, "Minuit": 0}
+
+
+def test_an_album_lists_its_tracks_as_a_chart(lib):
+	_, _, body = lib("GET", f"/albums/{ids()['chambre_album']}/tracks")
+	assert [(e["rank"], e["track"]["title"], e["scrobbles"]) for e in body["data"]] == [(1, "Chambre Claire", 3)]

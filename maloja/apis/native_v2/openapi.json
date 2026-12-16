@@ -305,6 +305,194 @@
 						"$ref": "#/components/schemas/Scrobble"
 					}
 				}
+			},
+			"Artist": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer"
+					},
+					"name": {
+						"type": "string"
+					},
+					"image_url": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string",
+						"description": "The artist's page on the website"
+					}
+				}
+			},
+			"Album": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/AlbumRef"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"image_url": {
+								"type": "string"
+							},
+							"url": {
+								"type": "string"
+							}
+						}
+					}
+				]
+			},
+			"Stats": {
+				"type": "object",
+				"description": "All-time standing",
+				"properties": {
+					"scrobbles": {
+						"type": "integer"
+					},
+					"rank": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "Place in the all-time chart"
+					},
+					"certification": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"gold",
+							"platinum",
+							"diamond",
+							null
+						]
+					},
+					"medals": {
+						"type": "object",
+						"description": "Years at No. 1, 2 and 3",
+						"properties": {
+							"gold": {
+								"type": "array",
+								"items": {
+									"type": "integer"
+								}
+							},
+							"silver": {
+								"type": "array",
+								"items": {
+									"type": "integer"
+								}
+							},
+							"bronze": {
+								"type": "array",
+								"items": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"top_weeks": {
+						"type": "integer",
+						"description": "Weeks at No. 1"
+					}
+				}
+			},
+			"ArtistDetail": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Artist"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"stats": {
+								"$ref": "#/components/schemas/Stats"
+							},
+							"associated": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/ArtistRef"
+								},
+								"description": "Artists credited as this one"
+							},
+							"credited_as": {
+								"oneOf": [
+									{
+										"$ref": "#/components/schemas/ArtistRef"
+									},
+									{
+										"type": "null"
+									}
+								],
+								"description": "Who this artist's scrobbles count for"
+							},
+							"is_album_artist": {
+								"type": "boolean"
+							}
+						}
+					}
+				]
+			},
+			"TrackDetail": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Track"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"stats": {
+								"$ref": "#/components/schemas/Stats"
+							}
+						}
+					}
+				]
+			},
+			"AlbumDetail": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Album"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"stats": {
+								"$ref": "#/components/schemas/Stats"
+							}
+						}
+					}
+				]
+			},
+			"TrackWithScrobbles": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Track"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"scrobbles": {
+								"type": "integer",
+								"description": "In the time range"
+							}
+						}
+					}
+				]
+			},
+			"TrackChartEntry": {
+				"type": "object",
+				"properties": {
+					"rank": {
+						"type": "integer"
+					},
+					"scrobbles": {
+						"type": "integer"
+					},
+					"track": {
+						"$ref": "#/components/schemas/Track"
+					}
+				}
 			}
 		},
 		"parameters": {
@@ -782,6 +970,549 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/artists": {
+			"get": {
+				"summary": "All artists, by name",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "All artists, by name",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/Artist"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/tracks": {
+			"get": {
+				"summary": "All tracks, or an artist's, by title, with their scrobbles in the time range",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "All tracks, or an artist's, by title, with their scrobbles in the time range",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/TrackWithScrobbles"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/albums": {
+			"get": {
+				"summary": "All albums, or an artist's own, by title",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "All albums, or an artist's own, by title",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/Album"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/artists/{id}": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "An artist and their all-time standing",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "An artist and their all-time standing",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/ArtistDetail"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/tracks/{id}": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "A track and its all-time standing",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "A track and its all-time standing",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/TrackDetail"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/albums/{id}": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "An album and its all-time standing",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "An album and its all-time standing",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/AlbumDetail"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/artists/lookup": {
+			"get": {
+				"summary": "An artist by name, as /artists/{id}",
+				"parameters": [
+					{
+						"name": "artist",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "An artist by name, as /artists/{id}",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/ArtistDetail"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/tracks/lookup": {
+			"get": {
+				"summary": "A track by title and artists, as /tracks/{id}",
+				"parameters": [
+					{
+						"name": "title",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A track by title and artists, as /tracks/{id}",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/TrackDetail"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"description": "The artists can come in any order. The title alone is enough when only one track has it; otherwise it's a 409 listing the candidates."
+			}
+		},
+		"/albums/lookup": {
+			"get": {
+				"summary": "An album by title and artists, as /albums/{id}",
+				"parameters": [
+					{
+						"name": "album",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "An album by title and artists, as /albums/{id}",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/AlbumDetail"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				},
+				"description": "The artists can come in any order. The title alone is enough when only one album has it; otherwise it's a 409 listing the candidates."
+			}
+		},
+		"/artists/{id}/tracks": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "The artist's tracks as a chart for the time range",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The artist's tracks as a chart for the time range",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/TrackChartEntry"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/artists/{id}/albums": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "The artist's own albums, and the albums they appear on",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "The artist's own albums, and the albums they appear on",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"own": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/Album"
+													}
+												},
+												"appears_on": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/Album"
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/albums/{id}/tracks": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "The album's tracks as a chart for the time range",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The album's tracks as a chart for the time range",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/TrackChartEntry"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
