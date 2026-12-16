@@ -198,7 +198,8 @@ def add_common_args_to_docstring(filterkeys=False,limitkeys=False,delimitkeys=Fa
 		if filterkeys:
 			func.__doc__ += f"""
 				:param string title: Track title
-				:param string artist: Track artist. Can be specified multiple times.
+				:param string albumtitle: Album title
+				:param string artist: Artist. With title or albumtitle, the track's or album's artists, in any order. Can be specified multiple times.
 				:param bool associated: Whether to include associated artists.
 				"""
 		if limitkeys:
@@ -229,9 +230,11 @@ def convert_kwargs(func):
 
 	#params = tuple(p for p in signature(func).parameters)
 
-	def wrapper(*args,albumartist:Multi[str]=[],trackartist:Multi[str]=[],**kwargs):
+	def wrapper(*args,artist:Multi[str]=[],albumartist:Multi[str]=[],trackartist:Multi[str]=[],**kwargs):
 
 		kwargs = FormsDict(kwargs)
+		for a in artist:
+			kwargs.append("artist",a)
 		for a in albumartist:
 			kwargs.append("albumartist",a)
 		for a in trackartist:

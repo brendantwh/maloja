@@ -1,0 +1,47 @@
+import json
+
+import pytest
+
+from maloja.database import sqldb
+
+
+# 2024-06-01 12:00 UTC, and one scrobble a year earlier
+T = 1717243200
+LAST_YEAR = T - 366 * 86400
+
+CHAMBRE = {"artists": ["Ines Morel"], "title": "Chambre Claire", "album": {"albumtitle": "Chambre Claire", "artists": ["Ines Morel"]}}
+MINUIT_INES = {"artists": ["Ines Morel"], "title": "Minuit"}
+MINUIT_OTHER = {"artists": ["Other Artist"], "title": "Minuit"}
+UNDERTOW = {"artists": ["Marrow", "Tide"], "title": "Undertow"}
+
+
+@pytest.fixture
+def lib(api):
+	scrobbles = [
+		(T, CHAMBRE), (T + 60, CHAMBRE), (LAST_YEAR, CHAMBRE),
+		(T + 120, MINUIT_INES), (T + 180, MINUIT_INES),
+		(T + 240, MINUIT_OTHER),
+		(T + 300, UNDERTOW),
+	]
+	for time, track in scrobbles:
+		sqldb.add_scrobble({"time": time, "track": track, "origin": "client:test", "rawscrobble": None})
+
+	def get(path, *query):
+		status, _, body = api("GET", "/apis/mlj_1/" + path, query=list(query))
+		return status, json.loads(body)
+
+	return get
+
+
+@pytest.mark.parametrize("endpoint, query, check", [
+	("trackinfo", [("artist", "Ines Morel"), ("title", "Chambre Claire")], lambda b: b["track"]["title"] == "Chambre Claire" and b["scrobbles"] == 3),
+	("numscrobbles", [("artist", "Ines Morel"), ("title", "Chambre Claire")], lambda b: b["amount"] == 3),
+	("scrobbles", [("artist", "Ines Morel"), ("title", "Chambre Claire")], lambda b: [s["track"]["title"] for s in b["list"]] == ["Chambre Claire"] * 3),
+	# every artist value counts, in any order
+	("trackinfo", [("artist", "Tide"), ("artist", "Marrow"), ("title", "Undertow")], lambda b: b["track"]["title"] == "Undertow"),
+	("albuminfo", [("artist", "Ines Morel"), ("albumtitle", "Chambre Claire")], lambda b: b["album"]["albumtitle"] == "Chambre Claire" and b["scrobbles"] == 3),
+], ids=["trackinfo", "numscrobbles", "scrobbles", "artist-order", "albuminfo"])
+def test_artist_with_a_title_means_the_track_or_album_artist(lib, endpoint, query, check):
+	status, body = lib(endpoint, *query)
+	assert status == 200, body
+	assert check(body), body

@@ -26,19 +26,30 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 		elif "album" in accepted_entities:
 			keys['albumartist'] = keys['artist']
 
+	# 'artist' together with a title names that track's or album's artists
+	# (trackartist and albumartist are the explicit keys and win when given)
+	trackartists = keys.getall("trackartist")
+	albumartists = keys.getall("albumartist")
+	artist_names_entity = False
+	if "artist" in keys:
+		if "track" in accepted_entities and "title" in keys and not trackartists:
+			trackartists, artist_names_entity = keys.getall("artist"), True
+		elif "album" in accepted_entities and "albumtitle" in keys and not albumartists:
+			albumartists, artist_names_entity = keys.getall("artist"), True
+
 
 	# 1
 	filterkeys = {}
 	# this only takes care of the logic - what kind of entity we're dealing with
 	# it does not check with the database if it exists or what the canonical name is!!!
 	if "track" in accepted_entities and "title" in keys:
-		filterkeys.update({"track":{"artists":keys.getall("trackartist"),"title":keys.get("title")}})
-	if "artist" in accepted_entities and "artist" in keys:
+		filterkeys.update({"track":{"artists":trackartists,"title":keys.get("title")}})
+	if "artist" in accepted_entities and "artist" in keys and not artist_names_entity:
 		filterkeys.update({"artist": keys.get("artist"), "associated": (keys.get('associated', 'no').lower() == 'yes')})
 		# associated is only used for filtering by artist, to indicate that we include associated artists
 		# for actual artist charts, to show that we want to count them, use 'unified'
 	if "album" in accepted_entities and "albumtitle" in keys:
-		filterkeys.update({"album":{"artists":keys.getall("albumartist"),"albumtitle":keys.get("albumtitle")}})
+		filterkeys.update({"album":{"artists":albumartists,"albumtitle":keys.get("albumtitle")}})
 
 
 
