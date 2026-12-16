@@ -5,14 +5,14 @@ from ...database import sqldb
 from ...malojauri import InvalidParameter
 from . import _params as params
 from . import _serialize as ser
-from ._core import route, Page
+from ._core import route, Page, ApiError
 
 
 def stored_scrobble(id):
 	try:
 		return sqldb.get_scrobble(timestamp=id)
 	except IndexError:
-		raise database.exceptions.EntityDoesNotExist({"scrobble": id})
+		raise ApiError(404, "not_found", "This scrobble does not exist.", {"id": id})
 
 
 @route("GET", "/scrobbles", scope="read")

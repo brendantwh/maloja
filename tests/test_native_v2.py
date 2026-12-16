@@ -1,5 +1,4 @@
 import json
-import re
 
 import pytest
 
@@ -403,3 +402,12 @@ def test_setting_an_image(lib, b64, status):
 	assert got == status, body
 	if status == 200:
 		assert body["data"]["image_url"].startswith("/images/")
+
+
+@pytest.mark.parametrize("path", ["/wrapped/2024", "/summary?from=2024/06&to=2024/07", "/summary?in=2024"])
+def test_a_range_query_can_be_sent_back(lib, path):
+	path, _, query = path.partition("?")
+	_, _, body = lib("GET", path, query=dict(q.split("=") for q in query.split("&")) if query else None)
+	again = dict(q.split("=") for q in body["data"]["range"]["query"].split("&"))
+	status, _, scrobbles = lib("GET", "/scrobbles", query=again)
+	assert status == 200, (body["data"]["range"], scrobbles)
