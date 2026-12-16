@@ -1,8 +1,11 @@
 # the objects of the v2 api, built from the database's dicts
 # ids come from the cached lookups, never creating anything; urls are relative to the server
 
+from urllib.parse import urlencode
+
 from ... import images
 from ...database import sqldb
+from ...malojatime import MTRangeExact
 from ...malojauri import create_uri
 
 
@@ -97,5 +100,14 @@ def timerange(rng):
 		"from": rng.first_stamp(),
 		"to": rng.last_stamp(),
 		"label": rng.desc(),
-		"query": rng.uri(),
+		"query": range_query(rng),
 	}
+
+
+def range_query(rng):
+	"""The range as v2 query parameters, so a client can send it back"""
+	keys = rng.urikeys()
+	# the website calls the start of a period 'since', which in v2 means unix seconds
+	if not isinstance(rng, MTRangeExact):
+		keys = {("from" if k == "since" else k): v for k, v in keys.items()}
+	return urlencode(keys, safe="/")
