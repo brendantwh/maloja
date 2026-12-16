@@ -22,7 +22,7 @@ from ..pkg_global.conf import malojaconfig, data_dir, auth
 from ..__pkginfo__ import VERSION
 from ..malojauri import uri_to_internal, compose_querystring, internal_to_uri, create_uri, InvalidParameter, int_param, MAX_AMOUNT
 from .. import images
-from ._apikeys import apikeystore, api_key_correct
+from ._apikeys import apikeystore, api_key_correct, SCOPES
 
 
 
@@ -1094,6 +1094,21 @@ def delete_wrapped_range(year):
 def set_apikeys(**keys):
 	"""Internal Use Only"""
 	apikeystore.update(keys)
+
+@api.post("apikey_scope")
+@auth.authenticated_function(api=True)
+@catch_exceptions
+def set_apikey_scope(identifier,scope):
+	"""Internal Use Only"""
+	if identifier not in apikeystore:
+		raise InvalidParameter("identifier",identifier)
+	if scope not in SCOPES:
+		raise InvalidParameter("scope",scope)
+	apikeystore.set_scope(identifier,scope)
+	return {
+		"status":"success",
+		"desc":f"{identifier} can now " + ("make any change through the API." if scope == 'full' else "only scrobble.")
+	}
 
 @api.post("import")
 @auth.authenticated_function(api=True)
