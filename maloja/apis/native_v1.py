@@ -249,6 +249,12 @@ def convert_kwargs(func):
 			kwargs.append("trackartist",a)
 
 		k_filter, k_limit, k_delimit, k_amount, k_special = uri_to_internal(kwargs,api=True)
+		# check the artists first: looking up an unknown one further down would create it
+		if "artist" in k_filter and database.sqldb.get_artist_id(k_filter["artist"],create_new=False) is None:
+			raise database.exceptions.ArtistDoesNotExist(k_filter["artist"])
+		for kind,notfound in (("track",database.exceptions.TrackDoesNotExist),("album",database.exceptions.AlbumDoesNotExist)):
+			if kind in k_filter and any(database.sqldb.get_artist_id(a,create_new=False) is None for a in k_filter[kind]["artists"]):
+				raise notfound(k_filter[kind])
 		# a track or album can be named by its title alone
 		if "track" in k_filter: k_filter["track"] = database.resolve_track(k_filter["track"])
 		if "album" in k_filter: k_filter["album"] = database.resolve_album(k_filter["album"])

@@ -86,3 +86,15 @@ def test_summary_top_track_and_album_follow_the_artist_filter(lib):
 	status, body = lib("summary", ("artist", "Marrow"))
 	assert status == 200, body
 	assert (body["top_track"], body["top_album"]) == ("Marrow, Tide - Undertow", "-")
+
+
+@pytest.mark.parametrize("endpoint, query", [
+	("charts/albums", [("artist", "Nobody")]),
+	("charts/tracks", [("artist", "Nobody")]),
+	("summary", [("artist", "Nobody")]),
+	("albuminfo", [("artist", "Nobody"), ("albumtitle", "Chambre Claire")]),
+])
+def test_an_unknown_artist_is_not_found_and_not_created(lib, endpoint, query):
+	status, body = lib(endpoint, *query)
+	assert status == 404, body
+	assert "Nobody" not in sqldb.get_artists()
