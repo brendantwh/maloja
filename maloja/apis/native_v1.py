@@ -357,8 +357,10 @@ def get_summary(k_filter, k_limit, k_delimit, k_amount, k_special=None):
 	num_scrobbles = database.get_scrobbles_num(**ckeys_num_scrobbles)
 
 	ckeys_top = {**k_limit}
+	# the track and album charts can be narrowed to an artist (and the track chart to an album)
+	ckeys_top_filtered = {**k_filter, **k_limit}
 	top_track = "-"
-	db_top_track = database.get_charts_tracks(**ckeys_top)
+	db_top_track = database.get_charts_tracks(**ckeys_top_filtered)
 	if db_top_track and db_top_track[0]["track"]:
 		top_track_artists = ", ".join(db_top_track[0]["track"]["artists"])
 		top_track_title = db_top_track[0]["track"]["title"]
@@ -370,7 +372,7 @@ def get_summary(k_filter, k_limit, k_delimit, k_amount, k_special=None):
 		top_artist = db_top_artist[0]["artist"]
 
 	top_album = "-"
-	db_top_album = database.get_charts_albums(**ckeys_top)
+	db_top_album = database.get_charts_albums(**ckeys_top_filtered)
 	if db_top_album and db_top_album[0]["album"]:
 		top_album_artists = ", ".join(db_top_album[0]["album"]["artists"] or [])
 		top_album_title = db_top_album[0]["album"]["albumtitle"]

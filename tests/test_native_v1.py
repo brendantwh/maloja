@@ -80,3 +80,9 @@ def test_track_counts_follow_the_time_range(lib):
 	status, body = lib("tracks", ("artist", "Ines Morel"), ("in", "2023"))
 	assert status == 200, body
 	assert {t["title"]: t["scrobbles"] for t in body["list"]} == {"Chambre Claire": 1, "Minuit": 0}
+
+
+def test_summary_top_track_and_album_follow_the_artist_filter(lib):
+	status, body = lib("summary", ("artist", "Marrow"))
+	assert status == 200, body
+	assert (body["top_track"], body["top_album"]) == ("Marrow, Tide - Undertow", "-")
