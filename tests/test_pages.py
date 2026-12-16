@@ -110,3 +110,9 @@ def test_admin_page_asks_visitors_to_log_in(site, path):
 	status, _, body = get(webserver, path)
 	assert status == 200
 	assert LOGIN_FORM in body
+
+
+def test_page_with_an_invalid_time_is_a_bad_request(site):
+	webserver, _ = site
+	status, _, _ = get(webserver, "/scrobbles?in=bogus")
+	assert status == 400

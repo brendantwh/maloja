@@ -18,7 +18,7 @@ from doreah.logging import log
 from . import database
 from .database.jinjaview import JinjaDBConnection
 from .images import image_request
-from .malojauri import uri_to_internal, remove_identical
+from .malojauri import uri_to_internal, remove_identical, InvalidParameter
 from .pkg_global.conf import malojaconfig, data_dir, auth
 from .pkg_global import conf
 from .jinjaenv.context import jinja_environment
@@ -258,7 +258,10 @@ def jinja_page(name):
 			"_urikeys":keys, #temporary!
 			"request":request,
 		}
-		loc_context["filterkeys"], loc_context["limitkeys"], loc_context["delimitkeys"], loc_context["amountkeys"], loc_context["specialkeys"] = uri_to_internal(keys)
+		try:
+			loc_context["filterkeys"], loc_context["limitkeys"], loc_context["delimitkeys"], loc_context["amountkeys"], loc_context["specialkeys"] = uri_to_internal(keys)
+		except InvalidParameter as e:
+			abort(400,str(e))
 		try:
 			template = jinja_environment.get_template(name + '.jinja')
 			res = template.render(**loc_context)

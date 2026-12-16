@@ -20,7 +20,7 @@ from ..pkg_global.conf import malojaconfig, data_dir, auth
 
 
 from ..__pkginfo__ import VERSION
-from ..malojauri import uri_to_internal, compose_querystring, internal_to_uri, create_uri
+from ..malojauri import uri_to_internal, compose_querystring, internal_to_uri, create_uri, InvalidParameter
 from .. import images
 from ._apikeys import apikeystore, api_key_correct
 
@@ -90,6 +90,14 @@ errors = {
 			'type':'entity_does_not_exist',
 			'value':e.entitydict,
 			'desc':"This entity does not exist in the database."
+		}
+	}),
+	InvalidParameter: lambda e: (400,{
+		"status":"failure",
+		"error":{
+			'type':'invalid_parameter',
+			'value':{'parameter':e.name,'value':e.value},
+			'desc':str(e)
 		}
 	}),
 	database.exceptions.AmbiguousEntity: lambda e: (409,{

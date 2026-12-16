@@ -1,7 +1,22 @@
-from .malojatime import get_range_object
+from .malojatime import get_range_object, InvalidTime
 from bottle import FormsDict
 import urllib
 import math
+
+
+class InvalidParameter(ValueError):
+	def __init__(self,name,value):
+		super().__init__(f"Invalid value for {name}: {value!r}")
+		self.name = name
+		self.value = value
+
+
+def int_param(name,value):
+	try:
+		return int(value)
+	except (TypeError,ValueError):
+		raise InvalidParameter(name,value)
+
 
 # this also sets defaults!
 def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack=False,forceArtist=False,forceAlbum=False,api=False):
@@ -65,14 +80,18 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 	if "in" in keys: within = keys.get("in")
 	elif "within" in keys: within = keys.get("within")
 	elif "during" in keys: within = keys.get("during")
-	limitkeys["timerange"] = get_range_object(since=since,to=to,within=within)
+	try:
+		limitkeys["timerange"] = get_range_object(since=since,to=to,within=within)
+	except InvalidTime as e:
+		name = next(k for k in ("since","from","start","to","until","end","in","within","during") if keys.get(k) == e.value)
+		raise InvalidParameter(name,e.value)
 
 	#3
 	delimitkeys = {"step":"year","stepn":1,"trail":1}
 	if "step" in keys: [delimitkeys["step"],delimitkeys["stepn"]] = (keys["step"].split("-") + [1])[:2]
 	if "stepn" in keys: delimitkeys["stepn"] = keys["stepn"] #overwrite if explicitly given
-	if "stepn" in delimitkeys: delimitkeys["stepn"] = int(delimitkeys["stepn"]) #in both cases, convert it here
-	if "trail" in keys: delimitkeys["trail"] = int(keys["trail"])
+	if "stepn" in delimitkeys: delimitkeys["stepn"] = int_param("stepn" if "stepn" in keys else "step",delimitkeys["stepn"]) #in both cases, convert it here
+	if "trail" in keys: delimitkeys["trail"] = int_param("trail",keys["trail"])
 	# a step size or trail below 1 never advances and makes range generation loop forever
 	delimitkeys["stepn"] = max(1, delimitkeys["stepn"])
 	delimitkeys["trail"] = max(1, delimitkeys["trail"])
@@ -82,10 +101,10 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 
 	#4
 	amountkeys = {"page":0,"perpage":math.inf if api else 100} # api doesnt paginate per default
-	if "max" in keys: amountkeys["page"],amountkeys["perpage"] = 0, int(keys["max"])
+	if "max" in keys: amountkeys["page"],amountkeys["perpage"] = 0, int_param("max",keys["max"])
 	#different max than the internal one! the user doesn't get to disable pagination
-	if "page" in keys: amountkeys["page"] = int(keys["page"])
-	if "perpage" in keys: amountkeys["perpage"] = int(keys["perpage"])
+	if "page" in keys: amountkeys["page"] = int_param("page",keys["page"])
+	if "perpage" in keys: amountkeys["perpage"] = int_param("perpage",keys["perpage"])
 	#amountkeys["reverse"] = (keys.get("reverse","no").lower() == "yes")
 	# we have different defaults for different things, so here we need to actually pass true false or nothing dependent
 	# on whether its specified

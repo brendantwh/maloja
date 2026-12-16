@@ -98,3 +98,28 @@ def test_an_unknown_artist_is_not_found_and_not_created(lib, endpoint, query):
 	status, body = lib(endpoint, *query)
 	assert status == 404, body
 	assert "Nobody" not in sqldb.get_artists()
+
+
+@pytest.mark.parametrize("name, value", [
+	("from", "bogus"),
+	("in", "lastmonth"),
+	# a month that doesn't exist used to mean no limit at all
+	("to", "2024/13"),
+	("perpage", "abc"),
+	("trail", "x"),
+])
+def test_invalid_input_is_a_400_naming_the_parameter(lib, name, value):
+	status, body = lib("numscrobbles", (name, value))
+	assert status == 400, body
+	assert body["error"]["type"] == "invalid_parameter"
+	assert body["error"]["value"] == {"parameter": name, "value": value}
+
+
+@pytest.mark.parametrize("query, amount", [
+	(("in", "2023-06"), 1),
+	(("from", "2024-06-01"), 6),
+])
+def test_iso_dates_are_understood(lib, query, amount):
+	status, body = lib("numscrobbles", query)
+	assert status == 200, body
+	assert body["amount"] == amount
