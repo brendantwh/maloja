@@ -86,6 +86,54 @@ Like v1, new fields can be added at any time. Don't rely on a field being absent
 
 `GET /info` gives the server's name and version, and the time zone day, week, month and year ranges are counted in. It also says whether reads need a key.
 
+## Lists, time ranges and filters
+
+- **Pages:** lists take `page` (from 1) and `per_page` (50 by default, at most 500). `pagination` has the `total`, `total_pages`, and `next` and `prev` links.
+- **Time ranges:** either
+  - `in`, `from` and `to`, as on the website: `2024`, `2024/06` or `2024-06`, `2024-06-01`, `2024/W23`, `today`, `thisweek`, `thismonth`, `thisyear`, `alltime`, a weekday or a month name; or
+  - `since` and `until` in unix seconds, exact to the second. They are what an app syncing new scrobbles wants.
+- **Filters** narrow a list to one artist, track or album, by id or by name:
+
+  | By id | By name |
+  | --- | --- |
+  | `artist_id=12` | `artist=Hana Seo` (add `associated=true` to count the artists credited as them) |
+  | `track_id=33` | `title=Undertow&artist=Marrow&artist=Tide`, the artists in any order |
+  | `album_id=7` | `album=Salt Year&artist=Marrow&artist=Tide` |
+
+  A title alone is enough when only one track or album has it. When several do, the answer is a 409 `ambiguous_entity` listing them.
+
+## Scrobbles
+
+| Request | Does |
+| --- | --- |
+| `GET /scrobbles` | Scrobbles, newest first (`order=asc` for oldest first), with filters and a time range |
+| `GET /scrobbles/{id}` | One scrobble. Its id is its time in unix seconds. |
+| `POST /scrobbles` | Submit a scrobble (any key) |
+| `DELETE /scrobbles/{id}` | Delete it (full access) |
+| `POST /scrobbles/{id}/reparse` | Run it through the current rules again (full access) |
+
+A scrobble to submit:
+
+```json
+{
+  "artists": ["Marrow", "Tide"],
+  "title": "Undertow",
+  "album": "Salt Year",
+  "time": 1717243200,
+  "duration": 196,
+  "length": 200
+}
+```
+
+- `artists` and `title` are needed. `time` is now if left out.
+- `album_artists` is the track artists if left out; `[]` means various artists.
+- `"fix": false` skips the server's cleanup rules.
+- An unknown field is a 400, so a typo like `artist` doesn't go unnoticed.
+- The answer is 201 with `{"created": true, "scrobble": …}`. When the scrobble was already there, it's 200 with `"created": false`, so a client can stop resending it.
+- A different track at the same second is a 409 `duplicate_timestamp`.
+
+Each scrobble comes with its track, and each track, album and artist has an `id`, an `image_url` and the `url` of its page on the website.
+
 # API version 1 (frozen)
 
 Version 1 gets bug fixes only. New apps should use [version 2](#api-version-2).

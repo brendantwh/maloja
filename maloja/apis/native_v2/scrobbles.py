@@ -1,0 +1,92 @@
+from bottle import response
+
+from ... import database
+from ...database import sqldb
+from ...malojauri import InvalidParameter
+from . import _params as params
+from . import _serialize as ser
+from ._core import route, Page
+
+
+def stored_scrobble(id):
+	try:
+		return sqldb.get_scrobble(timestamp=id)
+	except IndexError:
+		raise database.exceptions.EntityDoesNotExist({"scrobble": id})
+
+
+@route("GET", "/scrobbles", scope="read")
+def list_scrobbles():
+	filters = params.entity_filter()
+	rng = params.timerange()
+	order = params.choice("order", ("desc", "asc"), "desc")
+	page, per_page = params.pagination()
+	items = database.get_scrobbles(**filters, timerange=rng, reverse=(order == "desc"), page=page - 1, perpage=per_page)
+	total = database.get_scrobbles_num(**filters, timerange=rng)
+	return Page([ser.scrobble(s) for s in items], page, per_page, total)
+
+
+@route("GET", "/scrobbles/{id}", scope="read")
+def get_scrobble(id):
+	return ser.scrobble(stored_scrobble(id))
+
+
+SCROBBLE_FIELDS = {
+	# field: (type check, key for the database, required)
+	"artists": (lambda v: isinstance(v, list) and v and all(isinstance(a, str) and a.strip() for a in v), "track_artists", True),
+	"title": (lambda v: isinstance(v, str) and v.strip(), "track_title", True),
+	"album": (lambda v: isinstance(v, str) and v.strip(), "album_title", False),
+	# [] means various artists; leave it out to take the track artists
+	"album_artists": (lambda v: isinstance(v, list) and all(isinstance(a, str) and a.strip() for a in v), "album_artists", False),
+	"time": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0, "scrobble_time", False),
+	"duration": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 0, "scrobble_duration", False),
+	"length": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 0, "track_length", False),
+	"fix": (lambda v: isinstance(v, bool), None, False),
+}
+
+
+def rawscrobble_from(data):
+	for name in data:
+		if name not in SCROBBLE_FIELDS:
+			raise InvalidParameter(name, f"{data[name]!r} (not a scrobble field)")
+	raw = {}
+	for name, (valid, key, required) in SCROBBLE_FIELDS.items():
+		if name not in data or data[name] is None:
+			if required:
+				raise InvalidParameter(name, None)
+			continue
+		if not valid(data[name]):
+			raise InvalidParameter(name, data[name])
+		if key:
+			raw[key] = data[name]
+	return raw
+
+
+@route("POST", "/scrobbles", scope="scrobble")
+def submit_scrobble(auth):
+	data = params.body()
+	raw = rawscrobble_from(data)
+	client = auth["client"] or "browser"
+	exc = database.exceptions
+	try:
+		result = database.incoming_scrobble(raw, fix=data.get("fix", True), client=client, api="native/v2")
+	except exc.DuplicateScrobble as e:
+		# already there: nothing is added, and the client can stop sending it
+		return {"created": False, "scrobble": ser.scrobble(stored_scrobble(e.scrobble["time"]))}
+	except exc.DoubleScrobble as e:
+		return {"created": False, "scrobble": ser.scrobble(e.scrobble)}
+	response.status = 201
+	return {"created": True, "scrobble": ser.scrobble(stored_scrobble(result["time"]))}
+
+
+@route("DELETE", "/scrobbles/{id}", scope="full")
+def delete_scrobble(id):
+	stored_scrobble(id)
+	database.remove_scrobble(id)
+
+
+@route("POST", "/scrobbles/{id}/reparse", scope="full")
+def reparse_scrobble(id):
+	stored_scrobble(id)
+	changed = database.reparse_scrobble(id)
+	return {"changed": bool(changed), "scrobble": ser.scrobble(stored_scrobble(id))}
