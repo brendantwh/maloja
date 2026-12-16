@@ -7,4 +7,41 @@
 Here you can add and remove API keys used by your scrobblers. It is recommended to use
 a different key for each scrobbler.<br/><br/>
 {{ apikeys.html() | safe }}
+
+{% if apikeys | length %}
+<section class="key-scopes" aria-labelledby="key-scopes-title">
+	<h2 id="key-scopes-title">Access</h2>
+	<p>A new key can only scrobble. Give a key full access only if an app should also rename, merge or delete things in your library through the API.</p>
+	<table>
+		<thead><tr><th scope="col">Key</th><th scope="col">Access</th></tr></thead>
+		<tbody>
+		{% for identifier in apikeys %}
+			<tr>
+				<td>{{ identifier }}</td>
+				<td>
+					<select class="simpleinput" data-key="{{ identifier }}" aria-label="Access for {{ identifier }}" onchange="setKeyScope(this)">
+						<option value="scrobble" {% if apikeys.scope(identifier) == 'scrobble' %}selected{% endif %}>Scrobble only</option>
+						<option value="full" {% if apikeys.scope(identifier) == 'full' %}selected{% endif %}>Full access</option>
+					</select>
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+</section>
+
+<script>
+	function setKeyScope(select) {
+		fetch('/apis/mlj_1/apikey_scope', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({identifier: select.dataset.key, scope: select.value})
+		})
+		.then(response => response.json().then(body => {
+			if (response.ok) notify('Saved', body.desc);
+			else notify('Not saved', body.error ? body.error.desc : '', 'error');
+		}));
+	}
+</script>
+{% endif %}
 {% endblock %}

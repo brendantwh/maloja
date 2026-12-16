@@ -84,6 +84,8 @@ def api(db, monkeypatch):
 
 	monkeypatch.setattr(apikeystore, "keys", {"testclient": "testkey"})
 	monkeypatch.setattr(apikeystore, "write_to_file", lambda: None)
+	monkeypatch.setattr(apikeystore, "scopes", {})
+	monkeypatch.setattr(apikeystore, "write_scopes", lambda: None)
 	app = bottle.Bottle()
 	init_apis(app)
 
