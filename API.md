@@ -149,6 +149,20 @@ Each scrobble comes with its track, and each track, album and artist has an `id`
 
 An artist also has `associated` (the artists credited as them) and `credited_as` (who their scrobbles count for, if anyone). An album's `artists` is `[]` for various artists.
 
+## Charts and stats
+
+| Request | Does |
+| --- | --- |
+| `GET /charts/artists`, `/charts/tracks`, `/charts/albums` | The chart of a time range. Each entry has its `rank`, `scrobbles` and entity. Track charts take an artist or album filter, album charts an artist filter. |
+| `GET /top/artists`, `/top/tracks`, `/top/albums` | The No. 1 of each step, all of them when they tie |
+| `GET /pulse` | Scrobbles in each step, optionally of an artist, track or album |
+| `GET /performance` | The rank of an artist, track or album in each step |
+| `GET /summary` | A time range in short: scrobbles, the No. 1 artist, track and album, and the latest scrobble |
+| `GET /wrapped`, `/wrapped/{year}` | A year of listening, as on the Wrapped page |
+| `GET /search?q=…` | Artists, tracks and albums by name, best matches first (`type` narrows it, `limit` is 10 by default) |
+
+Steps split a time range (`in`, `from`, `to`): `step` is `day`, `week`, `month` (the default) or `year`, `step_size` makes each step several units long, `trail` counts several steps together and `cumulative=true` counts everything up to each step. Artist charts count the artists credited as an artist into them; `separate=true` counts everyone on their own.
+
 # API version 1 (frozen)
 
 Version 1 gets bug fixes only. New apps should use [version 2](#api-version-2).
