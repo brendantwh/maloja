@@ -24,6 +24,29 @@ def v2(api):
 	return call
 
 
+# 2024-06-01 12:00 UTC, and one scrobble a year earlier
+T = 1717243200
+LAST_YEAR = T - 366 * 86400
+
+CHAMBRE = {"artists": ["Ines Morel"], "title": "Chambre Claire", "album": {"albumtitle": "Chambre Claire", "artists": ["Ines Morel"]}}
+MINUIT_INES = {"artists": ["Ines Morel"], "title": "Minuit"}
+MINUIT_OTHER = {"artists": ["Other Artist"], "title": "Minuit"}
+UNDERTOW = {"artists": ["Marrow", "Tide"], "title": "Undertow", "album": {"albumtitle": "Salt Year", "artists": ["Marrow", "Tide"]}}
+
+
+@pytest.fixture
+def lib(v2):
+	scrobbles = [
+		(LAST_YEAR, CHAMBRE), (T, CHAMBRE), (T + 60, CHAMBRE),
+		(T + 120, MINUIT_INES), (T + 180, MINUIT_INES),
+		(T + 240, MINUIT_OTHER),
+		(T + 300, UNDERTOW),
+	]
+	for time, track in scrobbles:
+		sqldb.add_scrobble({"time": time, "track": track, "origin": "client:test", "rawscrobble": None})
+	return v2
+
+
 def admin_cookie():
 	from maloja.pkg_global.conf import auth
 	auth.change_pw("v2-test")
@@ -81,3 +104,103 @@ def test_the_spec_lists_exactly_the_routes(v2):
 	assert status == 200
 	documented = {(method.upper(), path) for path, ops in spec["paths"].items() for method in ops if method != "parameters"}
 	assert documented == set(ROUTES)
+
+
+### scrobbles
+
+def test_lists_are_paginated_with_totals_and_links(lib):
+	status, _, body = lib("GET", "/scrobbles", query={"per_page": 2})
+	assert status == 200, body
+	assert [s["time"] for s in body["data"]] == [T + 300, T + 240]
+	p = body["pagination"]
+	assert (p["page"], p["per_page"], p["total"], p["total_pages"], p["prev"]) == (1, 2, 7, 4, None)
+	assert p["next"] == BASE + "/scrobbles?per_page=2&page=2"
+
+	_, _, last = lib("GET", "/scrobbles", query={"per_page": 2, "page": 4})
+	assert [s["time"] for s in last["data"]] == [LAST_YEAR]
+	assert last["pagination"]["next"] is None
+
+
+def test_since_and_until_are_exact_to_the_second(lib):
+	_, _, body = lib("GET", "/scrobbles", query={"since": T + 60, "until": T + 180, "order": "asc"})
+	assert [s["time"] for s in body["data"]] == [T + 60, T + 120, T + 180]
+
+
+@pytest.mark.parametrize("query, parameter", [
+	({"per_page": 0}, "per_page"),
+	({"per_page": 501}, "per_page"),
+	({"page": "x"}, "page"),
+	({"order": "sideways"}, "order"),
+	({"in": "bogus"}, "in"),
+	({"since": T, "in": "2024"}, "in"),
+	({"artist": "Ines Morel", "artist_id": 1}, "artist_id"),
+])
+def test_bad_parameters_are_a_400_naming_them(lib, query, parameter):
+	status, _, body = lib("GET", "/scrobbles", query=query)
+	assert status == 400, body
+	assert body["error"]["type"] == "invalid_parameter"
+	assert body["error"]["details"]["parameter"] == parameter
+
+
+def test_a_scrobble_carries_ids_images_and_links(lib):
+	status, _, body = lib("GET", f"/scrobbles/{T + 300}")
+	assert status == 200, body
+	track = body["data"]["track"]
+	marrow = sqldb.get_artist_id("Marrow", create_new=False)
+	assert body["data"]["id"] == T + 300
+	assert track["id"] == sqldb.get_track_id(UNDERTOW, create_new=False)
+	assert track["artists"][0] == {"id": marrow, "name": "Marrow"}
+	assert track["album"]["title"] == "Salt Year"
+	assert track["image_url"].startswith("/image?")
+	assert track["url"].startswith("/track?")
+
+
+def test_an_unknown_scrobble_is_not_found(lib):
+	status, _, body = lib("GET", "/scrobbles/12345")
+	assert status == 404
+	assert body["error"]["type"] == "not_found"
+
+
+def test_submitting_a_scrobble(lib):
+	new = {"artists": ["Ines Morel"], "title": "Minuit", "time": T + 1000, "duration": 180}
+	status, _, body = lib("POST", "/scrobbles", json_body=new, headers=SCROBBLE)
+	assert status == 201, body
+	assert body["data"]["created"] is True
+	assert body["data"]["scrobble"]["track"]["title"] == "Minuit"
+	assert sqldb.get_scrobble(timestamp=T + 1000)["origin"] == "client:testclient"
+
+	# sent again, it's already there
+	status, _, body = lib("POST", "/scrobbles", json_body=new, headers=SCROBBLE)
+	assert (status, body["data"]["created"]) == (200, False)
+
+	# a different track at the same second
+	status, _, body = lib("POST", "/scrobbles", json_body={**new, "title": "Chambre Claire"}, headers=SCROBBLE)
+	assert status == 409, body
+	assert body["error"]["details"]["existing"]["track"]["title"] == "Minuit"
+
+
+@pytest.mark.parametrize("body, parameter", [
+	({"artists": "Ines Morel", "title": "Minuit"}, "artists"),
+	({"artists": ["Ines Morel"]}, "title"),
+	({"artist": ["Ines Morel"], "title": "Minuit"}, "artist"),
+	({"artists": ["Ines Morel"], "title": "Minuit", "time": "yesterday"}, "time"),
+])
+def test_a_malformed_scrobble_is_a_400(lib, body, parameter):
+	status, _, response = lib("POST", "/scrobbles", json_body=body, headers=SCROBBLE)
+	assert status == 400, response
+	assert response["error"]["details"]["parameter"] == parameter
+
+
+def scrobble_exists(time):
+	try:
+		sqldb.get_scrobble(timestamp=time)
+		return True
+	except IndexError:
+		return False
+
+
+@pytest.mark.parametrize("headers, status", [(None, 401), (SCROBBLE, 403), (FULL, 204)], ids=["no-key", "scrobble-key", "full-key"])
+def test_deleting_a_scrobble_needs_full_access(lib, headers, status):
+	got, _, body = lib("DELETE", f"/scrobbles/{T}", headers=headers)
+	assert got == status, body
+	assert scrobble_exists(T) == (status != 204)

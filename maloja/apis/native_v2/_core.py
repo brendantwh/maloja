@@ -122,7 +122,8 @@ def to_error(e):
 	if isinstance(e, exc.MissingEntityParameter):
 		return ApiError(400, "invalid_parameter", "This needs an artist, a track or an album.")
 	if isinstance(e, exc.DuplicateTimestamp):
-		return ApiError(409, "duplicate_timestamp", "A different scrobble already has this timestamp.", {"existing": ser.scrobble(e.existing_scrobble)})
+		existing = e.existing_scrobble or database.sqldb.get_scrobble(timestamp=e.rejected_scrobble["time"])
+		return ApiError(409, "duplicate_timestamp", "A different scrobble already has this timestamp.", {"existing": ser.scrobble(existing)})
 	if isinstance(e, exc.EntityExists):
 		return ApiError(409, "exists", "This already exists. Consider merging instead.", {"entity": e.entitydict})
 	if isinstance(e, exc.DatabaseNotBuilt):

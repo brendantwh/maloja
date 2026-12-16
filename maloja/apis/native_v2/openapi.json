@@ -5,29 +5,69 @@
 		"version": "2",
 		"description": "The native API of a Maloja server, at /apis/mlj_2. Every response is JSON: {\"data\": ...} on success, with \"pagination\" for lists, and {\"error\": {\"type\", \"message\", \"details\"}} with a 4xx or 5xx status otherwise. Times are unix seconds. URLs in responses are relative to the server."
 	},
-	"servers": [{"url": "/apis/mlj_2"}],
+	"servers": [
+		{
+			"url": "/apis/mlj_2"
+		}
+	],
 	"components": {
 		"securitySchemes": {
-			"key": {"type": "http", "scheme": "bearer", "description": "An API key from the API Keys admin page, as 'Authorization: Bearer <key>'. A ?key= query parameter works too, but ends up in logs."}
+			"key": {
+				"type": "http",
+				"scheme": "bearer",
+				"description": "An API key from the API Keys admin page, as 'Authorization: Bearer <key>'. A ?key= query parameter works too, but ends up in logs."
+			}
 		},
 		"responses": {
 			"Error": {
 				"description": "Something went wrong",
-				"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
 			}
 		},
 		"schemas": {
 			"Error": {
 				"type": "object",
-				"required": ["error"],
+				"required": [
+					"error"
+				],
 				"properties": {
 					"error": {
 						"type": "object",
-						"required": ["type", "message"],
+						"required": [
+							"type",
+							"message"
+						],
 						"properties": {
-							"type": {"type": "string", "enum": ["invalid_parameter", "auth_required", "invalid_key", "forbidden", "not_found", "method_not_allowed", "ambiguous_entity", "duplicate_timestamp", "exists", "not_ready", "server_error", "error"]},
-							"message": {"type": "string", "description": "Can be shown to people"},
-							"details": {"description": "Depends on the type, e.g. {parameter, value} for invalid_parameter"}
+							"type": {
+								"type": "string",
+								"enum": [
+									"invalid_parameter",
+									"auth_required",
+									"invalid_key",
+									"forbidden",
+									"not_found",
+									"method_not_allowed",
+									"ambiguous_entity",
+									"duplicate_timestamp",
+									"exists",
+									"not_ready",
+									"server_error",
+									"error"
+								]
+							},
+							"message": {
+								"type": "string",
+								"description": "Can be shown to people"
+							},
+							"details": {
+								"description": "Depends on the type, e.g. {parameter, value} for invalid_parameter"
+							}
 						}
 					}
 				}
@@ -35,17 +75,384 @@
 			"Info": {
 				"type": "object",
 				"properties": {
-					"name": {"type": "string"},
-					"version": {"type": "string"},
-					"api_version": {"type": "integer", "const": 2},
+					"name": {
+						"type": "string"
+					},
+					"version": {
+						"type": "string"
+					},
+					"api_version": {
+						"type": "integer",
+						"const": 2
+					},
 					"timezone": {
 						"type": "object",
 						"description": "Day, week, month and year ranges are counted in this time zone",
-						"properties": {"name": {"type": "string"}, "utc_offset_minutes": {"type": "integer"}}
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"utc_offset_minutes": {
+								"type": "integer"
+							}
+						}
 					},
-					"week_start": {"type": "integer", "description": "0 is Sunday, 6 is Saturday"},
-					"reads_require_key": {"type": "boolean"},
-					"database": {"type": "object", "properties": {"ready": {"type": "boolean"}, "complete": {"type": "boolean"}}}
+					"week_start": {
+						"type": "integer",
+						"description": "0 is Sunday, 6 is Saturday"
+					},
+					"reads_require_key": {
+						"type": "boolean"
+					},
+					"database": {
+						"type": "object",
+						"properties": {
+							"ready": {
+								"type": "boolean"
+							},
+							"complete": {
+								"type": "boolean"
+							}
+						}
+					}
+				}
+			},
+			"ArtistRef": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer"
+					},
+					"name": {
+						"type": "string"
+					}
+				}
+			},
+			"AlbumRef": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer"
+					},
+					"title": {
+						"type": "string"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ArtistRef"
+						},
+						"description": "Empty for an album by various artists"
+					}
+				}
+			},
+			"Track": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer"
+					},
+					"title": {
+						"type": "string"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ArtistRef"
+						}
+					},
+					"album": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/AlbumRef"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"length": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "Seconds"
+					},
+					"image_url": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string",
+						"description": "The track's page on the website"
+					}
+				}
+			},
+			"Scrobble": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"description": "The scrobble's key, which is its time"
+					},
+					"time": {
+						"type": "integer",
+						"description": "Unix seconds"
+					},
+					"duration": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "Seconds listened"
+					},
+					"origin": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "e.g. client:<key name>, or the import it came from"
+					},
+					"track": {
+						"$ref": "#/components/schemas/Track"
+					}
+				}
+			},
+			"Pagination": {
+				"type": "object",
+				"properties": {
+					"page": {
+						"type": "integer"
+					},
+					"per_page": {
+						"type": "integer"
+					},
+					"total": {
+						"type": "integer"
+					},
+					"total_pages": {
+						"type": "integer"
+					},
+					"next": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "URL of the next page"
+					},
+					"prev": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				}
+			},
+			"NewScrobble": {
+				"type": "object",
+				"required": [
+					"artists",
+					"title"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"artists": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"minItems": 1
+					},
+					"title": {
+						"type": "string"
+					},
+					"album": {
+						"type": "string"
+					},
+					"album_artists": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Leave out to take the track artists; [] for various artists"
+					},
+					"time": {
+						"type": "integer",
+						"description": "Unix seconds; leave out for now"
+					},
+					"duration": {
+						"type": "integer",
+						"description": "Seconds listened"
+					},
+					"length": {
+						"type": "integer",
+						"description": "Seconds the track lasts"
+					},
+					"fix": {
+						"type": "boolean",
+						"default": true,
+						"description": "Let the server's rules clean up the names"
+					}
+				}
+			},
+			"ScrobbleResult": {
+				"type": "object",
+				"properties": {
+					"created": {
+						"type": "boolean",
+						"description": "False when this scrobble was already there"
+					},
+					"scrobble": {
+						"$ref": "#/components/schemas/Scrobble"
+					}
+				}
+			}
+		},
+		"parameters": {
+			"page": {
+				"name": "page",
+				"in": "query",
+				"required": false,
+				"description": "Page number, from 1",
+				"schema": {
+					"type": "integer",
+					"minimum": 1,
+					"default": 1
+				}
+			},
+			"per_page": {
+				"name": "per_page",
+				"in": "query",
+				"required": false,
+				"description": "Entries per page",
+				"schema": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 500,
+					"default": 50
+				}
+			},
+			"in": {
+				"name": "in",
+				"in": "query",
+				"required": false,
+				"description": "A period, as on the website: '2024', '2024/06' or '2024-06', '2024-06-01', '2024/W23', 'today', 'thisweek', 'thismonth', 'thisyear', 'alltime', a weekday or a month name",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"from": {
+				"name": "from",
+				"in": "query",
+				"required": false,
+				"description": "Start of the range, in the same forms as 'in'",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"to": {
+				"name": "to",
+				"in": "query",
+				"required": false,
+				"description": "End of the range, in the same forms as 'in'",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"since": {
+				"name": "since",
+				"in": "query",
+				"required": false,
+				"description": "Start of the range in unix seconds, to the second. Not together with in/from/to.",
+				"schema": {
+					"type": "integer",
+					"minimum": 0
+				}
+			},
+			"until": {
+				"name": "until",
+				"in": "query",
+				"required": false,
+				"description": "End of the range in unix seconds, to the second. Not together with in/from/to.",
+				"schema": {
+					"type": "integer",
+					"minimum": 0
+				}
+			},
+			"artist_id": {
+				"name": "artist_id",
+				"in": "query",
+				"required": false,
+				"description": "Only this artist",
+				"schema": {
+					"type": "integer"
+				}
+			},
+			"track_id": {
+				"name": "track_id",
+				"in": "query",
+				"required": false,
+				"description": "Only this track",
+				"schema": {
+					"type": "integer"
+				}
+			},
+			"album_id": {
+				"name": "album_id",
+				"in": "query",
+				"required": false,
+				"description": "Only this album",
+				"schema": {
+					"type": "integer"
+				}
+			},
+			"artist": {
+				"name": "artist",
+				"in": "query",
+				"required": false,
+				"description": "An artist by name. With title or album, the track's or album's artists, repeated for each, in any order.",
+				"schema": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"explode": true
+			},
+			"title": {
+				"name": "title",
+				"in": "query",
+				"required": false,
+				"description": "A track by title, with its artists in 'artist'. The title alone works when only one track has it.",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"album": {
+				"name": "album",
+				"in": "query",
+				"required": false,
+				"description": "An album by title, with its artists in 'artist'. The title alone works when only one album has it.",
+				"schema": {
+					"type": "string"
+				}
+			},
+			"associated": {
+				"name": "associated",
+				"in": "query",
+				"required": false,
+				"description": "With an artist: also count the artists credited as them",
+				"schema": {
+					"type": "boolean",
+					"default": false
+				}
+			},
+			"id": {
+				"name": "id",
+				"in": "path",
+				"required": true,
+				"description": "The id",
+				"schema": {
+					"type": "integer"
 				}
 			}
 		}
@@ -55,28 +462,332 @@
 			"get": {
 				"summary": "The server, its version and time zone",
 				"responses": {
-					"200": {"description": "The server", "content": {"application/json": {"schema": {"type": "object", "properties": {"data": {"$ref": "#/components/schemas/Info"}}}}}}
+					"200": {
+						"description": "The server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Info"
+										}
+									}
+								}
+							}
+						}
+					}
 				}
 			}
 		},
 		"/auth/check": {
 			"get": {
 				"summary": "Whether a key is valid, and what it may do",
-				"security": [{"key": []}],
+				"security": [
+					{
+						"key": []
+					}
+				],
 				"responses": {
-					"200": {"description": "The key's client and scope", "content": {"application/json": {"schema": {"type": "object", "properties": {"data": {"type": "object", "properties": {
-						"client": {"type": ["string", "null"], "description": "The key's name, null for the admin's browser session"},
-						"scope": {"type": "string", "enum": ["scrobble", "full"]},
-						"admin": {"type": "boolean"}
-					}}}}}}},
-					"401": {"$ref": "#/components/responses/Error"}
+					"200": {
+						"description": "The key's client and scope",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"client": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "The key's name, null for the admin's browser session"
+												},
+												"scope": {
+													"type": "string",
+													"enum": [
+														"scrobble",
+														"full"
+													]
+												},
+												"admin": {
+													"type": "boolean"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					}
 				}
 			}
 		},
 		"/openapi.json": {
 			"get": {
 				"summary": "This document",
-				"responses": {"200": {"description": "The OpenAPI document"}}
+				"responses": {
+					"200": {
+						"description": "The OpenAPI document"
+					}
+				}
+			}
+		},
+		"/scrobbles": {
+			"get": {
+				"summary": "Scrobbles, newest first",
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/track_id"
+					},
+					{
+						"$ref": "#/components/parameters/album_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/title"
+					},
+					{
+						"$ref": "#/components/parameters/album"
+					},
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
+						"$ref": "#/components/parameters/in"
+					},
+					{
+						"$ref": "#/components/parameters/from"
+					},
+					{
+						"$ref": "#/components/parameters/to"
+					},
+					{
+						"$ref": "#/components/parameters/since"
+					},
+					{
+						"$ref": "#/components/parameters/until"
+					},
+					{
+						"name": "order",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": [
+								"desc",
+								"asc"
+							],
+							"default": "desc"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/page"
+					},
+					{
+						"$ref": "#/components/parameters/per_page"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Scrobbles",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/Scrobble"
+											}
+										},
+										"pagination": {
+											"$ref": "#/components/schemas/Pagination"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			},
+			"post": {
+				"summary": "Submit a scrobble",
+				"description": "201 when it was added, 200 when it was already there. Unknown fields are a 400.",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/NewScrobble"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/ScrobbleResult"
+										}
+									}
+								}
+							}
+						}
+					},
+					"200": {
+						"description": "Already there",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/ScrobbleResult"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/scrobbles/{id}": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"get": {
+				"summary": "One scrobble",
+				"responses": {
+					"200": {
+						"description": "The scrobble",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"$ref": "#/components/schemas/Scrobble"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			},
+			"delete": {
+				"summary": "Delete a scrobble (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "Deleted"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		},
+		"/scrobbles/{id}/reparse": {
+			"parameters": [
+				{
+					"$ref": "#/components/parameters/id"
+				}
+			],
+			"post": {
+				"summary": "Run a scrobble through the current rules again (full access)",
+				"security": [
+					{
+						"key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The scrobble, and whether it changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"data": {
+											"type": "object",
+											"properties": {
+												"changed": {
+													"type": "boolean"
+												},
+												"scrobble": {
+													"$ref": "#/components/schemas/Scrobble"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"403": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
 			}
 		}
 	}
