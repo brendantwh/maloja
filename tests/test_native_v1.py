@@ -123,3 +123,18 @@ def test_iso_dates_are_understood(lib, query, amount):
 	status, body = lib("numscrobbles", query)
 	assert status == 200, body
 	assert body["amount"] == amount
+
+
+# scrobbles come newest first unless reverse is off
+@pytest.mark.parametrize("value", ["false", "0", "no"])
+def test_reverse_accepts_false_values(lib, value):
+	status, body = lib("scrobbles", ("reverse", value))
+	assert status == 200, body
+	assert body["list"][0]["time"] == LAST_YEAR
+
+
+@pytest.mark.parametrize("name", ["reverse", "associated", "separate"])
+def test_a_flag_with_another_value_is_a_400(lib, name):
+	status, body = lib("scrobbles", ("artist", "Ines Morel"), (name, "maybe"))
+	assert status == 400, body
+	assert body["error"]["value"] == {"parameter": name, "value": "maybe"}

@@ -18,6 +18,18 @@ def int_param(name,value):
 		raise InvalidParameter(name,value)
 
 
+FLAG_VALUES = {"yes":True,"true":True,"1":True,"no":False,"false":False,"0":False}
+
+def flag_param(keys,name):
+	"""True or False for a yes/no key, None if it isn't given"""
+	if name not in keys: return None
+	value = keys.get(name)
+	try:
+		return FLAG_VALUES[value.lower()]
+	except (KeyError,AttributeError):
+		raise InvalidParameter(name,value)
+
+
 # this also sets defaults!
 def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack=False,forceArtist=False,forceAlbum=False,api=False):
 
@@ -60,7 +72,7 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 	if "track" in accepted_entities and "title" in keys:
 		filterkeys.update({"track":{"artists":trackartists,"title":keys.get("title")}})
 	if "artist" in accepted_entities and "artist" in keys and not artist_names_entity:
-		filterkeys.update({"artist": keys.get("artist"), "associated": (keys.get('associated', 'no').lower() == 'yes')})
+		filterkeys.update({"artist": keys.get("artist"), "associated": bool(flag_param(keys,"associated"))})
 		# associated is only used for filtering by artist, to indicate that we include associated artists
 		# for actual artist charts, to show that we want to count them, use 'unified'
 	if "album" in accepted_entities and "albumtitle" in keys:
@@ -108,13 +120,13 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 	#amountkeys["reverse"] = (keys.get("reverse","no").lower() == "yes")
 	# we have different defaults for different things, so here we need to actually pass true false or nothing dependent
 	# on whether its specified
-	if keys.get("reverse","").lower() == 'yes': amountkeys['reverse'] = True
-	elif keys.get("reverse","").lower() == 'no': amountkeys['reverse'] = False
+	reverse = flag_param(keys,"reverse")
+	if reverse is not None: amountkeys['reverse'] = reverse
 
 	#5
 	specialkeys = {}
 	#if "remote" in keys: specialkeys["remote"] = keys["remote"]
-	specialkeys["separate"] = (keys.get('separate','no').lower() == 'yes')
+	specialkeys["separate"] = bool(flag_param(keys,"separate"))
 	for k in keys:
 		if k in ['remote','b64']:
 			# TODO: better solution!
