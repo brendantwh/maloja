@@ -134,6 +134,21 @@ A scrobble to submit:
 
 Each scrobble comes with its track, and each track, album and artist has an `id`, an `image_url` and the `url` of its page on the website.
 
+## Artists, tracks and albums
+
+| Request | Does |
+| --- | --- |
+| `GET /artists`, `/tracks`, `/albums` | All of them, by name. `/tracks` and `/albums` take an artist filter; `/tracks` counts scrobbles in a time range. |
+| `GET /artists/{id}`, `/tracks/{id}`, `/albums/{id}` | One of them, with its all-time `stats`: scrobbles, rank, certification, medals (the years at No. 1, 2 and 3) and weeks at No. 1 |
+| `GET /artists/lookup?artist=…` | The same, by name |
+| `GET /tracks/lookup?title=…&artist=…` | The same, by title and artists in any order, or the title alone when it's unique |
+| `GET /albums/lookup?album=…&artist=…` | The same for albums |
+| `GET /artists/{id}/tracks` | The artist's tracks as a chart for a time range |
+| `GET /artists/{id}/albums` | The artist's own albums, and the albums they appear on |
+| `GET /albums/{id}/tracks` | The album's tracks as a chart for a time range |
+
+An artist also has `associated` (the artists credited as them) and `credited_as` (who their scrobbles count for, if anyone). An album's `artists` is `[]` for various artists.
+
 # API version 1 (frozen)
 
 Version 1 gets bug fixes only. New apps should use [version 2](#api-version-2).

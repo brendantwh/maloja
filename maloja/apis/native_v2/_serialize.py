@@ -65,6 +65,31 @@ def scrobble(scrobbledict):
 	}
 
 
+def chart_entry(kind, entry):
+	"""A row of the database's charts: its rank, scrobbles and entity"""
+	if kind == "artist":
+		row = {"artist": artist(entry["artist"], entry.get("artist_id")), "real_scrobbles": entry.get("real_scrobbles", entry["scrobbles"])}
+		if "associated_artists" in entry:
+			row["associated_artists"] = [artist_ref(a) for a in entry["associated_artists"]]
+	elif kind == "track":
+		row = {"track": track(entry["track"], entry.get("track_id"))}
+	else:
+		row = {"album": album(entry["album"], entry.get("album_id"))}
+	return {"rank": entry["rank"], "scrobbles": entry["scrobbles"], **row}
+
+
+def stats(info):
+	"""The all-time standing from database.artist_info, track_info or album_info"""
+	medals = info.get("medals") or {}
+	return {
+		"scrobbles": info["scrobbles"],
+		"rank": info.get("position"),
+		"certification": info.get("certification"),
+		"medals": {kind: [int(y) if str(y).isdigit() else y for y in medals.get(kind, [])] for kind in ("gold", "silver", "bronze")},
+		"top_weeks": info.get("topweeks", 0),
+	}
+
+
 def timerange(rng):
 	if rng is None or rng.unlimited():
 		return {"from": None, "to": None, "label": "All time", "query": "in=alltime"}
