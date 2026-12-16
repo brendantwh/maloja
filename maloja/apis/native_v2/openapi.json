@@ -1,0 +1,83 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Maloja API",
+		"version": "2",
+		"description": "The native API of a Maloja server, at /apis/mlj_2. Every response is JSON: {\"data\": ...} on success, with \"pagination\" for lists, and {\"error\": {\"type\", \"message\", \"details\"}} with a 4xx or 5xx status otherwise. Times are unix seconds. URLs in responses are relative to the server."
+	},
+	"servers": [{"url": "/apis/mlj_2"}],
+	"components": {
+		"securitySchemes": {
+			"key": {"type": "http", "scheme": "bearer", "description": "An API key from the API Keys admin page, as 'Authorization: Bearer <key>'. A ?key= query parameter works too, but ends up in logs."}
+		},
+		"responses": {
+			"Error": {
+				"description": "Something went wrong",
+				"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+			}
+		},
+		"schemas": {
+			"Error": {
+				"type": "object",
+				"required": ["error"],
+				"properties": {
+					"error": {
+						"type": "object",
+						"required": ["type", "message"],
+						"properties": {
+							"type": {"type": "string", "enum": ["invalid_parameter", "auth_required", "invalid_key", "forbidden", "not_found", "method_not_allowed", "ambiguous_entity", "duplicate_timestamp", "exists", "not_ready", "server_error", "error"]},
+							"message": {"type": "string", "description": "Can be shown to people"},
+							"details": {"description": "Depends on the type, e.g. {parameter, value} for invalid_parameter"}
+						}
+					}
+				}
+			},
+			"Info": {
+				"type": "object",
+				"properties": {
+					"name": {"type": "string"},
+					"version": {"type": "string"},
+					"api_version": {"type": "integer", "const": 2},
+					"timezone": {
+						"type": "object",
+						"description": "Day, week, month and year ranges are counted in this time zone",
+						"properties": {"name": {"type": "string"}, "utc_offset_minutes": {"type": "integer"}}
+					},
+					"week_start": {"type": "integer", "description": "0 is Sunday, 6 is Saturday"},
+					"reads_require_key": {"type": "boolean"},
+					"database": {"type": "object", "properties": {"ready": {"type": "boolean"}, "complete": {"type": "boolean"}}}
+				}
+			}
+		}
+	},
+	"paths": {
+		"/info": {
+			"get": {
+				"summary": "The server, its version and time zone",
+				"responses": {
+					"200": {"description": "The server", "content": {"application/json": {"schema": {"type": "object", "properties": {"data": {"$ref": "#/components/schemas/Info"}}}}}}
+				}
+			}
+		},
+		"/auth/check": {
+			"get": {
+				"summary": "Whether a key is valid, and what it may do",
+				"security": [{"key": []}],
+				"responses": {
+					"200": {"description": "The key's client and scope", "content": {"application/json": {"schema": {"type": "object", "properties": {"data": {"type": "object", "properties": {
+						"client": {"type": ["string", "null"], "description": "The key's name, null for the admin's browser session"},
+						"scope": {"type": "string", "enum": ["scrobble", "full"]},
+						"admin": {"type": "boolean"}
+					}}}}}}},
+					"401": {"$ref": "#/components/responses/Error"}
+				}
+			}
+		},
+		"/openapi.json": {
+			"get": {
+				"summary": "This document",
+				"responses": {"200": {"description": "The OpenAPI document"}}
+			}
+		}
+	}
+}

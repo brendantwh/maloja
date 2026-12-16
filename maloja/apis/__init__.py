@@ -24,6 +24,10 @@ def init_apis(server):
 	for api in native_apis:
 		api.mount(server=server,path="apis/"+api.__apipath__)
 
+	# before the catch-all below, which would otherwise answer its GET requests
+	from . import native_v2
+	native_v2.mount(server)
+
 	for api in standardized_apis:
 		# serve every alias directly: a redirect would turn POST into GET and lose the scrobble,
 		# and many clients don't follow redirects at all
