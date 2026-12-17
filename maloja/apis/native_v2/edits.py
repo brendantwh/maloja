@@ -5,6 +5,7 @@ import binascii
 import re
 
 from ... import database, images
+from ...database import sqldb
 from ...malojauri import InvalidParameter
 from . import _params as params
 from . import _serialize as ser
@@ -78,11 +79,18 @@ def merge_albums(id):
 
 ### who a track or album is by, and a track's album
 
+def changed_artists(artists, name, remove):
+	return [a for a in artists if a != name] if remove else artists + [name]
+
+
+# a change of artists can make a track or album the same as another one, which it's then merged into,
+# so the answer is whichever is left, found by its new artists
 def track_artist(id, artist_id, remove):
-	params.track_by_id(id)
-	params.artist_name(artist_id)
+	track = params.track_by_id(id)
+	name = params.artist_name(artist_id)
 	database.associate_tracks_to_artist(artist_id, [id], remove=remove)
-	return ser.track(params.track_by_id(id), id)
+	left = sqldb.get_track_id({"artists": changed_artists(track["artists"], name, remove), "title": track["title"]}, create_new=False) or id
+	return ser.track(params.track_by_id(left), left)
 
 
 @route("POST", "/tracks/{id}/artists/{artist_id}", scope="full")
@@ -96,10 +104,11 @@ def remove_track_artist(id, artist_id):
 
 
 def album_artist(id, artist_id, remove):
-	params.album_by_id(id)
-	params.artist_name(artist_id)
+	album = params.album_by_id(id)
+	name = params.artist_name(artist_id)
 	database.associate_albums_to_artist(artist_id, [id], remove=remove)
-	return ser.album(params.album_by_id(id), id)
+	left = sqldb.get_album_id({"artists": changed_artists(album["artists"] or [], name, remove), "albumtitle": album["albumtitle"]}, create_new=False) or id
+	return ser.album(params.album_by_id(left), left)
 
 
 @route("POST", "/albums/{id}/artists/{artist_id}", scope="full")
