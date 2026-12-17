@@ -151,9 +151,11 @@ def error_response(e):
 
 ### routes
 
-def route(method, path, scope=None, envelope=True):
+def route(method, path, scope=None, envelope=True, needs_db=None):
 	"""Registers a handler. It gets the path parameters, and 'auth' if it asks for it.
-	It returns the data, a Page, or None for 204 No Content. Without the envelope, the data is the whole response."""
+	It returns the data, a Page, or None for 204 No Content. Without the envelope, the data is the whole response.
+	Routes with a scope use the database, so they wait while it's being upgraded, unless needs_db says otherwise."""
+	needs_db = (scope is not None) if needs_db is None else needs_db
 	rule = re.sub(r"\{(\w+)\}", lambda m: f"<{m[1]}:int>" if m[1] in INT_PARAMS else f"<{m[1]}>", path)
 
 	def decorator(func):
@@ -164,6 +166,8 @@ def route(method, path, scope=None, envelope=True):
 				response.set_header(name, value)
 			try:
 				who = authorize(scope)
+				if needs_db and not database.dbstatus["healthy"]:
+					raise database.exceptions.DatabaseNotBuilt()
 				result = func(**urlargs, **({"auth": who} if wants_auth else {}))
 			except Exception as e:
 				return error_response(to_error(e))

@@ -467,3 +467,22 @@ def test_names_in_any_script_filter_and_paginate(lib):
 	link = urlsplit(first["pagination"]["next"])
 	status, _, second = lib("GET", link.path.removeprefix(BASE), query=parse_qsl(link.query))
 	assert (status, [s["time"] for s in second["data"]]) == (200, [T + 700]), second
+
+
+### while the database is being upgraded
+
+@pytest.mark.parametrize("method, path, body, headers", [
+	("POST", "/scrobbles", {"artists": ["A"], "title": "B", "time": T + 5000}, SCROBBLE),
+	("GET", f"/scrobbles/{T}", None, None),
+	("GET", "/search?q=min", None, None),
+	("GET", "/wrapped/2024", None, None),
+	("PUT", "/artists/1/image", {"b64": "data:image/png;base64,AAAA"}, FULL),
+], ids=["submit", "scrobble", "search", "wrapped", "image"])
+def test_data_routes_wait_for_the_database(lib, monkeypatch, method, path, body, headers):
+	from maloja import database
+	monkeypatch.setitem(database.dbstatus, "healthy", False)
+	path, _, query = path.partition("?")
+	status, response_headers, response = lib(method, path, query=dict([query.split("=")]) if query else None, json_body=body, headers=headers)
+	assert (status, response["error"]["type"]) == (503, "not_ready"), response
+	assert response_headers["Retry-After"]
+	assert not scrobble_exists(T + 5000)
