@@ -12,7 +12,7 @@ from doreah.io import col
 
 
 basic_files = [
-	('config',	['rules/*.tsv','settings.ini','apikeys.yml','custom_css/*.css']),
+	('config',	['rules/*.tsv','settings.ini','apikeys.yml','apikey_scopes.yml','custom_css/*.css']),
 	('state',	['auth/auth.sqlite','malojadb.sqlite'])
 ]
 expanded_files = [
