@@ -172,12 +172,12 @@ These need a key with full access, or the admin's browser session. Each answers 
 | `PATCH /artists/{id}` | `{"name": …}` | Rename. 409 `exists` when another artist has the name: merge them instead. |
 | `PATCH /tracks/{id}`, `/albums/{id}` | `{"title": …}` | Rename |
 | `POST /artists/{id}/merge`, `/tracks/{id}/merge`, `/albums/{id}/merge` | `{"source_ids": [3, 4]}` | Merge the sources into the one in the path |
-| `POST` or `DELETE /tracks/{id}/artists/{artist_id}` | | Add an artist to a track, or take them off |
-| `POST` or `DELETE /albums/{id}/artists/{artist_id}` | | The same for albums |
+| `POST` or `DELETE /tracks/{id}/artists/{artist_id}` | | Add an artist to a track, or take them off. A track keeps at least one artist: taking off the last is a 400. |
+| `POST` or `DELETE /albums/{id}/artists/{artist_id}` | | The same for albums. An album can lose its last artist, which makes it an album by various artists. |
 | `PUT /tracks/{id}/album` | `{"album_id": 7}` or `{"album_id": null}` | Put a track on an album, or take it off its album |
 | `PUT /artists/{id}/image`, `/tracks/{id}/image`, `/albums/{id}/image` | `{"b64": "data:image/png;base64,…"}` | Set the image |
 
-Renames and merges teach Maloja the old names (the `learn_aliases` setting), so later scrobbles with them go to the right place.
+Adding an artist who's already there, or taking off one who isn't, changes nothing and answers 200. A change of artists can make a track or album the same as another one; they're merged, and the answer is the one that's left, with its id. Renames and merges teach Maloja the old names (the `learn_aliases` setting), so later scrobbles with them go to the right place.
 
 # API version 1 (frozen)
 
