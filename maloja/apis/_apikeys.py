@@ -37,6 +37,13 @@ class ScopedKeyStore(KeyStore):
 		self.scopes[identifier] = scope
 		self.write_scopes()
 
+	def add_key(self,identifier,key):
+		# a new secret under a name that's taken is a new key, so it starts out able to scrobble only
+		replaced = identifier in self.keys and self.keys[identifier] != key
+		super().add_key(identifier,key)
+		if replaced and self.scopes.pop(identifier,None) is not None:
+			self.write_scopes()
+
 	def delete_key(self,identifier):
 		super().delete_key(identifier)
 		# a new key under the same name starts out able to scrobble only

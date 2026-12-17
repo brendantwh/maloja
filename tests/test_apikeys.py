@@ -58,3 +58,12 @@ def test_the_keys_page_shows_what_each_key_may_do(api):
 	assert status == 200, page
 	assert 'aria-label="Access for testclient"' in page
 	assert '<option value="full" selected>' in page
+
+
+def test_a_new_secret_under_an_existing_name_can_only_scrobble(tmp_path):
+	keys = store(tmp_path)
+	keys.add_key("phone", "secret")
+	keys.set_scope("phone", "full")
+	# what the admin page's New Key does when the name is taken
+	keys.update({"phone": "another"})
+	assert store(tmp_path).scope("phone") == "scrobble"
