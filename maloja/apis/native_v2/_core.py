@@ -63,7 +63,8 @@ class Page:
 
 
 def page_url(page):
-	query = [(k, v) for k, v in request.query.allitems() if k != "page"] + [("page", str(page))]
+	# a key given in the query stays out of the links, which clients show and log
+	query = [(k, v) for k, v in request.query.allitems() if k not in ("page", "key", "apikey")] + [("page", str(page))]
 	return request.path + "?" + urlencode(query)
 
 

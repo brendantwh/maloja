@@ -444,3 +444,14 @@ def test_a_link_that_makes_a_duplicate_answers_with_the_one_that_is_left(lib):
 		assert [a["name"] for a in body["data"]["artists"]] == ["Marrow", "Tide"]
 		_, _, again = lib("GET", f"/{kind}s/{body['data']['id']}")
 		assert again["data"]["id"] == body["data"]["id"]
+
+
+def test_a_key_is_never_repeated_back(lib, api):
+	_, _, body = lib("GET", "/scrobbles", query={"key": "fullkey", "per_page": 1})
+	assert "fullkey" not in body["pagination"]["next"]
+	_, _, body = lib("GET", "/scrobbles", query={"apikey": "fullkey", "per_page": 1})
+	assert "fullkey" not in body["pagination"]["next"]
+	# an old client that sends its key in the body, the way v1 takes it
+	status, _, text = api("POST", BASE + "/scrobbles", json={"key": "fullkey", "artists": ["A"], "title": "B"}, headers=SCROBBLE)
+	assert status == 400
+	assert "fullkey" not in text
