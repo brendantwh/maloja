@@ -165,3 +165,12 @@ def test_an_explicit_track_artist_wins_over_the_artist(lib):
 def test_an_unknown_album_has_no_scrobbles(lib, query):
 	status, body = lib("scrobbles", *query)
 	assert (status, body["list"]) == (200, []), body
+
+
+def test_a_track_without_artists_does_not_break_a_title_lookup(lib):
+	# an image upload that names only a title can leave a track with no artists
+	sqldb.get_track_id({"artists": [], "title": "Future"})
+	sqldb.add_scrobble({"time": T + 900, "track": {"artists": ["Delta"], "title": "Future"}, "origin": "client:test", "rawscrobble": None})
+	status, body = lib("scrobbles", ("title", "Future"))
+	assert status == 200, body
+	assert [s["track"]["artists"] for s in body["list"]] == [["Delta"]]

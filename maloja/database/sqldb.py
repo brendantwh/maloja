@@ -2113,8 +2113,10 @@ def get_tracks_by_title(title,dbconn=None):
 		DB['tracks'].c.title_normalized == normalize_name(title)
 	)
 	result = dbconn.execute(op).all()
+	# a track can be left without artists (an image upload that names only a title), which can't be anyone's
+	artists = get_artists_of_tracks(set(row.id for row in result), dbconn=dbconn)
 
-	return [get_track(row.id,dbconn=dbconn) for row in result]
+	return [get_track(row.id,dbconn=dbconn) for row in result if artists.get(row.id)]
 
 @cached_wrapper
 @connection_provider
