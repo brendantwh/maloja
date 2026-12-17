@@ -545,3 +545,45 @@ def test_steps_cover_the_whole_range(lib, query, steps):
 	status, _, body = lib("GET", "/pulse", query=query)
 	assert status == 200, body
 	assert [(r["range"]["label"], r["scrobbles"]) for r in body["data"]] == steps
+
+
+### the spec matches what the routes answer
+
+def spec_data_is_a_list(operation):
+	schema = operation["responses"]["200"]["content"]["application/json"]["schema"]["properties"]["data"]
+	return schema.get("type") == "array"
+
+
+def test_responses_have_the_shape_the_spec_says(lib):
+	from maloja.apis.native_v2 import ROUTES
+	i = {**entity_ids(), **ids()}
+	paths = {"/artists/{id}": i["ines"], "/tracks/{id}": i["undertow"], "/albums/{id}": i["chambre_album"], "/scrobbles/{id}": T}
+	queries = {"/performance": {"artist": "Ines Morel"}, "/search": {"q": "min"}, "/artists/lookup": {"artist": "Ines Morel"},
+		"/tracks/lookup": {"title": "Undertow"}, "/albums/lookup": {"album": "Salt Year"}}
+	_, _, spec = lib("GET", "/openapi.json")
+	checked = 0
+	for method, path in ROUTES:
+		if method != "GET" or path == "/openapi.json":
+			continue
+		real = path.replace("{year}", "2024")
+		for prefix, id in paths.items():
+			real = real.replace(prefix, prefix.replace("{id}", str(id)))
+		status, _, body = lib("GET", real, query=queries.get(path), headers=FULL)
+		assert status == 200, (path, body)
+		assert isinstance(body["data"], list) == spec_data_is_a_list(spec["paths"][path]["get"]), path
+		checked += 1
+	assert checked > 20
+
+
+def test_the_spec_lists_the_errors_a_route_can_give(lib):
+	_, _, spec = lib("GET", "/openapi.json")
+	for path, operations in spec["paths"].items():
+		if path in ("/info", "/openapi.json"):
+			continue
+		for method, operation in operations.items():
+			if method == "parameters":
+				continue
+			names = {p.get("$ref", "").rsplit("/", 1)[-1] for p in operation.get("parameters", []) + operations.get("parameters", [])}
+			# a key can be needed, the database can be upgrading, and names can match several entities
+			expected = {"401"} | ({"503"} if path != "/auth/check" else set()) | ({"409"} if names & {"title", "album"} else set())
+			assert expected <= set(operation["responses"]), (method, path, expected - set(operation["responses"]))

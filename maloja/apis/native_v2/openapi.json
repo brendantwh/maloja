@@ -20,7 +20,7 @@
 		},
 		"responses": {
 			"Error": {
-				"description": "Something went wrong",
+				"description": "An error: 401 when a key is needed (for reads only when the server's api_reads_require_key setting is on), 409 when a title matches several entities, 503 while the database is being upgraded",
 				"content": {
 					"application/json": {
 						"schema": {
@@ -808,7 +808,7 @@
 				"name": "step",
 				"in": "query",
 				"required": false,
-				"description": "The length of each step",
+				"description": "The length of each step. Steps are whole units: a one-day range in monthly steps gives that whole month, and the last step of several units is cut short where the range ends",
 				"schema": {
 					"type": "string",
 					"enum": [
@@ -1030,7 +1030,16 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1054,8 +1063,8 @@
 					}
 				},
 				"responses": {
-					"201": {
-						"description": "Added",
+					"200": {
+						"description": "Already there",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -1069,8 +1078,8 @@
 							}
 						}
 					},
-					"200": {
-						"description": "Already there",
+					"201": {
+						"description": "Added",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -1091,6 +1100,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1120,7 +1132,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1143,6 +1161,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1193,6 +1214,9 @@
 					},
 					"404": {
 						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			}
@@ -1231,6 +1255,12 @@
 						}
 					},
 					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1293,7 +1323,13 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1341,7 +1377,13 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1372,7 +1414,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1413,6 +1461,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -1462,7 +1513,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1503,6 +1560,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -1552,7 +1612,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1593,6 +1659,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -1649,7 +1718,13 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1690,10 +1765,16 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -1735,10 +1816,16 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -1804,7 +1891,13 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1849,7 +1942,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1911,7 +2010,13 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -1969,6 +2074,12 @@
 						}
 					},
 					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2040,10 +2151,16 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2109,7 +2226,13 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2153,17 +2276,20 @@
 									"type": "object",
 									"properties": {
 										"data": {
-											"type": "object",
-											"properties": {
-												"range": {
-													"$ref": "#/components/schemas/Range"
-												},
-												"top": {
-													"type": "array",
-													"items": {
-														"$ref": "#/components/schemas/ArtistChartEntry"
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"range": {
+														"$ref": "#/components/schemas/Range"
 													},
-													"description": "Usually one, more when they tie"
+													"top": {
+														"type": "array",
+														"items": {
+															"$ref": "#/components/schemas/ArtistChartEntry"
+														},
+														"description": "Usually one, more when they tie"
+													}
 												}
 											}
 										}
@@ -2173,6 +2299,12 @@
 						}
 					},
 					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2213,17 +2345,20 @@
 									"type": "object",
 									"properties": {
 										"data": {
-											"type": "object",
-											"properties": {
-												"range": {
-													"$ref": "#/components/schemas/Range"
-												},
-												"top": {
-													"type": "array",
-													"items": {
-														"$ref": "#/components/schemas/TrackChartEntry"
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"range": {
+														"$ref": "#/components/schemas/Range"
 													},
-													"description": "Usually one, more when they tie"
+													"top": {
+														"type": "array",
+														"items": {
+															"$ref": "#/components/schemas/TrackChartEntry"
+														},
+														"description": "Usually one, more when they tie"
+													}
 												}
 											}
 										}
@@ -2233,6 +2368,12 @@
 						}
 					},
 					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2273,17 +2414,20 @@
 									"type": "object",
 									"properties": {
 										"data": {
-											"type": "object",
-											"properties": {
-												"range": {
-													"$ref": "#/components/schemas/Range"
-												},
-												"top": {
-													"type": "array",
-													"items": {
-														"$ref": "#/components/schemas/AlbumChartEntry"
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"range": {
+														"$ref": "#/components/schemas/Range"
 													},
-													"description": "Usually one, more when they tie"
+													"top": {
+														"type": "array",
+														"items": {
+															"$ref": "#/components/schemas/AlbumChartEntry"
+														},
+														"description": "Usually one, more when they tie"
+													}
 												}
 											}
 										}
@@ -2293,6 +2437,12 @@
 						}
 					},
 					"400": {
+						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2354,17 +2504,20 @@
 									"type": "object",
 									"properties": {
 										"data": {
-											"type": "object",
-											"properties": {
-												"range": {
-													"$ref": "#/components/schemas/Range"
-												},
-												"scrobbles": {
-													"type": "integer"
-												},
-												"real_scrobbles": {
-													"type": "integer",
-													"description": "With associated=true, the scrobbles of the artist alone"
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"range": {
+														"$ref": "#/components/schemas/Range"
+													},
+													"scrobbles": {
+														"type": "integer"
+													},
+													"real_scrobbles": {
+														"type": "integer",
+														"description": "With associated=true, the scrobbles of the artist alone"
+													}
 												}
 											}
 										}
@@ -2376,10 +2529,16 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2444,17 +2603,20 @@
 									"type": "object",
 									"properties": {
 										"data": {
-											"type": "object",
-											"properties": {
-												"range": {
-													"$ref": "#/components/schemas/Range"
-												},
-												"rank": {
-													"type": [
-														"integer",
-														"null"
-													],
-													"description": "null when it wasn't in the chart"
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"range": {
+														"$ref": "#/components/schemas/Range"
+													},
+													"rank": {
+														"type": [
+															"integer",
+															"null"
+														],
+														"description": "null when it wasn't in the chart"
+													}
 												}
 											}
 										}
@@ -2466,10 +2628,16 @@
 					"400": {
 						"$ref": "#/components/responses/Error"
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
 						"$ref": "#/components/responses/Error"
 					},
 					"409": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -2562,6 +2730,12 @@
 					},
 					"400": {
 						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			}
@@ -2586,7 +2760,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2622,7 +2802,13 @@
 							}
 						}
 					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -2708,6 +2894,12 @@
 					},
 					"400": {
 						"$ref": "#/components/responses/Error"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			}
@@ -2751,6 +2943,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -2824,6 +3019,9 @@
 					},
 					"404": {
 						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				},
 				"requestBody": {
@@ -2838,7 +3036,7 @@
 								"properties": {
 									"b64": {
 										"type": "string",
-										"description": "A data URL: data:image/png;base64,…"
+										"description": "A data URL of a JPEG, PNG or GIF image, whose type matches the image: data:image/png;base64,…"
 									}
 								}
 							}
@@ -2886,6 +3084,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -2959,6 +3160,9 @@
 					},
 					"404": {
 						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				},
 				"requestBody": {
@@ -2973,7 +3177,7 @@
 								"properties": {
 									"b64": {
 										"type": "string",
-										"description": "A data URL: data:image/png;base64,…"
+										"description": "A data URL of a JPEG, PNG or GIF image, whose type matches the image: data:image/png;base64,…"
 									}
 								}
 							}
@@ -3021,6 +3225,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
@@ -3094,6 +3301,9 @@
 					},
 					"404": {
 						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				},
 				"requestBody": {
@@ -3108,7 +3318,7 @@
 								"properties": {
 									"b64": {
 										"type": "string",
-										"description": "A data URL: data:image/png;base64,…"
+										"description": "A data URL of a JPEG, PNG or GIF image, whose type matches the image: data:image/png;base64,…"
 									}
 								}
 							}
@@ -3165,6 +3375,9 @@
 					},
 					"404": {
 						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			},
@@ -3201,6 +3414,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -3254,6 +3470,9 @@
 					},
 					"404": {
 						"$ref": "#/components/responses/Error"
+					},
+					"503": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			},
@@ -3290,6 +3509,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				}
@@ -3334,6 +3556,9 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"503": {
 						"$ref": "#/components/responses/Error"
 					}
 				},
