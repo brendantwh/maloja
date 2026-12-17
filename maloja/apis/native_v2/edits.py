@@ -2,7 +2,10 @@
 
 import base64
 import binascii
+import io
 import re
+
+from PIL import Image
 
 from ... import database, images
 from ...database import sqldb
@@ -151,14 +154,22 @@ def set_track_album(id):
 
 ### images
 
+# the image types the server shows (server.py), and what Pillow calls them
+IMAGE_TYPES = {"jpeg": "JPEG", "jpg": "JPEG", "png": "PNG", "gif": "GIF"}
+
+
 def image_in(data):
+	"""A data URL of a real jpeg, png or gif image"""
 	value = data.get("b64")
 	match = re.fullmatch(r"data:image/(\w+);base64,(.+)", value) if isinstance(value, str) else None
 	try:
-		if not match: raise ValueError
-		base64.b64decode(match[2], validate=True)
-	except (ValueError, binascii.Error):
-		raise InvalidParameter("b64", (value[:40] + "…") if isinstance(value, str) else value)
+		if not match or match[1].lower() not in IMAGE_TYPES: raise ValueError
+		with Image.open(io.BytesIO(base64.b64decode(match[2], validate=True))) as image:
+			if image.format != IMAGE_TYPES[match[1].lower()]: raise ValueError
+			image.verify()
+	except (ValueError, binascii.Error, OSError, SyntaxError):
+		shown = (value[:40] + "…") if isinstance(value, str) else repr(value)
+		raise InvalidParameter("b64", shown + " (a jpeg, png or gif data URL)")
 	return value
 
 
