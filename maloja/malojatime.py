@@ -691,18 +691,20 @@ def ranges(since=None,to=None,within=None,timerange=None,step="month",stepn=1,tr
 
 	d_start = from_timestamp(firstincluded,step)
 	d_start = d_start.next(stepn-1) #last part of first included range
+	# a step of several units that runs past the range is cut short at its last unit, rather than left out
+	d_last = from_timestamp(lastincluded,step)
 	i = 0
 	current_end = d_start
 	current_start = current_end.next((stepn*trail-1)*-1)
 	#ranges = []
-	while current_end.first_stamp() < lastincluded and (max_ is None or i < max_):
+	while current_end.next(1-stepn).first_stamp() <= lastincluded and (max_ is None or i < max_):
 
-
-		if current_start == current_end:
+		end = d_last if current_end.first_stamp() > d_last.first_stamp() else current_end
+		if current_start == end:
 			yield current_start
 			#ranges.append(current_start)
 		else:
-			yield MTRangeComposite(current_start,current_end)
+			yield MTRangeComposite(current_start,end)
 			#ranges.append(MTRangeComposite(current_start,current_end))
 		current_end = current_end.next(stepn)
 		current_start = current_end.next((stepn*trail-1)*-1)

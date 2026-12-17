@@ -534,3 +534,14 @@ def test_an_album_can_lose_its_last_artist(lib):
 	status, _, body = lib("DELETE", f"/albums/{i['chambre_album']}/artists/{i['ines']}", headers=FULL)
 	assert status == 200, body
 	assert body["data"]["artists"] == []
+
+
+@pytest.mark.parametrize("query, steps", [
+	# the last step is cut short at the end of the range, rather than dropped
+	({"in": "2024", "step": "month", "step_size": 5}, [("January to May 2024", 0), ("June to October 2024", 6), ("November to December 2024", 0)]),
+	({"in": "2024-06-01", "step": "day", "step_size": 2, "artist": "Ines Morel"}, [("01 June 2024", 4)]),
+], ids=["months", "days"])
+def test_steps_cover_the_whole_range(lib, query, steps):
+	status, _, body = lib("GET", "/pulse", query=query)
+	assert status == 200, body
+	assert [(r["range"]["label"], r["scrobbles"]) for r in body["data"]] == steps
