@@ -82,20 +82,13 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 
 	# 2
 	limitkeys = {}
-	since,to,within = None,None,None
-	if "since" in keys: since = keys.get("since")
-	elif "from" in keys: since = keys.get("from")
-	elif "start" in keys: since = keys.get("start")
-	if "to" in keys: to = keys.get("to")
-	elif "until" in keys: to = keys.get("until")
-	elif "end" in keys: to = keys.get("end")
-	if "in" in keys: within = keys.get("in")
-	elif "within" in keys: within = keys.get("within")
-	elif "during" in keys: within = keys.get("during")
+	# each has a few names, the first one given counts
+	used = [next((name for name in names if name in keys),None) for names in (("since","from","start"),("to","until","end"),("in","within","during"))]
+	since,to,within = (keys.get(name) if name else None for name in used)
 	try:
 		limitkeys["timerange"] = get_range_object(since=since,to=to,within=within)
 	except InvalidTime as e:
-		name = next(k for k in ("since","from","start","to","until","end","in","within","during") if keys.get(k) == e.value)
+		name = next(name for name in used if name and keys.get(name) == e.value)
 		raise InvalidParameter(name,e.value)
 
 	#3

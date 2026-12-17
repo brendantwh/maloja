@@ -200,3 +200,10 @@ def test_reads_wait_for_the_database(lib, monkeypatch):
 	monkeypatch.setitem(database.dbstatus, "healthy", False)
 	status, body = lib("scrobbles", ("artist", "Somebody"))
 	assert status == 503, body
+
+
+def test_an_invalid_time_names_the_key_that_was_used(lib):
+	# since wins over from, so the bad value that counts is until's
+	status, body = lib("numscrobbles", ("since", "2023"), ("from", "oops"), ("until", "oops"))
+	assert status == 400, body
+	assert body["error"]["value"]["parameter"] == "until"
