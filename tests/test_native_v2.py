@@ -429,3 +429,18 @@ def test_the_admin_session_only_changes_things_from_maloja_itself(lib, api, head
 	assert (status == 200, apikeystore.scope("testclient")) == (allowed, "full" if allowed else "scrobble")
 	status, _, _ = lib("POST", f"/scrobbles/{T}/reparse", headers={**cookie, **headers})
 	assert status == (200 if allowed else 401)
+
+
+def test_a_link_that_makes_a_duplicate_answers_with_the_one_that_is_left(lib):
+	tide = sqldb.get_artist_id("Tide", create_new=False)
+	sqldb.add_scrobble({"time": T + 600, "track": {"artists": ["Marrow"], "title": "Undertow", "album": {"albumtitle": "Salt Year", "artists": ["Marrow"]}}, "origin": "client:test", "rawscrobble": None})
+	solo_track = sqldb.get_track_id({"artists": ["Marrow"], "title": "Undertow"}, create_new=False)
+	solo_album = sqldb.get_album_id({"albumtitle": "Salt Year", "artists": ["Marrow"]}, create_new=False)
+
+	# with Tide added, they're the same as the Marrow and Tide ones, and get merged
+	for path, kind in [(f"/albums/{solo_album}/artists/{tide}", "album"), (f"/tracks/{solo_track}/artists/{tide}", "track")]:
+		status, _, body = lib("POST", path, headers=FULL)
+		assert status == 200, body
+		assert [a["name"] for a in body["data"]["artists"]] == ["Marrow", "Tide"]
+		_, _, again = lib("GET", f"/{kind}s/{body['data']['id']}")
+		assert again["data"]["id"] == body["data"]["id"]
