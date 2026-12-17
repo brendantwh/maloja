@@ -14,6 +14,8 @@ PAGES = [
 	"/",
 	"/artist?artist=%EC%9C%A4%EC%8A%AC",
 	"/artist?artist=Bruno+Kastell",
+	# a title next to the artist must not turn the artist page into a track lookup
+	"/artist?artist=Bruno+Kastell&title=Elektro",
 	"/track?trackartist=Bruno+Kastell&title=Elektro",
 	"/album?albumartist=Bruno+Kastell&albumtitle=Second+Skin",
 	"/charts_artists?in=year",

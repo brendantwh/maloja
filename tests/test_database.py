@@ -167,10 +167,23 @@ def test_a_page_about_an_unknown_artist_does_not_add_it(db, monkeypatch):
 	assert stored_artists() == ["Alpha"]
 
 
-@pytest.mark.parametrize("path", ["/charts_tracks?artist=Ghost", "/charts_tracks?artist=Ghost&associated=yes"])
+@pytest.mark.parametrize("path", ["/charts_tracks?artist=Ghost", "/charts_tracks?artist=Ghost&associated=yes", "/charts_tracks?albumtitle=Phantom&albumartist=Ghost"])
 def test_a_page_about_an_unknown_artist_does_not_shift_album_credits(db, monkeypatch, path):
 	scrobble(1, ["Alpha"], "Song")
 	view(monkeypatch, path)
 	# the next new artist must not take an id the page looked up for Ghost
 	db.incoming_scrobble({"track_artists": ["Newcomer"], "track_title": "Debut", "album_title": "Record", "album_artists": ["Ghost"], "scrobble_time": 2}, fix=False)
 	assert sqldb.get_scrobble(timestamp=2)["track"]["album"]["artists"] == ["Ghost"]
+
+
+def test_a_rejected_scrobble_leaves_nothing_behind_in_the_lookups(db):
+	scrobble(1, ["Alpha"], "Song")
+	ghost = {"track_artists": ["Ghost"], "track_title": "Phantom", "album_title": "Ghost LP", "album_artists": ["Ghost"]}
+	# a different track at a time that's taken: the new track, artist and album are rolled back
+	with pytest.raises(db.exceptions.DuplicateTimestamp):
+		db.incoming_scrobble({**ghost, "scrobble_time": 1}, fix=False)
+	# sent again at a free time, then something new that would take the rolled-back ids
+	db.incoming_scrobble({**ghost, "scrobble_time": 2}, fix=False)
+	db.incoming_scrobble({"track_artists": ["Delta"], "track_title": "Real", "album_title": "Delta LP", "scrobble_time": 3}, fix=False)
+	track = sqldb.get_scrobble(timestamp=2)["track"]
+	assert (track["artists"], track["title"], track["album"]["albumtitle"], track["album"]["artists"]) == (["Ghost"], "Phantom", "Ghost LP", ["Ghost"])

@@ -138,3 +138,72 @@ def test_a_flag_with_another_value_is_a_400(lib, name):
 	status, body = lib("scrobbles", ("artist", "Ines Morel"), (name, "maybe"))
 	assert status == 400, body
 	assert body["error"]["value"] == {"parameter": name, "value": "maybe"}
+
+
+# endpoints about an artist keep the artist filter when a title comes along
+@pytest.mark.parametrize("endpoint, query, check", [
+	("artistinfo", [("artist", "Other Artist"), ("title", "Minuit")], lambda b: b["artist"] == "Other Artist"),
+	("charts/tracks", [("artist", "Other Artist"), ("title", "Minuit")], lambda b: [(e["track"]["artists"], e["track"]["title"]) for e in b["list"]] == [(["Other Artist"], "Minuit")]),
+	("tracks", [("artist", "Ines Morel"), ("albumtitle", "Chambre Claire"), ("in", "2023")], lambda b: {t["title"]: t["scrobbles"] for t in b["list"]} == {"Chambre Claire": 1, "Minuit": 0}),
+], ids=["artistinfo", "charts-tracks", "tracks"])
+def test_an_artist_filter_survives_a_title(lib, endpoint, query, check):
+	status, body = lib(endpoint, *query)
+	assert status == 200, body
+	assert check(body), body
+
+
+def test_an_explicit_track_artist_wins_over_the_artist(lib):
+	status, body = lib("numscrobbles", ("artist", "Ines Morel"), ("trackartist", "Other Artist"), ("title", "Minuit"))
+	assert (status, body["amount"]) == (200, 1), body
+
+
+# Minuit and Undertow have no album; an album that doesn't exist must not mean them
+@pytest.mark.parametrize("query", [
+	[("artist", "Other Artist"), ("albumtitle", "Chambre Claire")],
+	[("albumtitle", "No Such Album")],
+], ids=["wrong-artist", "unknown-title"])
+def test_an_unknown_album_has_no_scrobbles(lib, query):
+	status, body = lib("scrobbles", *query)
+	assert (status, body["list"]) == (200, []), body
+
+
+def test_a_track_without_artists_does_not_break_a_title_lookup(lib):
+	# an image upload that names only a title can leave a track with no artists
+	sqldb.get_track_id({"artists": [], "title": "Future"})
+	sqldb.add_scrobble({"time": T + 900, "track": {"artists": ["Delta"], "title": "Future"}, "origin": "client:test", "rawscrobble": None})
+	status, body = lib("scrobbles", ("title", "Future"))
+	assert status == 200, body
+	assert [s["track"]["artists"] for s in body["list"]] == [["Delta"]]
+
+
+# filters an endpoint doesn't use are left alone, as before
+@pytest.mark.parametrize("endpoint, query", [
+	("charts/artists", ("artist", "Nobody")),
+	("artists", ("title", "Minuit")),
+])
+def test_filters_an_endpoint_does_not_use_are_ignored(lib, endpoint, query):
+	status, body = lib(endpoint, query)
+	assert status == 200, body
+
+
+PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+
+def test_a_picture_can_still_go_to_a_new_artist(api):
+	status, _, body = api("POST", "/apis/mlj_1/addpicture", json={"key": "testkey", "artist": "Brand New", "b64": PNG})
+	assert status == 200, body
+	assert "Brand New" in sqldb.get_artists()
+
+
+def test_reads_wait_for_the_database(lib, monkeypatch):
+	from maloja import database
+	monkeypatch.setitem(database.dbstatus, "healthy", False)
+	status, body = lib("scrobbles", ("artist", "Somebody"))
+	assert status == 503, body
+
+
+def test_an_invalid_time_names_the_key_that_was_used(lib):
+	# since wins over from, so the bad value that counts is until's
+	status, body = lib("numscrobbles", ("since", "2023"), ("from", "oops"), ("until", "oops"))
+	assert status == 400, body
+	assert body["error"]["value"]["parameter"] == "until"

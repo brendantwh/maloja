@@ -469,6 +469,11 @@ def album_dict_to_db(info: AlbumDict, dbconn=None):
 @connection_provider
 def add_scrobble(scrobbledict: ScrobbleDict, update_album=False, dbconn=None):
 	_, ex, er = add_scrobbles([scrobbledict], update_album=update_album, dbconn=dbconn)
+	if er > 0 or ex > 0:
+		# raising rolls back the track, artists and album this scrobble created,
+		# so the lookups must not keep their ids for the next new entity to take
+		invalidate_entity_cache()
+		invalidate_caches()
 	if er > 0:
 		raise exc.DuplicateTimestamp(existing_scrobble=None, rejected_scrobble=scrobbledict)
 		# TODO: actually pass existing scrobble
@@ -1327,6 +1332,9 @@ def get_scrobbles_of_album(album,since=None,to=None,resolve_references=True,limi
 	if to is None: to=now()
 
 	album_id = get_album_id(album,create_new=False,dbconn=dbconn)
+	# without this, the query below would match every track that has no album
+	if album_id is None:
+		return []
 
 	jointable = sql.join(DB['scrobbles'],DB['tracks'],DB['scrobbles'].c.track_id == DB['tracks'].c.id)
 
@@ -2105,8 +2113,10 @@ def get_tracks_by_title(title,dbconn=None):
 		DB['tracks'].c.title_normalized == normalize_name(title)
 	)
 	result = dbconn.execute(op).all()
+	# a track can be left without artists (an image upload that names only a title), which can't be anyone's
+	artists = get_artists_of_tracks(set(row.id for row in result), dbconn=dbconn)
 
-	return [get_track(row.id,dbconn=dbconn) for row in result]
+	return [get_track(row.id,dbconn=dbconn) for row in result if artists.get(row.id)]
 
 @cached_wrapper
 @connection_provider
