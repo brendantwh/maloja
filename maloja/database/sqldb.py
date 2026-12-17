@@ -1332,6 +1332,9 @@ def get_scrobbles_of_album(album,since=None,to=None,resolve_references=True,limi
 	if to is None: to=now()
 
 	album_id = get_album_id(album,create_new=False,dbconn=dbconn)
+	# without this, the query below would match every track that has no album
+	if album_id is None:
+		return []
 
 	jointable = sql.join(DB['scrobbles'],DB['tracks'],DB['scrobbles'].c.track_id == DB['tracks'].c.id)
 

@@ -155,3 +155,13 @@ def test_an_artist_filter_survives_a_title(lib, endpoint, query, check):
 def test_an_explicit_track_artist_wins_over_the_artist(lib):
 	status, body = lib("numscrobbles", ("artist", "Ines Morel"), ("trackartist", "Other Artist"), ("title", "Minuit"))
 	assert (status, body["amount"]) == (200, 1), body
+
+
+# Minuit and Undertow have no album; an album that doesn't exist must not mean them
+@pytest.mark.parametrize("query", [
+	[("artist", "Other Artist"), ("albumtitle", "Chambre Claire")],
+	[("albumtitle", "No Such Album")],
+], ids=["wrong-artist", "unknown-title"])
+def test_an_unknown_album_has_no_scrobbles(lib, query):
+	status, body = lib("scrobbles", *query)
+	assert (status, body["list"]) == (200, []), body
