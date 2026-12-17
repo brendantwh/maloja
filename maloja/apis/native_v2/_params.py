@@ -16,7 +16,8 @@ def text(name, default=None):
 
 
 def texts(name):
-	return [v for v in request.query.getall(name) if v != ""]
+	# decoded like getunicode: getall gives the raw latin-1 reading of the utf-8 bytes
+	return [v for v in request.query.decode().getall(name) if v != ""]
 
 
 def integer(name, default=None, min=None, max=None):
