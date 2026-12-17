@@ -242,7 +242,12 @@ def add_common_args_to_docstring(filterkeys=False,limitkeys=False,delimitkeys=Fa
 
 
 # decorator to take the URI keys and convert them into internal keys
-def convert_kwargs(func):
+# filters: the entities the endpoint filters by, other filter keys are dropped
+# check: whether named artists must exist (reads; writes like addpicture may name new ones)
+def convert_kwargs(func=None,*,filters=("artist","track","album"),check=True):
+
+	if func is None:
+		return lambda func: convert_kwargs(func,filters=filters,check=check)
 
 	#params = tuple(p for p in signature(func).parameters)
 
@@ -257,12 +262,16 @@ def convert_kwargs(func):
 			kwargs.append("trackartist",a)
 
 		k_filter, k_limit, k_delimit, k_amount, k_special = uri_to_internal(kwargs,api=True)
+		k_filter = {k:v for k,v in k_filter.items() if k in filters or (k == "associated" and "artist" in filters)}
+		if k_filter and not database.dbstatus['healthy']:
+			raise database.exceptions.DatabaseNotBuilt()
 		# check the artists first: looking up an unknown one further down would create it
-		if "artist" in k_filter and database.sqldb.get_artist_id(k_filter["artist"],create_new=False) is None:
-			raise database.exceptions.ArtistDoesNotExist(k_filter["artist"])
-		for kind,notfound in (("track",database.exceptions.TrackDoesNotExist),("album",database.exceptions.AlbumDoesNotExist)):
-			if kind in k_filter and any(database.sqldb.get_artist_id(a,create_new=False) is None for a in k_filter[kind]["artists"]):
-				raise notfound(k_filter[kind])
+		if check:
+			if "artist" in k_filter and database.sqldb.get_artist_id(k_filter["artist"],create_new=False) is None:
+				raise database.exceptions.ArtistDoesNotExist(k_filter["artist"])
+			for kind,notfound in (("track",database.exceptions.TrackDoesNotExist),("album",database.exceptions.AlbumDoesNotExist)):
+				if kind in k_filter and any(database.sqldb.get_artist_id(a,create_new=False) is None for a in k_filter[kind]["artists"]):
+					raise notfound(k_filter[kind])
 		# a track or album can be named by its title alone
 		if "track" in k_filter: k_filter["track"] = database.resolve_track(k_filter["track"])
 		if "album" in k_filter: k_filter["album"] = database.resolve_album(k_filter["album"])
@@ -463,7 +472,7 @@ def get_scrobbles_num_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("tracks")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("artist",))
 def get_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns all tracks (optionally of an artist or on an album), with their scrobbles in the time range.
 
@@ -483,7 +492,7 @@ def get_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("artists")
 @catch_exceptions
 @add_common_args_to_docstring()
-@convert_kwargs
+@convert_kwargs(filters=())
 def get_artists_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns all artists.
 
@@ -501,7 +510,7 @@ def get_artists_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("albums")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("artist",))
 def get_albums_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns all albums (optionally of an artist).
 
@@ -520,7 +529,7 @@ def get_albums_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("charts/artists")
 @catch_exceptions
 @add_common_args_to_docstring(limitkeys=True,amountkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=())
 @add_pagination("charts/artists",limitkeys=True)
 def get_charts_artists_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns artist charts
@@ -540,7 +549,7 @@ def get_charts_artists_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("charts/tracks")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("artist","album"))
 @add_pagination("charts/tracks",filterkeys=True,limitkeys=True)
 def get_charts_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns track charts
@@ -560,7 +569,7 @@ def get_charts_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("charts/albums")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True,amountkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("artist",))
 @add_pagination("charts/albums",filterkeys=True,limitkeys=True)
 def get_charts_albums_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns album charts
@@ -620,7 +629,7 @@ def get_performance_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("top/artists")
 @catch_exceptions
 @add_common_args_to_docstring(limitkeys=True,delimitkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=())
 def get_top_artists_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns respective number 1 artists in specified time frames
 
@@ -639,7 +648,7 @@ def get_top_artists_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("top/tracks")
 @catch_exceptions
 @add_common_args_to_docstring(limitkeys=True,delimitkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=())
 def get_top_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns respective number 1 tracks in specified time frames
 
@@ -659,7 +668,7 @@ def get_top_tracks_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("top/albums")
 @catch_exceptions
 @add_common_args_to_docstring(limitkeys=True,delimitkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=())
 def get_top_albums_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns respective number 1 albums in specified time frames
 
@@ -679,7 +688,7 @@ def get_top_albums_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("artistinfo")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("artist",))
 def artist_info_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns information about an artist
 
@@ -695,7 +704,7 @@ def artist_info_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("trackinfo")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("track",))
 def track_info_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns information about a track
 
@@ -709,7 +718,7 @@ def track_info_external(k_filter, k_limit, k_delimit, k_amount):
 @api.get("albuminfo")
 @catch_exceptions
 @add_common_args_to_docstring(filterkeys=True)
-@convert_kwargs
+@convert_kwargs(filters=("album",))
 def album_info_external(k_filter, k_limit, k_delimit, k_amount):
 	"""Returns information about an album
 
@@ -821,7 +830,7 @@ def post_scrobble(
 @api.post("addpicture")
 @auth.authenticated_function(alternate=api_key_correct,api=True)
 @catch_exceptions
-@convert_kwargs
+@convert_kwargs(check=False)
 def add_picture(k_filter, k_limit, k_delimit, k_amount, k_special):
 	"""Uploads a new image for an artist, album or track.
 

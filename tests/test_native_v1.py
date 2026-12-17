@@ -174,3 +174,29 @@ def test_a_track_without_artists_does_not_break_a_title_lookup(lib):
 	status, body = lib("scrobbles", ("title", "Future"))
 	assert status == 200, body
 	assert [s["track"]["artists"] for s in body["list"]] == [["Delta"]]
+
+
+# filters an endpoint doesn't use are left alone, as before
+@pytest.mark.parametrize("endpoint, query", [
+	("charts/artists", ("artist", "Nobody")),
+	("artists", ("title", "Minuit")),
+])
+def test_filters_an_endpoint_does_not_use_are_ignored(lib, endpoint, query):
+	status, body = lib(endpoint, query)
+	assert status == 200, body
+
+
+PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+
+def test_a_picture_can_still_go_to_a_new_artist(api):
+	status, _, body = api("POST", "/apis/mlj_1/addpicture", json={"key": "testkey", "artist": "Brand New", "b64": PNG})
+	assert status == 200, body
+	assert "Brand New" in sqldb.get_artists()
+
+
+def test_reads_wait_for_the_database(lib, monkeypatch):
+	from maloja import database
+	monkeypatch.setitem(database.dbstatus, "healthy", False)
+	status, body = lib("scrobbles", ("artist", "Somebody"))
+	assert status == 503, body
