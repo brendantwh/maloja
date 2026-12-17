@@ -78,7 +78,7 @@ Like v1, new fields can be added at any time. Don't rely on a field being absent
   - `scrobble` (the default): it can submit scrobbles.
   - `full`: it can also edit, merge and delete in the library.
 - **Reads** of listening data are public, unless the `api_reads_require_key` setting is on. Then any key opens them. The website stays public either way.
-- **The admin's browser session** counts as full access.
+- **The admin's browser session** counts as full access, for changes made from Maloja's own pages. A change another site's page makes is answered as if no one were logged in.
 - `GET /auth/check` tells an app whether its key works and what it may do.
 - **Other websites** can call the API from the browser: every response allows any origin (CORS), and preflight requests are answered.
 

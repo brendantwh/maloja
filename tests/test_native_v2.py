@@ -411,3 +411,21 @@ def test_a_range_query_can_be_sent_back(lib, path):
 	again = dict(q.split("=") for q in body["data"]["range"]["query"].split("&"))
 	status, _, scrobbles = lib("GET", "/scrobbles", query=again)
 	assert status == 200, (body["data"]["range"], scrobbles)
+
+
+### the admin's session from other sites
+
+# what a browser sends with a request another site's page makes, and what a script like curl sends
+CROSS_SITE = [{"Sec-Fetch-Site": "same-site"}, {"Sec-Fetch-Site": "cross-site"}, {"Origin": "http://127.0.0.1:42111"}]
+OWN_PAGE = [{"Sec-Fetch-Site": "same-origin"}, {"Origin": "http://127.0.0.1"}, {}]
+
+
+@pytest.mark.parametrize("headers", CROSS_SITE + OWN_PAGE, ids=["same-site", "cross-site", "other-origin", "same-origin", "own-origin", "no-browser"])
+def test_the_admin_session_only_changes_things_from_maloja_itself(lib, api, headers):
+	from maloja.apis import apikeystore
+	allowed = headers in OWN_PAGE
+	cookie = admin_cookie()
+	status, _, _ = api("POST", "/apis/mlj_1/apikey_scope", json={"identifier": "testclient", "scope": "full"}, headers={**cookie, **headers})
+	assert (status == 200, apikeystore.scope("testclient")) == (allowed, "full" if allowed else "scrobble")
+	status, _, _ = lib("POST", f"/scrobbles/{T}/reparse", headers={**cookie, **headers})
+	assert status == (200 if allowed else 401)
