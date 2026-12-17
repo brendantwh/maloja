@@ -167,7 +167,7 @@ def test_a_page_about_an_unknown_artist_does_not_add_it(db, monkeypatch):
 	assert stored_artists() == ["Alpha"]
 
 
-@pytest.mark.parametrize("path", ["/charts_tracks?artist=Ghost", "/charts_tracks?artist=Ghost&associated=yes"])
+@pytest.mark.parametrize("path", ["/charts_tracks?artist=Ghost", "/charts_tracks?artist=Ghost&associated=yes", "/charts_tracks?albumtitle=Phantom&albumartist=Ghost"])
 def test_a_page_about_an_unknown_artist_does_not_shift_album_credits(db, monkeypatch, path):
 	scrobble(1, ["Alpha"], "Song")
 	view(monkeypatch, path)
