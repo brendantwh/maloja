@@ -138,3 +138,20 @@ def test_a_flag_with_another_value_is_a_400(lib, name):
 	status, body = lib("scrobbles", ("artist", "Ines Morel"), (name, "maybe"))
 	assert status == 400, body
 	assert body["error"]["value"] == {"parameter": name, "value": "maybe"}
+
+
+# endpoints about an artist keep the artist filter when a title comes along
+@pytest.mark.parametrize("endpoint, query, check", [
+	("artistinfo", [("artist", "Other Artist"), ("title", "Minuit")], lambda b: b["artist"] == "Other Artist"),
+	("charts/tracks", [("artist", "Other Artist"), ("title", "Minuit")], lambda b: [(e["track"]["artists"], e["track"]["title"]) for e in b["list"]] == [(["Other Artist"], "Minuit")]),
+	("tracks", [("artist", "Ines Morel"), ("albumtitle", "Chambre Claire"), ("in", "2023")], lambda b: {t["title"]: t["scrobbles"] for t in b["list"]} == {"Chambre Claire": 1, "Minuit": 0}),
+], ids=["artistinfo", "charts-tracks", "tracks"])
+def test_an_artist_filter_survives_a_title(lib, endpoint, query, check):
+	status, body = lib(endpoint, *query)
+	assert status == 200, body
+	assert check(body), body
+
+
+def test_an_explicit_track_artist_wins_over_the_artist(lib):
+	status, body = lib("numscrobbles", ("artist", "Ines Morel"), ("trackartist", "Other Artist"), ("title", "Minuit"))
+	assert (status, body["amount"]) == (200, 1), body
