@@ -36,7 +36,7 @@ def info():
 	}
 
 
-@route("GET", "/auth/check", scope="scrobble")
+@route("GET", "/auth/check", scope="scrobble", needs_db=False)
 def auth_check(auth):
 	return {"client": auth["client"], "scope": auth["scope"], "admin": auth["admin"]}
 
