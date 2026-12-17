@@ -455,3 +455,15 @@ def test_a_key_is_never_repeated_back(lib, api):
 	status, _, text = api("POST", BASE + "/scrobbles", json={"key": "fullkey", "artists": ["A"], "title": "B"}, headers=SCROBBLE)
 	assert status == 400
 	assert "fullkey" not in text
+
+
+def test_names_in_any_script_filter_and_paginate(lib):
+	from urllib.parse import urlsplit, parse_qsl
+	for time in (T + 700, T + 760):
+		sqldb.add_scrobble({"time": time, "track": {"artists": ["윤슬"], "title": "물결"}, "origin": "client:test", "rawscrobble": None})
+	status, _, body = lib("GET", "/scrobbles", query=[("artist", "윤슬")])
+	assert (status, body["pagination"]["total"]) == (200, 2), body
+	_, _, first = lib("GET", "/scrobbles", query=[("title", "물결"), ("artist", "윤슬"), ("per_page", 1)])
+	link = urlsplit(first["pagination"]["next"])
+	status, _, second = lib("GET", link.path.removeprefix(BASE), query=parse_qsl(link.query))
+	assert (status, [s["time"] for s in second["data"]]) == (200, [T + 700]), second
