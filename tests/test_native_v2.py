@@ -486,3 +486,29 @@ def test_data_routes_wait_for_the_database(lib, monkeypatch, method, path, body,
 	assert (status, response["error"]["type"]) == (503, "not_ready"), response
 	assert response_headers["Retry-After"]
 	assert not scrobble_exists(T + 5000)
+
+
+@pytest.mark.parametrize("kind", ["tracks", "albums"])
+def test_adding_an_artist_twice_changes_nothing(lib, kind):
+	i = entity_ids()
+	target = i["undertow"] if kind == "tracks" else i["chambre_album"]
+	first = lib("POST", f"/{kind}/{target}/artists/{i['other']}", headers=FULL)
+	second = lib("POST", f"/{kind}/{target}/artists/{i['other']}", headers=FULL)
+	assert (first[0], second[0]) == (200, 200), second[2]
+	assert second[2]["data"]["artists"] == first[2]["data"]["artists"]
+
+
+def test_a_track_keeps_its_last_artist(lib):
+	i = entity_ids()
+	status, _, body = lib("DELETE", f"/tracks/{i['minuit_other']}/artists/{i['other']}", headers=FULL)
+	assert status == 400, body
+	assert body["error"]["details"]["parameter"] == "artist_id"
+	assert sqldb.get_track(i["minuit_other"])["artists"] == ["Other Artist"]
+
+
+def test_an_album_can_lose_its_last_artist(lib):
+	# no artists means various artists
+	i = entity_ids()
+	status, _, body = lib("DELETE", f"/albums/{i['chambre_album']}/artists/{i['ines']}", headers=FULL)
+	assert status == 200, body
+	assert body["data"]["artists"] == []

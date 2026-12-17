@@ -85,9 +85,18 @@ def changed_artists(artists, name, remove):
 
 # a change of artists can make a track or album the same as another one, which it's then merged into,
 # so the answer is whichever is left, found by its new artists
+def unchanged(artists, name, remove):
+	"""Adding an artist who's there already, or removing one who isn't, changes nothing"""
+	return (name in artists) != remove
+
+
 def track_artist(id, artist_id, remove):
 	track = params.track_by_id(id)
 	name = params.artist_name(artist_id)
+	if unchanged(track["artists"], name, remove):
+		return ser.track(track, id)
+	if remove and track["artists"] == [name]:
+		raise InvalidParameter("artist_id", f"{artist_id} (a track needs at least one artist)")
 	database.associate_tracks_to_artist(artist_id, [id], remove=remove)
 	left = sqldb.get_track_id({"artists": changed_artists(track["artists"], name, remove), "title": track["title"]}, create_new=False) or id
 	return ser.track(params.track_by_id(left), left)
@@ -106,6 +115,9 @@ def remove_track_artist(id, artist_id):
 def album_artist(id, artist_id, remove):
 	album = params.album_by_id(id)
 	name = params.artist_name(artist_id)
+	# an album can lose its last artist: no artists means various artists
+	if unchanged(album["artists"] or [], name, remove):
+		return ser.album(album, id)
 	database.associate_albums_to_artist(artist_id, [id], remove=remove)
 	left = sqldb.get_album_id({"artists": changed_artists(album["artists"] or [], name, remove), "albumtitle": album["albumtitle"]}, create_new=False) or id
 	return ser.album(params.album_by_id(left), left)
