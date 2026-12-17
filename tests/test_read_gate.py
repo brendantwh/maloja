@@ -49,3 +49,20 @@ def test_with_the_setting_on_a_wrong_key_does_not(gated):
 @pytest.mark.parametrize("path", OPEN)
 def test_with_the_setting_on_server_checks_and_search_stay_open(gated, path):
 	assert call(gated, path)[0] == 200
+
+
+def v2_reads():
+	from maloja.apis.native_v2 import ROUTES
+	# every GET route, apart from the ones about the server and the key itself
+	return [path.replace("{id}", "1").replace("{year}", "2024") for method, path in ROUTES
+		if method == "GET" and path not in ("/info", "/openapi.json", "/auth/check")]
+
+
+def test_with_the_setting_on_every_v2_read_needs_a_key(gated):
+	paths = v2_reads()
+	assert len(paths) > 20
+	for path in paths:
+		status, _, body = gated("GET", "/apis/mlj_2" + path)
+		assert status == 401, (path, body)
+		status, _, body = gated("GET", "/apis/mlj_2" + path, headers={"Authorization": "Bearer testkey"})
+		assert status != 401, (path, body)
