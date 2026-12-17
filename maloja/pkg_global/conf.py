@@ -360,6 +360,27 @@ data_dir = DataDirs(data_directories)
 
 auth = doreah.auth.AuthManager(singleuser=True,cookieprefix='maloja',stylesheets=("/maloja.css",),dbfile=data_dir['auth']("auth.sqlite"))
 
+# browsers send the session cookie with requests that other sites' pages make, too.
+# so a change only counts as the admin's when it comes from maloja's own pages:
+# Sec-Fetch-Site says where a request comes from, Origin is the fallback for older browsers,
+# and requests without either (scripts, curl) aren't made by another site's page
+_check_session = auth.check_request
+
+def _check_session_from_own_pages(request):
+	if request.method not in ("GET","HEAD","OPTIONS"):
+		fetch_site = request.get_header("Sec-Fetch-Site")
+		if fetch_site is not None:
+			if fetch_site not in ("same-origin","none"):
+				return False
+		else:
+			from urllib.parse import urlparse
+			origin = request.get_header("Origin")
+			if origin is not None and urlparse(origin).netloc != request.urlparts.netloc:
+				return False
+	return _check_session(request)
+
+auth.check_request = _check_session_from_own_pages
+
 #logger = doreah.logging.Logger(logfolder=data_dir['logs']() if malojaconfig["LOGGING"] else None)
 #log = logger.log
 
