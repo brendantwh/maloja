@@ -472,6 +472,13 @@ str_to_time_range = {
 }
 
 
+def fits_calendar(rng):
+	# the end is worked out from the next range's start, which can be past what dates go up to (year 9999)
+	rng.first_stamp()
+	rng.last_stamp()
+	return rng
+
+
 class InvalidTime(ValueError):
 	def __init__(self,value):
 		super().__init__(f"Not a time: {value!r}")
@@ -482,6 +489,8 @@ class InvalidTime(ValueError):
 def time_fix(t):
 	if t is None or isinstance(t,MTRangeGeneric): return t
 	original = t
+	# a year sent as a json number
+	if isinstance(t,int) and not isinstance(t,bool): t = str(t)
 
 	if isinstance(t, str):
 		t = t.lower()
@@ -496,7 +505,9 @@ def time_fix(t):
 	#if isinstance(t,tuple): t = list(t)
 	try:
 		t = [int(p) for p in t]
-		return MTRangeGregorian(t[:3])
+		# a year, a month and a day at most
+		if len(t) <= 3:
+			return fits_calendar(MTRangeGregorian(t))
 	except Exception:
 		pass
 
@@ -504,7 +515,7 @@ def time_fix(t):
 		try:
 			year = int(t[0])
 			weeknum = int(t[1][1:])
-			return MTRangeWeek(year=year,week=weeknum)
+			return fits_calendar(MTRangeWeek(year=year,week=weeknum))
 		except Exception:
 			pass
 

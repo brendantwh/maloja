@@ -11,11 +11,19 @@ class InvalidParameter(ValueError):
 		self.value = value
 
 
-def int_param(name,value):
+def int_param(name,value,min=None,max=None):
 	try:
-		return int(value)
+		number = int(value)
 	except (TypeError,ValueError):
 		raise InvalidParameter(name,value)
+	if (min is not None and number < min) or (max is not None and number > max):
+		raise InvalidParameter(name,value)
+	return number
+
+
+# pages and amounts stay well inside what the database's integers hold
+MAX_AMOUNT = 10**9
+STEPS = ("day","week","month","year")
 
 
 FLAG_VALUES = {"yes":True,"true":True,"1":True,"no":False,"false":False,"0":False}
@@ -95,8 +103,9 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 	delimitkeys = {"step":"year","stepn":1,"trail":1}
 	if "step" in keys: [delimitkeys["step"],delimitkeys["stepn"]] = (keys["step"].split("-") + [1])[:2]
 	if "stepn" in keys: delimitkeys["stepn"] = keys["stepn"] #overwrite if explicitly given
-	if "stepn" in delimitkeys: delimitkeys["stepn"] = int_param("stepn" if "stepn" in keys else "step",delimitkeys["stepn"]) #in both cases, convert it here
-	if "trail" in keys: delimitkeys["trail"] = int_param("trail",keys["trail"])
+	if delimitkeys["step"] not in STEPS: raise InvalidParameter("step",keys["step"])
+	if "stepn" in delimitkeys: delimitkeys["stepn"] = int_param("stepn" if "stepn" in keys else "step",delimitkeys["stepn"],max=1000) #in both cases, convert it here
+	if "trail" in keys: delimitkeys["trail"] = int_param("trail",keys["trail"],max=1000)
 	# a step size or trail below 1 never advances and makes range generation loop forever
 	delimitkeys["stepn"] = max(1, delimitkeys["stepn"])
 	delimitkeys["trail"] = max(1, delimitkeys["trail"])
@@ -106,10 +115,10 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 
 	#4
 	amountkeys = {"page":0,"perpage":math.inf if api else 100} # api doesnt paginate per default
-	if "max" in keys: amountkeys["page"],amountkeys["perpage"] = 0, int_param("max",keys["max"])
+	if "max" in keys: amountkeys["page"],amountkeys["perpage"] = 0, int_param("max",keys["max"],min=0,max=MAX_AMOUNT)
 	#different max than the internal one! the user doesn't get to disable pagination
-	if "page" in keys: amountkeys["page"] = int_param("page",keys["page"])
-	if "perpage" in keys: amountkeys["perpage"] = int_param("perpage",keys["perpage"])
+	if "page" in keys: amountkeys["page"] = int_param("page",keys["page"],min=0,max=MAX_AMOUNT)
+	if "perpage" in keys: amountkeys["perpage"] = int_param("perpage",keys["perpage"],min=0,max=MAX_AMOUNT)
 	#amountkeys["reverse"] = (keys.get("reverse","no").lower() == "yes")
 	# we have different defaults for different things, so here we need to actually pass true false or nothing dependent
 	# on whether its specified

@@ -114,7 +114,8 @@ def test_admin_page_asks_visitors_to_log_in(site, path):
 	assert LOGIN_FORM in body
 
 
-def test_page_with_an_invalid_time_is_a_bad_request(site):
+@pytest.mark.parametrize("path", ["/scrobbles?in=bogus", "/pulse?step=bad"])
+def test_page_with_invalid_input_is_a_bad_request(site, path):
 	webserver, _ = site
-	status, _, _ = get(webserver, "/scrobbles?in=bogus")
+	status, _, _ = get(webserver, path)
 	assert status == 400

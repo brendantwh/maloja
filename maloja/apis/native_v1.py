@@ -20,7 +20,7 @@ from ..pkg_global.conf import malojaconfig, data_dir, auth
 
 
 from ..__pkginfo__ import VERSION
-from ..malojauri import uri_to_internal, compose_querystring, internal_to_uri, create_uri, InvalidParameter
+from ..malojauri import uri_to_internal, compose_querystring, internal_to_uri, create_uri, InvalidParameter, int_param, MAX_AMOUNT
 from .. import images
 from ._apikeys import apikeystore, api_key_correct
 
@@ -870,7 +870,8 @@ def search(**keys):
 	"""Internal Use Only"""
 	query = keys.get("query")
 	max_ = keys.get("max")
-	if max_ is not None: max_ = int(max_)
+	if max_ is not None: max_ = int_param("max",max_,min=0,max=MAX_AMOUNT)
+	if not isinstance(query,str) or not query: raise InvalidParameter("query",query)
 	query = query.lower()
 
 	artists = database.db_search(query,type="ARTIST")

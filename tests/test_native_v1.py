@@ -100,19 +100,41 @@ def test_an_unknown_artist_is_not_found_and_not_created(lib, endpoint, query):
 	assert "Nobody" not in sqldb.get_artists()
 
 
-@pytest.mark.parametrize("name, value", [
-	("from", "bogus"),
-	("in", "lastmonth"),
+@pytest.mark.parametrize("endpoint, name, value", [
+	("numscrobbles", "from", "bogus"),
+	("numscrobbles", "in", "lastmonth"),
 	# a month that doesn't exist used to mean no limit at all
-	("to", "2024/13"),
-	("perpage", "abc"),
-	("trail", "x"),
+	("numscrobbles", "to", "2024/13"),
+	# a year whose end is out of the calendar's range
+	("numscrobbles", "in", "9999"),
+	# a fourth part used to be dropped without a word
+	("numscrobbles", "in", "2024/06/01/99"),
+	("numscrobbles", "perpage", "abc"),
+	# too big for the database
+	("scrobbles", "perpage", "9223372036854775808"),
+	("numscrobbles", "trail", "x"),
+	("pulse", "step", "bad"),
 ])
-def test_invalid_input_is_a_400_naming_the_parameter(lib, name, value):
-	status, body = lib("numscrobbles", (name, value))
+def test_invalid_input_is_a_400_naming_the_parameter(lib, endpoint, name, value):
+	status, body = lib(endpoint, (name, value))
 	assert status == 400, body
 	assert body["error"]["type"] == "invalid_parameter"
 	assert body["error"]["value"] == {"parameter": name, "value": value}
+
+
+@pytest.mark.parametrize("query, name", [
+	([("query", "Min"), ("max", "bad")], "max"),
+	([], "query"),
+])
+def test_invalid_search_input_is_a_400(lib, query, name):
+	status, body = lib("search", *query)
+	assert status == 400, body
+	assert body["error"]["value"]["parameter"] == name
+
+
+def test_a_time_can_be_a_json_number(api, lib):
+	status, _, body = api("GET", "/apis/mlj_1/numscrobbles", json={"in": 2024})
+	assert (status, json.loads(body)["amount"]) == (200, 6), body
 
 
 @pytest.mark.parametrize("query, amount", [
