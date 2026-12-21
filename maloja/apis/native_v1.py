@@ -474,7 +474,7 @@ def get_scrobbles_num_external(k_filter, k_limit, k_delimit, k_amount):
 @add_common_args_to_docstring(filterkeys=True,limitkeys=True)
 @convert_kwargs(filters=("artist",))
 def get_tracks_external(k_filter, k_limit, k_delimit, k_amount):
-	"""Returns all tracks (optionally of an artist or on an album), with their scrobbles in the time range.
+	"""Returns all tracks (optionally of an artist), with their scrobbles in the time range.
 
 	:return: list (List)
 	:rtype: Dictionary
