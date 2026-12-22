@@ -1501,7 +1501,8 @@
 									"name": {
 										"type": "string"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -1603,7 +1604,8 @@
 									"title": {
 										"type": "string"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -1705,7 +1707,8 @@
 									"title": {
 										"type": "string"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3031,7 +3034,8 @@
 										"minItems": 1,
 										"description": "They go into the one in the path"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3102,7 +3106,8 @@
 										"type": "string",
 										"description": "A data URL of a JPEG, PNG or GIF image, whose type matches the image: data:image/png;base64,…"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3172,7 +3177,8 @@
 										"minItems": 1,
 										"description": "They go into the one in the path"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3243,7 +3249,8 @@
 										"type": "string",
 										"description": "A data URL of a JPEG, PNG or GIF image, whose type matches the image: data:image/png;base64,…"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3313,7 +3320,8 @@
 										"minItems": 1,
 										"description": "They go into the one in the path"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3384,7 +3392,8 @@
 										"type": "string",
 										"description": "A data URL of a JPEG, PNG or GIF image, whose type matches the image: data:image/png;base64,…"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}
@@ -3643,7 +3652,8 @@
 										],
 										"description": "null takes it off its album"
 									}
-								}
+								},
+								"additionalProperties": false
 							}
 						}
 					}

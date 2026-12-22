@@ -116,6 +116,15 @@ def test_every_route_rejects_a_parameter_it_doesnt_take(v2):
 		assert (status, body["error"]["details"]["parameter"]) == (400, "perpage"), (method, path, body)
 
 
+def test_every_body_rejects_a_field_it_doesnt_take(v2):
+	_, _, spec = v2("GET", "/openapi.json")
+	bodies = [(method.upper(), path) for path, ops in spec["paths"].items() for method, op in ops.items() if method != "parameters" and "requestBody" in op]
+	for method, path in bodies:
+		status, _, body = v2(method, re.sub(r"\{\w+\}", "1", path), json_body={"nmae": "typo"}, headers=FULL)
+		assert (status, body["error"]["details"]["parameter"]) == (400, "nmae"), (method, path, body)
+	assert len(bodies) > 10
+
+
 ### scrobbles
 
 def test_lists_are_paginated_with_totals_and_links(lib):

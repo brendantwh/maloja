@@ -165,7 +165,7 @@ Steps split a time range (`in`, `from`, `to`): `step` is `day`, `week`, `month` 
 
 ## Changing the library
 
-These need a key with full access, or the admin's browser session. Each answers with the entity as it is afterwards.
+These need a key with full access, or the admin's browser session. Each answers with the entity as it is afterwards. As with scrobbles, an unknown field in the body is a 400.
 
 | Request | Body | Does |
 | --- | --- | --- |
