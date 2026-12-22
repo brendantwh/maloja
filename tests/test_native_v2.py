@@ -478,10 +478,19 @@ def test_the_admin_session_only_changes_things_from_maloja_itself(lib, api, head
 	from maloja.apis import apikeystore
 	allowed = headers in OWN_PAGE
 	cookie = admin_cookie()
-	status, _, _ = api("POST", "/apis/mlj_1/apikey_scope", json={"identifier": "testclient", "scope": "full"}, headers={**cookie, **headers})
+	# another site's page can send a form or no body, but not json
+	status, _, _ = api("POST", "/apis/mlj_1/apikey_scope", form={"identifier": "testclient", "scope": "full"}, headers={**cookie, **headers})
 	assert (status == 200, apikeystore.scope("testclient")) == (allowed, "full" if allowed else "scrobble")
 	status, _, _ = lib("POST", f"/scrobbles/{T}/reparse", headers={**cookie, **headers})
 	assert status == (200 if allowed else 401)
+
+
+def test_the_admin_session_works_behind_a_proxy_that_rewrites_host(api):
+	from maloja.apis import apikeystore
+	# over plain http there's no Sec-Fetch-Site, and the Origin is the public address the Host no longer shows
+	headers = {**admin_cookie(), "Origin": "http://music.lan"}
+	status, _, body = api("POST", "/apis/mlj_1/apikey_scope", json={"identifier": "testclient", "scope": "full"}, headers=headers)
+	assert (status, apikeystore.scope("testclient")) == (200, "full"), body
 
 
 def test_a_link_that_makes_a_duplicate_answers_with_the_one_that_is_left(lib):

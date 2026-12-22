@@ -6,7 +6,7 @@
 {% block scripts %}
 <script>
 function import_scrobbles(identifier) {
-	fetch('/apis/mlj_1/import?identifier=' + identifier,{'method':'POST'});
+	fetch('/apis/mlj_1/import',{'method':'POST','headers':{'Content-Type':'application/json'},'body':JSON.stringify({identifier: identifier})});
 
 }
 </script>

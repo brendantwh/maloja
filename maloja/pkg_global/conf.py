@@ -362,8 +362,10 @@ auth = doreah.auth.AuthManager(singleuser=True,cookieprefix='maloja',stylesheets
 
 # browsers send the session cookie with requests that other sites' pages make, too.
 # so a change only counts as the admin's when it comes from maloja's own pages:
-# Sec-Fetch-Site says where a request comes from, Origin is the fallback for older browsers,
-# and requests without either (scripts, curl) aren't made by another site's page
+# Sec-Fetch-Site says where a request comes from, Origin is the fallback for older browsers and plain http,
+# and requests without either (scripts, curl) aren't made by another site's page.
+# a proxy that rewrites Host makes Origin look foreign, but another site's page can't send json with
+# the cookie: that needs a CORS preflight, and the api never allows credentials
 _check_session = auth.check_request
 
 def _check_session_from_own_pages(request):
@@ -375,7 +377,8 @@ def _check_session_from_own_pages(request):
 		else:
 			from urllib.parse import urlparse
 			origin = request.get_header("Origin")
-			if origin is not None and urlparse(origin).netloc != request.urlparts.netloc:
+			is_json = request.content_type.split(";")[0].strip() == "application/json"
+			if origin is not None and urlparse(origin).netloc != request.urlparts.netloc and not is_json:
 				return False
 	return _check_session(request)
 
