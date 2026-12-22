@@ -170,7 +170,7 @@ def image_in(data):
 	except (ValueError, binascii.Error, OSError, SyntaxError):
 		shown = (value[:40] + "…") if isinstance(value, str) else repr(value)
 		raise InvalidParameter("b64", shown + " (a jpeg, png or gif data URL)")
-	return value
+	return f"data:image/{match[1].lower()};base64,{match[2]}"
 
 
 @route("PUT", "/artists/{id}/image", scope="full")

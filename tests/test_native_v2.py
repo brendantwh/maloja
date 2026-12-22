@@ -439,6 +439,7 @@ def data_url(kind, image_format=None, content=None):
 @pytest.mark.parametrize("b64, status", [
 	(PNG, 200),
 	(data_url("jpeg", "JPEG"), 200),
+	(data_url("PNG", "PNG"), 200),
 	("data:image/png;base64,not*base64", 400),
 	("just text", 400),
 	# the server only shows jpeg, png and gif
@@ -446,7 +447,7 @@ def data_url(kind, image_format=None, content=None):
 	(data_url("png", content=b"hello, not an image"), 400),
 	(data_url("jpeg", "PNG"), 400),
 	(None, 400),
-], ids=["png", "jpeg", "not-base64", "not-a-data-url", "webp", "text-as-png", "png-as-jpeg", "missing"])
+], ids=["png", "jpeg", "upper-case-type", "not-base64", "not-a-data-url", "webp", "text-as-png", "png-as-jpeg", "missing"])
 def test_setting_an_image(lib, b64, status):
 	from maloja.server import webserver
 	from test_server import get
