@@ -4,6 +4,8 @@
 # don't run there, so everything a response needs happens in the route decorator
 
 import inspect
+import json
+import os
 import re
 import traceback
 from urllib.parse import urlencode
@@ -16,6 +18,7 @@ from ... import database, images
 from ...malojauri import InvalidParameter
 from ...pkg_global.conf import auth as admin_auth
 from .._apikeys import apikeystore, client_from_request, key_from_request, reads_allowed
+from . import _params as params
 
 
 # every route as the spec writes it, e.g. ("GET", "/artists/{id}")
@@ -34,6 +37,13 @@ CORS_HEADERS = {
 
 # path parameters that are numbers; bottle only matches the route if they are
 INT_PARAMS = ("id", "artist_id", "year")
+
+SPEC = os.path.join(os.path.dirname(__file__), "openapi.json")
+with open(SPEC) as f:
+	_spec = json.load(f)
+
+# an api key can come in the query of any request
+KEY_PARAMS = ("key", "apikey")
 
 
 class ApiError(Exception):
@@ -103,6 +113,36 @@ def authorize(scope):
 	return {"client": client, "scope": client_scope, "admin": False}
 
 
+### what a route takes, as its spec says
+
+def _resolved(obj):
+	while "$ref" in obj:
+		section, name = obj["$ref"].split("/")[-2:]
+		obj = _spec["components"][section][name]
+	return obj
+
+
+def spec_inputs(method, path):
+	"""The query parameters of a route, and the fields its body may have (None when any field is fine)"""
+	operation = _spec["paths"][path][method.lower()]
+	query = {p["name"] for p in map(_resolved, operation.get("parameters", [])) if p["in"] == "query"}
+	schema = _resolved(operation["requestBody"]["content"]["application/json"]["schema"]) if "requestBody" in operation else {}
+	fields = set(schema["properties"]) if schema.get("additionalProperties") is False else None
+	return query, fields
+
+
+def check_inputs(query, fields):
+	"""Anything a route doesn't take is a 400, so a misspelled or v1 parameter doesn't go unnoticed"""
+	# the value isn't repeated: it could be a key sent under another name
+	for name in request.query:
+		if name not in query and name not in KEY_PARAMS:
+			raise InvalidParameter(name, "(not a parameter of this endpoint)")
+	if fields is not None:
+		for name in params.body():
+			if name not in fields:
+				raise InvalidParameter(name, "(not a field of this request)")
+
+
 ### errors
 
 def to_error(e):
@@ -160,12 +200,14 @@ def route(method, path, scope=None, envelope=True, needs_db=None):
 
 	def decorator(func):
 		wants_auth = "auth" in inspect.signature(func).parameters
+		inputs = spec_inputs(method, path)
 
 		def callback(**urlargs):
 			for name, value in CORS_HEADERS.items():
 				response.set_header(name, value)
 			try:
 				who = authorize(scope)
+				check_inputs(*inputs)
 				if needs_db and not database.dbstatus["healthy"]:
 					raise database.exceptions.DatabaseNotBuilt()
 				result = func(**urlargs, **({"auth": who} if wants_auth else {}))

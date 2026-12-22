@@ -883,6 +883,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			}
@@ -930,6 +933,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
 					"401": {
 						"$ref": "#/components/responses/Error"
 					}
@@ -942,6 +948,9 @@
 				"responses": {
 					"200": {
 						"description": "The OpenAPI document"
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					}
 				}
 			}
@@ -1132,6 +1141,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
 					"401": {
 						"$ref": "#/components/responses/Error"
 					},
@@ -1153,6 +1165,9 @@
 				"responses": {
 					"204": {
 						"description": "Deleted"
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					},
 					"401": {
 						"$ref": "#/components/responses/Error"
@@ -1205,6 +1220,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					},
 					"401": {
 						"$ref": "#/components/responses/Error"
@@ -1414,6 +1432,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
 					"401": {
 						"$ref": "#/components/responses/Error"
 					},
@@ -1513,6 +1534,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
 					"401": {
 						"$ref": "#/components/responses/Error"
 					},
@@ -1611,6 +1635,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					},
 					"401": {
 						"$ref": "#/components/responses/Error"
@@ -1941,6 +1968,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					},
 					"401": {
 						"$ref": "#/components/responses/Error"
@@ -2760,6 +2790,9 @@
 							}
 						}
 					},
+					"400": {
+						"$ref": "#/components/responses/Error"
+					},
 					"401": {
 						"$ref": "#/components/responses/Error"
 					},
@@ -2801,6 +2834,9 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Error"
 					},
 					"401": {
 						"$ref": "#/components/responses/Error"

@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -106,6 +107,13 @@ def test_the_spec_lists_exactly_the_routes(v2):
 	assert status == 200
 	documented = {(method.upper(), path) for path, ops in spec["paths"].items() for method in ops if method != "parameters"}
 	assert documented == set(ROUTES)
+
+
+def test_every_route_rejects_a_parameter_it_doesnt_take(v2):
+	from maloja.apis.native_v2 import ROUTES
+	for method, path in ROUTES:
+		status, _, body = v2(method, re.sub(r"\{\w+\}", "1", path), query={"perpage": 1}, headers=FULL)
+		assert (status, body["error"]["details"]["parameter"]) == (400, "perpage"), (method, path, body)
 
 
 ### scrobbles
@@ -584,6 +592,6 @@ def test_the_spec_lists_the_errors_a_route_can_give(lib):
 			if method == "parameters":
 				continue
 			names = {p.get("$ref", "").rsplit("/", 1)[-1] for p in operation.get("parameters", []) + operations.get("parameters", [])}
-			# a key can be needed, the database can be upgrading, and names can match several entities
-			expected = {"401"} | ({"503"} if path != "/auth/check" else set()) | ({"409"} if names & {"title", "album"} else set())
+			# a parameter can be wrong, a key can be needed, the database can be upgrading, and names can match several entities
+			expected = {"400", "401"} | ({"503"} if path != "/auth/check" else set()) | ({"409"} if names & {"title", "album"} else set())
 			assert expected <= set(operation["responses"]), (method, path, expected - set(operation["responses"]))

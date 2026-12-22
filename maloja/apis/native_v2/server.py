@@ -1,5 +1,4 @@
 import json
-import os
 from datetime import datetime
 
 from bottle import response
@@ -7,10 +6,7 @@ from bottle import response
 from ... import database, malojatime
 from ...__pkginfo__ import VERSION
 from ...pkg_global.conf import malojaconfig
-from ._core import route
-
-
-SPEC = os.path.join(os.path.dirname(__file__), "openapi.json")
+from ._core import route, SPEC
 
 
 def timezone():

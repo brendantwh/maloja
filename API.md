@@ -61,7 +61,7 @@ Every response is JSON.
 
 | Status | `type` | When |
 | --- | --- | --- |
-| 400 | `invalid_parameter` | A parameter is missing or has a bad value. `details` names it: `{"parameter": "per_page", "value": "abc"}`. |
+| 400 | `invalid_parameter` | A parameter is missing, has a bad value, or isn't one the endpoint takes, so a typo or a v1 name like `perpage` doesn't go unnoticed. `details` names it: `{"parameter": "per_page", "value": "abc"}`. |
 | 401 | `auth_required`, `invalid_key` | The request needs a key, or its key is unknown. |
 | 403 | `forbidden` | The key's scope doesn't allow this. |
 | 404 | `not_found` | The entity or endpoint doesn't exist. |

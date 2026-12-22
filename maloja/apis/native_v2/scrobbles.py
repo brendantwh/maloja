@@ -46,10 +46,6 @@ SCROBBLE_FIELDS = {
 
 
 def rawscrobble_from(data):
-	for name in data:
-		if name not in SCROBBLE_FIELDS:
-			# not repeating the value: it could be a key sent the way v1 takes it
-			raise InvalidParameter(name, "(not a scrobble field)")
 	raw = {}
 	for name, (valid, key, required) in SCROBBLE_FIELDS.items():
 		if name not in data or data[name] is None:
