@@ -1,6 +1,7 @@
 from datetime import timezone, timedelta, date, time, datetime
 from calendar import monthrange
 import math
+import re
 import zoneinfo
 from abc import ABC, abstractmethod
 
@@ -471,9 +472,25 @@ str_to_time_range = {
 }
 
 
+def fits_calendar(rng):
+	# the end is worked out from the next range's start, which can be past what dates go up to (year 9999)
+	rng.first_stamp()
+	rng.last_stamp()
+	return rng
+
+
+class InvalidTime(ValueError):
+	def __init__(self,value):
+		super().__init__(f"Not a time: {value!r}")
+		self.value = value
+
+
 # converts strings and stuff to objects
 def time_fix(t):
 	if t is None or isinstance(t,MTRangeGeneric): return t
+	original = t
+	# a year sent as a json number
+	if isinstance(t,int) and not isinstance(t,bool): t = str(t)
 
 	if isinstance(t, str):
 		t = t.lower()
@@ -481,21 +498,28 @@ def time_fix(t):
 		if t in str_to_time_range:
 			return str_to_time_range[t]()
 
+		# ISO dates like 2024-06-01 or 2024-06
+		if re.fullmatch(r"\d{4}-\d{1,2}(-\d{1,2})?",t): t = t.replace("-","/")
+
 	if isinstance(t,str): t = t.split("/")
 	#if isinstance(t,tuple): t = list(t)
 	try:
 		t = [int(p) for p in t]
-		return MTRangeGregorian(t[:3])
+		# a year, a month and a day at most
+		if len(t) <= 3:
+			return fits_calendar(MTRangeGregorian(t))
 	except Exception:
 		pass
 
-	if isinstance(t[1],str) and t[1].startswith("w"):
+	if len(t) == 2 and isinstance(t[1],str) and t[1].startswith("w"):
 		try:
 			year = int(t[0])
 			weeknum = int(t[1][1:])
-			return MTRangeWeek(year=year,week=weeknum)
+			return fits_calendar(MTRangeWeek(year=year,week=weeknum))
 		except Exception:
-			raise
+			pass
+
+	raise InvalidTime(original)
 
 
 

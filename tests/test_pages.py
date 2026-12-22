@@ -14,6 +14,8 @@ PAGES = [
 	"/",
 	"/artist?artist=%EC%9C%A4%EC%8A%AC",
 	"/artist?artist=Bruno+Kastell",
+	# a title next to the artist must not turn the artist page into a track lookup
+	"/artist?artist=Bruno+Kastell&title=Elektro",
 	"/track?trackartist=Bruno+Kastell&title=Elektro",
 	"/album?albumartist=Bruno+Kastell&albumtitle=Second+Skin",
 	"/charts_artists?in=year",
@@ -110,3 +112,10 @@ def test_admin_page_asks_visitors_to_log_in(site, path):
 	status, _, body = get(webserver, path)
 	assert status == 200
 	assert LOGIN_FORM in body
+
+
+@pytest.mark.parametrize("path", ["/scrobbles?in=bogus", "/pulse?step=bad"])
+def test_page_with_invalid_input_is_a_bad_request(site, path):
+	webserver, _ = site
+	status, _, _ = get(webserver, path)
+	assert status == 400

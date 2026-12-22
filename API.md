@@ -71,6 +71,42 @@ The POST endpoint `/newscrobble` is used to submit new scrobbles. These use a fl
 | `time` | Integer | Timestamp of the listen if it was not at the time of submitting (Optional) |
 | `nofix` | Boolean | Skip server-side metadata fixing (Optional) |
 
+## Reading Data
+
+The read endpoints (`scrobbles`, `numscrobbles`, `pulse`, `performance`, `charts/…`, `top/…`, `…info`, `summary`, `tracks`, `albums`) take the same keys. Each endpoint uses the filters that make sense for it and ignores the others; `/api_explorer` lists what each one takes.
+
+### Filters
+
+| Key | Description |
+| --- | --- |
+| `artist` | An artist. Together with `title` or `albumtitle`, it also names that track's or album's artists, in any order. Can be given several times. |
+| `title`, `trackartist` | A track by its title and artists. `trackartist` can be given several times, and wins over `artist`. |
+| `albumtitle`, `albumartist` | An album by its title and artists. `albumartist` can be given several times, and wins over `artist`. |
+| `associated` | With an artist: also count the artists credited as them |
+
+- A title alone is enough when only one track or album has it. When several do, the answer is a 409 `ambiguous_entity`, and `value` lists them.
+- An artist, track or album that doesn't exist is a 404 `entity_does_not_exist`.
+
+### Time Ranges
+
+| Key | Description |
+| --- | --- |
+| `in` (or `within`, `during`) | A period |
+| `from` (or `since`, `start`), `to` (or `until`, `end`) | The start and end of a range |
+| `step`, `stepn`, `trail`, `cumulative` | For `pulse`, `performance` and `top/…`: steps of `day`, `week`, `month` or `year` (`month-3` is three months), up to 1000 units long, each counting `trail` steps (up to 1000) or everything before it |
+
+A time is `2024`, `2024/06` or `2024-06`, `2024/06/01` or `2024-06-01`, `2024/W23`, `today`, `thisweek`, `thismonth`, `thisyear`, `alltime`, a weekday or a month name. In a JSON body a year can be a number.
+
+### Pages and Flags
+
+- `page` and `perpage` split a list into pages. Without them, the whole list comes back. `max` is the first page with that many entries.
+- `reverse`, `associated` and `separate` take `yes`, `no`, `true`, `false`, `1` or `0`.
+
+### Errors
+
+- A value that isn't valid is a 400 `invalid_parameter`, and `value` names it: `{"parameter": "perpage", "value": "abc"}`.
+- While the database is being upgraded, reads are a 503 `server_not_ready`.
+
 ## General Structure
 
 The API is not fully consistent in order to ensure backwards-compatibility. Refer to the individual endpoints.  

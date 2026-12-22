@@ -1,7 +1,42 @@
-from .malojatime import get_range_object
+from .malojatime import get_range_object, InvalidTime
 from bottle import FormsDict
 import urllib
 import math
+
+
+class InvalidParameter(ValueError):
+	def __init__(self,name,value):
+		super().__init__(f"Invalid value for {name}: {value!r}")
+		self.name = name
+		self.value = value
+
+
+def int_param(name,value,min=None,max=None):
+	try:
+		number = int(value)
+	except (TypeError,ValueError):
+		raise InvalidParameter(name,value)
+	if (min is not None and number < min) or (max is not None and number > max):
+		raise InvalidParameter(name,value)
+	return number
+
+
+# pages and amounts stay well inside what the database's integers hold
+MAX_AMOUNT = 10**9
+STEPS = ("day","week","month","year")
+
+
+FLAG_VALUES = {"yes":True,"true":True,"1":True,"no":False,"false":False,"0":False}
+
+def flag_param(keys,name):
+	"""True or False for a yes/no key, None if it isn't given"""
+	if name not in keys: return None
+	value = keys.get(name)
+	try:
+		return FLAG_VALUES[value.lower()]
+	except (KeyError,AttributeError):
+		raise InvalidParameter(name,value)
+
 
 # this also sets defaults!
 def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack=False,forceArtist=False,forceAlbum=False,api=False):
@@ -26,42 +61,51 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 		elif "album" in accepted_entities:
 			keys['albumartist'] = keys['artist']
 
+	# 'artist' together with a title also names that track's or album's artists
+	# (trackartist and albumartist are the explicit keys and win when given)
+	# the artist filter stays, for the endpoints and pages that are about the artist
+	trackartists = keys.getall("trackartist")
+	albumartists = keys.getall("albumartist")
+	if "artist" in keys:
+		if "track" in accepted_entities and "title" in keys and not trackartists:
+			trackartists = keys.getall("artist")
+		elif "album" in accepted_entities and "albumtitle" in keys and not albumartists:
+			albumartists = keys.getall("artist")
+
 
 	# 1
 	filterkeys = {}
 	# this only takes care of the logic - what kind of entity we're dealing with
 	# it does not check with the database if it exists or what the canonical name is!!!
 	if "track" in accepted_entities and "title" in keys:
-		filterkeys.update({"track":{"artists":keys.getall("trackartist"),"title":keys.get("title")}})
+		filterkeys.update({"track":{"artists":trackartists,"title":keys.get("title")}})
 	if "artist" in accepted_entities and "artist" in keys:
-		filterkeys.update({"artist": keys.get("artist"), "associated": (keys.get('associated', 'no').lower() == 'yes')})
+		filterkeys.update({"artist": keys.get("artist"), "associated": bool(flag_param(keys,"associated"))})
 		# associated is only used for filtering by artist, to indicate that we include associated artists
 		# for actual artist charts, to show that we want to count them, use 'unified'
 	if "album" in accepted_entities and "albumtitle" in keys:
-		filterkeys.update({"album":{"artists":keys.getall("albumartist"),"albumtitle":keys.get("albumtitle")}})
+		filterkeys.update({"album":{"artists":albumartists,"albumtitle":keys.get("albumtitle")}})
 
 
 
 	# 2
 	limitkeys = {}
-	since,to,within = None,None,None
-	if "since" in keys: since = keys.get("since")
-	elif "from" in keys: since = keys.get("from")
-	elif "start" in keys: since = keys.get("start")
-	if "to" in keys: to = keys.get("to")
-	elif "until" in keys: to = keys.get("until")
-	elif "end" in keys: to = keys.get("end")
-	if "in" in keys: within = keys.get("in")
-	elif "within" in keys: within = keys.get("within")
-	elif "during" in keys: within = keys.get("during")
-	limitkeys["timerange"] = get_range_object(since=since,to=to,within=within)
+	# each has a few names, the first one given counts
+	used = [next((name for name in names if name in keys),None) for names in (("since","from","start"),("to","until","end"),("in","within","during"))]
+	since,to,within = (keys.get(name) if name else None for name in used)
+	try:
+		limitkeys["timerange"] = get_range_object(since=since,to=to,within=within)
+	except InvalidTime as e:
+		name = next(name for name in used if name and keys.get(name) == e.value)
+		raise InvalidParameter(name,e.value)
 
 	#3
 	delimitkeys = {"step":"year","stepn":1,"trail":1}
 	if "step" in keys: [delimitkeys["step"],delimitkeys["stepn"]] = (keys["step"].split("-") + [1])[:2]
 	if "stepn" in keys: delimitkeys["stepn"] = keys["stepn"] #overwrite if explicitly given
-	if "stepn" in delimitkeys: delimitkeys["stepn"] = int(delimitkeys["stepn"]) #in both cases, convert it here
-	if "trail" in keys: delimitkeys["trail"] = int(keys["trail"])
+	if delimitkeys["step"] not in STEPS: raise InvalidParameter("step",keys["step"])
+	if "stepn" in delimitkeys: delimitkeys["stepn"] = int_param("stepn" if "stepn" in keys else "step",delimitkeys["stepn"],max=1000) #in both cases, convert it here
+	if "trail" in keys: delimitkeys["trail"] = int_param("trail",keys["trail"],max=1000)
 	# a step size or trail below 1 never advances and makes range generation loop forever
 	delimitkeys["stepn"] = max(1, delimitkeys["stepn"])
 	delimitkeys["trail"] = max(1, delimitkeys["trail"])
@@ -71,20 +115,20 @@ def uri_to_internal(keys,accepted_entities=('artist','track','album'),forceTrack
 
 	#4
 	amountkeys = {"page":0,"perpage":math.inf if api else 100} # api doesnt paginate per default
-	if "max" in keys: amountkeys["page"],amountkeys["perpage"] = 0, int(keys["max"])
+	if "max" in keys: amountkeys["page"],amountkeys["perpage"] = 0, int_param("max",keys["max"],min=0,max=MAX_AMOUNT)
 	#different max than the internal one! the user doesn't get to disable pagination
-	if "page" in keys: amountkeys["page"] = int(keys["page"])
-	if "perpage" in keys: amountkeys["perpage"] = int(keys["perpage"])
+	if "page" in keys: amountkeys["page"] = int_param("page",keys["page"],min=0,max=MAX_AMOUNT)
+	if "perpage" in keys: amountkeys["perpage"] = int_param("perpage",keys["perpage"],min=0,max=MAX_AMOUNT)
 	#amountkeys["reverse"] = (keys.get("reverse","no").lower() == "yes")
 	# we have different defaults for different things, so here we need to actually pass true false or nothing dependent
 	# on whether its specified
-	if keys.get("reverse","").lower() == 'yes': amountkeys['reverse'] = True
-	elif keys.get("reverse","").lower() == 'no': amountkeys['reverse'] = False
+	reverse = flag_param(keys,"reverse")
+	if reverse is not None: amountkeys['reverse'] = reverse
 
 	#5
 	specialkeys = {}
 	#if "remote" in keys: specialkeys["remote"] = keys["remote"]
-	specialkeys["separate"] = (keys.get('separate','no').lower() == 'yes')
+	specialkeys["separate"] = bool(flag_param(keys,"separate"))
 	for k in keys:
 		if k in ['remote','b64']:
 			# TODO: better solution!

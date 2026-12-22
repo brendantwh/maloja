@@ -469,6 +469,11 @@ def album_dict_to_db(info: AlbumDict, dbconn=None):
 @connection_provider
 def add_scrobble(scrobbledict: ScrobbleDict, update_album=False, dbconn=None):
 	_, ex, er = add_scrobbles([scrobbledict], update_album=update_album, dbconn=dbconn)
+	if er > 0 or ex > 0:
+		# raising rolls back the track, artists and album this scrobble created,
+		# so the lookups must not keep their ids for the next new entity to take
+		invalidate_entity_cache()
+		invalidate_caches()
 	if er > 0:
 		raise exc.DuplicateTimestamp(existing_scrobble=None, rejected_scrobble=scrobbledict)
 		# TODO: actually pass existing scrobble
@@ -867,7 +872,7 @@ def get_artist_id(artistname: str, create_new=True, use_aliases=True, dbconn=Non
 @connection_provider
 def get_album_id(albumdict: AlbumDict, create_new=True, ignore_albumartists=False, use_aliases=True, dbconn=None) -> int | None:
 	ntitle = normalize_name(albumdict['albumtitle'])
-	artist_ids = [get_artist_id(a, dbconn=dbconn) for a in (albumdict.get('artists') or [])]
+	artist_ids = [get_artist_id(a, create_new=create_new, dbconn=dbconn) for a in (albumdict.get('artists') or [])]
 	# dict keeps the order the artists were given in (a set would sort them by id)
 	artist_ids = list(dict.fromkeys(artist_ids))
 
@@ -1327,6 +1332,9 @@ def get_scrobbles_of_album(album,since=None,to=None,resolve_references=True,limi
 	if to is None: to=now()
 
 	album_id = get_album_id(album,create_new=False,dbconn=dbconn)
+	# without this, the query below would match every track that has no album
+	if album_id is None:
+		return []
 
 	jointable = sql.join(DB['scrobbles'],DB['tracks'],DB['scrobbles'].c.track_id == DB['tracks'].c.id)
 
@@ -1410,7 +1418,7 @@ def get_artists_of_track(track_id,resolve_references=True,dbconn=None):
 @connection_provider
 def get_tracks_of_artist(artist,dbconn=None):
 
-	artist_id = get_artist_id(artist,dbconn=dbconn)
+	artist_id = get_artist_id(artist,create_new=False,dbconn=dbconn)
 
 	op = sql.join(DB['tracks'],DB['trackartists']).select().where(
 		DB['trackartists'].c.artist_id==artist_id
@@ -1552,9 +1560,9 @@ def count_scrobbles_by_album(since,to,resolve_ids=True,dbconn=None):
 def count_scrobbles_by_album_combined(since,to,artist,associated=False,resolve_ids=True,dbconn=None):
 
 	if associated:
-		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 	else:
-		artist_ids = [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 
 	# get all tracks that either have a relevant trackartist
 	# or are on an album with a relevant albumartist
@@ -1615,9 +1623,9 @@ def count_scrobbles_by_album_combined(since,to,artist,associated=False,resolve_i
 def count_scrobbles_by_album_of_artist(since,to,artist,associated=False,resolve_ids=True,dbconn=None):
 
 	if associated:
-		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 	else:
-		artist_ids = [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 
 	jointable = sql.join(
 		DB['scrobbles'],
@@ -1655,9 +1663,9 @@ def count_scrobbles_by_album_of_artist(since,to,artist,associated=False,resolve_
 def count_scrobbles_of_artist_by_album(since,to,artist,associated=False,resolve_ids=True,dbconn=None):
 
 	if associated:
-		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 	else:
-		artist_ids = [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 
 	jointable = sql.join(
 		DB['scrobbles'],
@@ -1694,9 +1702,9 @@ def count_scrobbles_of_artist_by_album(since,to,artist,associated=False,resolve_
 def count_scrobbles_by_track_of_artist(since,to,artist,associated=False,resolve_ids=True,dbconn=None):
 
 	if associated:
-		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = get_associated_artists(artist,resolve_ids=False,dbconn=dbconn) + [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 	else:
-		artist_ids = [get_artist_id(artist,dbconn=dbconn)]
+		artist_ids = [get_artist_id(artist,create_new=False,dbconn=dbconn)]
 
 	jointable = sql.join(
 		DB['scrobbles'],
@@ -1728,7 +1736,10 @@ def count_scrobbles_by_track_of_artist(since,to,artist,associated=False,resolve_
 @connection_provider
 def count_scrobbles_by_track_of_album(since,to,album,resolve_ids=True,dbconn=None):
 
-	album_id = get_album_id(album,dbconn=dbconn) if album else None
+	album_id = get_album_id(album,create_new=False,dbconn=dbconn) if album else None
+	# no album means the tracks without one, an unknown album has none
+	if album and album_id is None:
+		return []
 
 	jointable = sql.join(
 		DB['scrobbles'],
@@ -1928,7 +1939,7 @@ def get_albums_map(album_ids,dbconn=None):
 @cached_wrapper
 @connection_provider
 def get_associated_artists(*artists,resolve_ids=True,dbconn=None):
-	artist_ids = [get_artist_id(a,dbconn=dbconn) for a in artists]
+	artist_ids = [get_artist_id(a,create_new=False,dbconn=dbconn) for a in artists]
 
 	jointable = sql.join(
 		DB['associated_artists'],
@@ -1958,7 +1969,7 @@ def get_associated_artist_map(artists=[],artist_ids=None,resolve_ids=True,dbconn
 	ids_supplied = (artist_ids is not None)
 
 	if not ids_supplied:
-		artist_ids = [get_artist_id(a,dbconn=dbconn) for a in artists]
+		artist_ids = [get_artist_id(a,create_new=False,dbconn=dbconn) for a in artists]
 
 
 	jointable = sql.join(
@@ -1994,7 +2005,7 @@ def get_associated_artist_map(artists=[],artist_ids=None,resolve_ids=True,dbconn
 @cached_wrapper
 @connection_provider
 def get_credited_artists(*artists,dbconn=None):
-	artist_ids = [get_artist_id(a,dbconn=dbconn) for a in artists]
+	artist_ids = [get_artist_id(a,create_new=False,dbconn=dbconn) for a in artists]
 
 	jointable = sql.join(
 		DB['associated_artists'],
@@ -2090,6 +2101,28 @@ def search_track(searchterm,dbconn=None):
 def search_album(searchterm,dbconn=None):
 	op = DB['albums'].select().where(
 		DB['albums'].c.albtitle_normalized.ilike(normalize_name(f"%{searchterm}%"))
+	)
+	result = dbconn.execute(op).all()
+
+	return [get_album(row.id,dbconn=dbconn) for row in result]
+
+@cached_wrapper
+@connection_provider
+def get_tracks_by_title(title,dbconn=None):
+	op = DB['tracks'].select().where(
+		DB['tracks'].c.title_normalized == normalize_name(title)
+	)
+	result = dbconn.execute(op).all()
+	# a track can be left without artists (an image upload that names only a title), which can't be anyone's
+	artists = get_artists_of_tracks(set(row.id for row in result), dbconn=dbconn)
+
+	return [get_track(row.id,dbconn=dbconn) for row in result if artists.get(row.id)]
+
+@cached_wrapper
+@connection_provider
+def get_albums_by_title(albumtitle,dbconn=None):
+	op = DB['albums'].select().where(
+		DB['albums'].c.albtitle_normalized == normalize_name(albumtitle)
 	)
 	result = dbconn.execute(op).all()
 

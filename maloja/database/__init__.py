@@ -374,6 +374,30 @@ def associate_tracks_to_album(target_id,source_ids):
 
 
 @waitfordb
+def resolve_track(track,dbconn=None):
+	"""Fills in the artists of a track that was named by its title only, if only one track has that title"""
+	if track.get('artists'):
+		return track
+	matches = sqldb.get_tracks_by_title(track['title'],dbconn=dbconn)
+	if len(matches) > 1:
+		raise exceptions.AmbiguousEntity(matches)
+	return matches[0] if matches else track
+
+@waitfordb
+def resolve_album(album,dbconn=None):
+	"""Fills in the artists of an album that was named by its title only, if only one album has that title"""
+	if album.get('artists'):
+		return album
+	# no artists is also how an album by various artists is named
+	if sqldb.get_album_id(album,create_new=False,dbconn=dbconn) is not None:
+		return album
+	matches = sqldb.get_albums_by_title(album['albumtitle'],dbconn=dbconn)
+	if len(matches) > 1:
+		raise exceptions.AmbiguousEntity(matches)
+	return matches[0] if matches else album
+
+
+@waitfordb
 def get_scrobbles(dbconn=None,**keys):
 	(since,to) = keys.get('timerange').timestamps()
 
@@ -387,12 +411,13 @@ def get_scrobbles(dbconn=None,**keys):
 
 
 	associated = keys.get('associated',False)
-	if 'artist' in keys:
-		result = sqldb.get_scrobbles_of_artist(artist=keys['artist'],since=since,to=to,associated=associated,limit=limit,reverse=reverse,dbconn=dbconn)
-	elif 'track' in keys:
+	# a track or album is narrower than an artist that may come along with it
+	if 'track' in keys:
 		result = sqldb.get_scrobbles_of_track(track=keys['track'],since=since,to=to,limit=limit,reverse=reverse,dbconn=dbconn)
 	elif 'album' in keys:
 		result = sqldb.get_scrobbles_of_album(album=keys['album'],since=since,to=to,limit=limit,reverse=reverse,dbconn=dbconn)
+	elif 'artist' in keys:
+		result = sqldb.get_scrobbles_of_artist(artist=keys['artist'],since=since,to=to,associated=associated,limit=limit,reverse=reverse,dbconn=dbconn)
 	else:
 		result = sqldb.get_scrobbles(since=since,to=to,limit=limit,reverse=reverse,dbconn=dbconn)
 	#return result[keys['page']*keys['perpage']:(keys['page']+1)*keys['perpage']]
@@ -406,12 +431,13 @@ def get_scrobbles(dbconn=None,**keys):
 def get_scrobbles_num(dbconn=None,**keys):
 	(since,to) = keys.get('timerange').timestamps()
 	associated = keys.get('associated',False)
-	if 'artist' in keys:
-		result = len(sqldb.get_scrobbles_of_artist(artist=keys['artist'],since=since,to=to,associated=associated,resolve_references=False,dbconn=dbconn))
-	elif 'track' in keys:
+	# a track or album is narrower than an artist that may come along with it
+	if 'track' in keys:
 		result = len(sqldb.get_scrobbles_of_track(track=keys['track'],since=since,to=to,resolve_references=False,dbconn=dbconn))
 	elif 'album' in keys:
 		result = len(sqldb.get_scrobbles_of_album(album=keys['album'],since=since,to=to,resolve_references=False,dbconn=dbconn))
+	elif 'artist' in keys:
+		result = len(sqldb.get_scrobbles_of_artist(artist=keys['artist'],since=since,to=to,associated=associated,resolve_references=False,dbconn=dbconn))
 	else:
 		result = sqldb.get_scrobbles_num(since=since,to=to,dbconn=dbconn)
 	return result
@@ -443,7 +469,9 @@ def get_albums(dbconn=None,**keys):
 	if keys.get('artist') is None:
 		result = sqldb.get_albums(dbconn=dbconn)
 	else:
-		result = sqldb.get_albums_of_artists([sqldb.get_artist_id(keys.get('artist'),create_new=False)],dbconn=dbconn)
+		artist_id = sqldb.get_artist_id(keys.get('artist'),create_new=False,dbconn=dbconn)
+		if artist_id is None: raise exceptions.ArtistDoesNotExist(keys.get('artist'))
+		result = sqldb.get_albums_of_artists([artist_id],dbconn=dbconn).get(artist_id,[])
 	return result
 
 @waitfordb
@@ -453,7 +481,7 @@ def get_artists(dbconn=None):
 @waitfordb
 def get_albums_artist_appears_on(dbconn=None,**keys):
 
-	artist_id = sqldb.get_artist_id(keys['artist'],dbconn=dbconn)
+	artist_id = sqldb.get_artist_id(keys['artist'],create_new=False,dbconn=dbconn)
 
 	albums = sqldb.get_albums_artists_appear_on([artist_id],dbconn=dbconn).get(artist_id) or []
 	ownalbums = sqldb.get_albums_of_artists([artist_id],dbconn=dbconn).get(artist_id) or []
@@ -526,7 +554,9 @@ def get_charts_albums(dbconn=None,resolve_ids=True,only_own_albums=False,**keys)
 		behead = 0
 
 	if 'artist' in keys:
-		artist = sqldb.get_artist(sqldb.get_artist_id(keys['artist']))
+		artist_id = sqldb.get_artist_id(keys['artist'],create_new=False,dbconn=dbconn)
+		if artist_id is None: return []
+		artist = sqldb.get_artist(artist_id,dbconn=dbconn)
 		result = sqldb.count_scrobbles_by_album_combined(since=since,to=to,artist=artist,associated=keys.get('associated',False),resolve_ids=resolve_ids,dbconn=dbconn)
 		if only_own_albums:
 			# TODO: this doesnt take associated into account and doesnt change ranks
