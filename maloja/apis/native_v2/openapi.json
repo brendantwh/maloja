@@ -2679,6 +2679,27 @@
 				"summary": "A time range in short",
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/artist_id"
+					},
+					{
+						"$ref": "#/components/parameters/track_id"
+					},
+					{
+						"$ref": "#/components/parameters/album_id"
+					},
+					{
+						"$ref": "#/components/parameters/artist"
+					},
+					{
+						"$ref": "#/components/parameters/title"
+					},
+					{
+						"$ref": "#/components/parameters/album"
+					},
+					{
+						"$ref": "#/components/parameters/associated"
+					},
+					{
 						"$ref": "#/components/parameters/in"
 					},
 					{
@@ -2694,6 +2715,7 @@
 						"$ref": "#/components/parameters/until"
 					}
 				],
+				"description": "With an artist, track or album, everything is counted among its scrobbles. A No. 1 is null when the range has no scrobbles, and when the filter can't narrow it: the top artist with any filter, the top album with a track or album, the top track with a track.",
 				"responses": {
 					"200": {
 						"description": "A time range in short",
@@ -2762,6 +2784,12 @@
 						"$ref": "#/components/responses/Error"
 					},
 					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					},
+					"409": {
 						"$ref": "#/components/responses/Error"
 					},
 					"503": {

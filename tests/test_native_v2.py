@@ -327,6 +327,19 @@ def test_summary_names_the_no_1s_and_the_latest(lib):
 	assert data["latest"]["time"] == T + 300
 
 
+@pytest.mark.parametrize("query, expected", [
+	({"artist": "Ines Morel"}, (5, None, "Chambre Claire", "Chambre Claire", T + 180)),
+	({"album": "Salt Year"}, (1, None, "Undertow", None, T + 300)),
+	({"title": "Minuit", "artist": "Other Artist"}, (1, None, None, None, T + 240)),
+], ids=["artist", "album", "track"])
+def test_a_summary_of_an_entity_counts_only_its_scrobbles(lib, query, expected):
+	status, _, body = lib("GET", "/summary", query=query)
+	assert status == 200, body
+	d = body["data"]
+	title = lambda entry, kind: entry and entry[kind]["title"]
+	assert (d["scrobbles"], d["top_artist"], title(d["top_track"], "track"), title(d["top_album"], "album"), d["latest"]["time"]) == expected
+
+
 def test_search_finds_entities(lib):
 	status, _, body = lib("GET", "/search", query={"q": "minu", "type": "tracks"})
 	assert status == 200, body

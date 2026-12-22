@@ -106,17 +106,25 @@ def performance():
 	return [{"range": ser.timerange(r["range"]), "rank": r["rank"]} for r in results]
 
 
+# the No. 1s a summary of an artist, track or album can have: an artist's top track and album, an album's top track
+SUMMARY_TOPS = {None: ("artists", "tracks", "albums"), "artist": ("tracks", "albums"), "album": ("tracks",), "track": ()}
+
+
 @route("GET", "/summary", scope="read")
 def summary():
-	"""A time range in short: scrobbles, the No. 1s and the latest scrobble"""
+	"""A time range in short, of everything or of an artist, track or album: scrobbles, the No. 1s and the latest scrobble"""
+	filters = params.entity_filter()
 	rng = params.timerange()
+	entity = next((k for k in ("artist", "track", "album") if k in filters), None)
 	def first(kind):
-		entries = getattr(database, f"get_charts_{kind}")(timerange=rng, page=0, perpage=1)
+		if kind not in SUMMARY_TOPS[entity]:
+			return None
+		entries = getattr(database, f"get_charts_{kind}")(**filters, timerange=rng, page=0, perpage=1)
 		return ser.chart_entry(KINDS[kind], entries[0]) if entries else None
-	latest = database.get_scrobbles(timerange=rng, page=0, perpage=1)
+	latest = database.get_scrobbles(**filters, timerange=rng, page=0, perpage=1)
 	return {
 		"range": ser.timerange(rng),
-		"scrobbles": database.get_scrobbles_num(timerange=rng),
+		"scrobbles": database.get_scrobbles_num(**filters, timerange=rng),
 		"top_artist": first("artists"),
 		"top_track": first("tracks"),
 		"top_album": first("albums"),

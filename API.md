@@ -157,7 +157,7 @@ An artist also has `associated` (the artists credited as them) and `credited_as`
 | `GET /top/artists`, `/top/tracks`, `/top/albums` | The No. 1 of each step, all of them when they tie |
 | `GET /pulse` | Scrobbles in each step, optionally of an artist, track or album |
 | `GET /performance` | The rank of an artist, track or album in each step |
-| `GET /summary` | A time range in short: scrobbles, the No. 1 artist, track and album, and the latest scrobble |
+| `GET /summary` | A time range in short: scrobbles, the No. 1 artist, track and album, and the latest scrobble. With an artist, track or album filter, everything is counted among its scrobbles, and a No. 1 the filter can't narrow is `null`: the top artist with any filter, the top album with a track or album, the top track with a track. |
 | `GET /wrapped`, `/wrapped/{year}` | A year of listening, as on the Wrapped page |
 | `GET /search?q=…` | Artists, tracks and albums by name, best matches first (`type` narrows it, `limit` is 10 by default) |
 
