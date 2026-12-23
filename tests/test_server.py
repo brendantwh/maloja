@@ -36,6 +36,24 @@ def test_cached_image_is_served_with_its_type():
 	assert headers["Content-Type"] == "image/png"
 
 
+@pytest.mark.parametrize("path, status", [
+	("/image?artist_id=987654", 307), ("/static/svg/placeholder_artist.svg", 200), ("/cacheimages/open-image", 200), ("/images/open-image.png", 200),
+])
+def test_other_sites_can_read_images(path, status):
+	from maloja import images
+	from maloja.server import webserver
+	for folder in (data_dir['cache']('images'), data_dir['images']()):
+		os.makedirs(folder, exist_ok=True)
+	Image.new("RGB", (4, 4)).save(data_dir['cache']('images', 'open-image'), format="PNG")
+	Image.new("RGB", (4, 4)).save(data_dir['images']('open-image.png'))
+	images.set_image_in_cache(url=None, artist_id=987654)
+	try:
+		got, headers, _ = get(webserver, path)
+	finally:
+		images.remove_image_from_cache(artist_id=987654)
+	assert (got, headers["Access-Control-Allow-Origin"]) == (status, "*")
+
+
 def admin_cookie():
 	from maloja.pkg_global.conf import auth
 

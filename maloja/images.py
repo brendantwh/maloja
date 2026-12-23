@@ -237,7 +237,8 @@ resolver = ThreadPoolExecutor(max_workers=MAX_RESOLVE_THREADS,thread_name_prefix
 
 ### getting images for any website embedding now ALWAYS returns just the generic link
 ### even if we have already cached it, we will handle that on request
-def get_track_image(track=None,track_id=None):
+### lookup=False leaves looking for a missing image to that request, too
+def get_track_image(track=None,track_id=None,lookup=True):
 	if track_id is None:
 		track_id = database.sqldb.get_track_id(track,create_new=False)
 
@@ -246,25 +247,25 @@ def get_track_image(track=None,track_id=None):
 			track = database.sqldb.get_track(track_id)
 		if track.get("album"):
 			album_id = database.sqldb.get_album_id(track["album"])
-			return get_album_image(album_id=album_id)
+			return get_album_image(album_id=album_id,lookup=lookup)
 
-	queue_resolve(track_id=track_id)
+	if lookup: queue_resolve(track_id=track_id)
 
 	return f"/image?track_id={track_id}"
 
-def get_artist_image(artist=None,artist_id=None):
+def get_artist_image(artist=None,artist_id=None,lookup=True):
 	if artist_id is None:
 		artist_id = database.sqldb.get_artist_id(artist,create_new=False)
 
-	queue_resolve(artist_id=artist_id)
+	if lookup: queue_resolve(artist_id=artist_id)
 
 	return f"/image?artist_id={artist_id}"
 
-def get_album_image(album=None,album_id=None):
+def get_album_image(album=None,album_id=None,lookup=True):
 	if album_id is None:
 		album_id = database.sqldb.get_album_id(album,create_new=False)
 
-	queue_resolve(album_id=album_id)
+	if lookup: queue_resolve(album_id=album_id)
 
 	return f"/image?album_id={album_id}"
 

@@ -135,6 +135,15 @@ A scrobble to submit:
 
 Each scrobble comes with its track, and each track, album and artist has an `id`, an `image_url` and the `url` of its page on the website.
 
+## Images
+
+`image_url` and `url` are relative to the server's root (`https://maloja.example.com/image?artist_id=12`), not to `/apis/mlj_2`. Images never need a key.
+
+- `image_url` is `null` when the server knows there's no image. Show your own placeholder.
+- An image is looked up the first time someone asks for it, so an `image_url` can still turn out to have none. While the server is looking, it answers 202 with an empty body and `Retry-After`. If it finds nothing, it redirects to an SVG placeholder, and `image_url` is `null` from then on.
+- Otherwise it redirects to the image. That can be on another site, if the `proxy_images` setting is off.
+- By default a track shows its album's image (the `use_album_artwork_for_tracks` setting), also when it has one of its own.
+
 ## Artists, tracks and albums
 
 | Request | Does |

@@ -43,10 +43,12 @@ def check_against_spec(method, path, status, body):
 def v2(api, monkeypatch):
 	from maloja import images
 	from maloja.apis import apikeystore
-	# every entity in a response has an image url, which queues a lookup on the network in the background
-	monkeypatch.setattr(images, "queue_resolve", lambda **ids: None)
+	# looking for images goes to the network
+	monkeypatch.setattr(images, "queue_resolve", lambda **ids: image_lookups.append(ids))
 	apikeystore.keys["fullclient"] = "fullkey"
 	apikeystore.scopes["fullclient"] = "full"
+
+	image_lookups = []
 
 	def call(method, path, query=None, json_body=None, headers=None):
 		status, response_headers, body = api(method, BASE + path, query=query, json=json_body, headers=headers)
@@ -54,6 +56,7 @@ def v2(api, monkeypatch):
 		check_against_spec(method, path, status, body)
 		return status, response_headers, body
 
+	call.image_lookups = image_lookups
 	return call
 
 
@@ -224,6 +227,25 @@ def test_a_scrobble_carries_ids_images_and_links(lib):
 	assert track["album"]["title"] == "Salt Year"
 	assert track["image_url"].startswith("/image?")
 	assert track["url"].startswith("/track?")
+
+
+@pytest.mark.parametrize("path", ["/scrobbles", "/artists", "/tracks", "/albums"])
+def test_listing_entities_looks_for_no_images(lib, path):
+	assert lib("GET", path)[0] == 200
+	assert lib.image_lookups == []
+
+
+def test_an_image_known_to_be_missing_is_null(lib):
+	from maloja import images
+	artist = ids()["ines"]
+	images.set_image_in_cache(url=None, artist_id=artist)
+	try:
+		_, _, body = lib("GET", f"/artists/{artist}")
+		assert body["data"]["image_url"] is None
+	finally:
+		images.remove_image_from_cache(artist_id=artist)
+	_, _, body = lib("GET", f"/artists/{artist}")
+	assert body["data"]["image_url"] == f"/image?artist_id={artist}"
 
 
 def test_an_unknown_scrobble_is_not_found(lib):

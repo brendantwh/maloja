@@ -214,7 +214,11 @@
 						"description": "Seconds"
 					},
 					"image_url": {
-						"type": "string"
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Where to get the image, relative to the server's root. null when the server knows there is none. Before it has looked, there is a URL: it can answer 202 with Retry-After and no image while it looks, or redirect to an SVG placeholder when it finds none."
 					},
 					"url": {
 						"type": "string",
@@ -381,7 +385,11 @@
 						"type": "string"
 					},
 					"image_url": {
-						"type": "string"
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Where to get the image, relative to the server's root. null when the server knows there is none. Before it has looked, there is a URL: it can answer 202 with Retry-After and no image while it looks, or redirect to an SVG placeholder when it finds none."
 					},
 					"url": {
 						"type": "string",
@@ -402,7 +410,11 @@
 						],
 						"properties": {
 							"image_url": {
-								"type": "string"
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "Where to get the image, relative to the server's root. null when the server knows there is none. Before it has looked, there is a URL: it can answer 202 with Retry-After and no image while it looks, or redirect to an SVG placeholder when it finds none."
 							},
 							"url": {
 								"type": "string"

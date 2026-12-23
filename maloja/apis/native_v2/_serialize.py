@@ -18,7 +18,7 @@ def artist(name, id=None):
 	return {
 		"id": id,
 		"name": name,
-		"image_url": images.get_artist_image(artist_id=id),
+		"image_url": images.get_artist_image(artist_id=id, lookup=False) if images.has_image(artist=name) else None,
 		"url": create_uri("/artist", {"artist": name}),
 	}
 
@@ -39,7 +39,7 @@ def album(albumdict, id=None):
 		ref["id"] = id
 	return {
 		**ref,
-		"image_url": images.get_album_image(album_id=ref["id"]),
+		"image_url": images.get_album_image(album_id=ref["id"], lookup=False) if images.has_image(album=albumdict) else None,
 		"url": create_uri("/album", {"album": albumdict}),
 	}
 
@@ -52,7 +52,7 @@ def track(trackdict, id=None):
 		"artists": [artist_ref(a) for a in trackdict["artists"]],
 		"album": album_ref(trackdict.get("album")),
 		"length": trackdict.get("length"),
-		"image_url": images.get_track_image(track=trackdict, track_id=id),
+		"image_url": images.get_track_image(track=trackdict, track_id=id, lookup=False) if images.has_image(track=trackdict) else None,
 		"url": create_uri("/track", {"track": trackdict}),
 	}
 

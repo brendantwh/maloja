@@ -118,8 +118,14 @@ def deprecated_api(pth):
 
 ### STATIC
 
+# apps on other sites get image urls from the api, and may read the images, not just show them
+def open_to_other_sites(response):
+	response.set_header('Access-Control-Allow-Origin','*')
+	return response
+
 @webserver.route("/image")
 def dynamic_image():
+	open_to_other_sites(response)
 	keys = FormsDict.decode(request.query)
 	result = image_request(**{k:int(keys[k]) for k in keys})
 
@@ -170,7 +176,7 @@ def static_image(pth):
 			resp = static_file(pth,root=data_dir['images'](),mimetype=original_mimetype)
 
 	resp.set_header("Cache-Control", "public, max-age=86400")
-	return resp
+	return open_to_other_sites(resp)
 
 def image_mimetype(path):
 	# cached files have no extension, so read the type from the file itself
@@ -187,7 +193,7 @@ def static_proxied_image(uuid):
 	if resp.status_code in (200, 304):
 		# file names are random and never reused, so the content behind a url never changes
 		resp.set_header("Cache-Control", "public, max-age=31536000, immutable")
-	return resp
+	return open_to_other_sites(resp)
 
 # the login page in maloja's own shell; doreah also shows it in place of any admin page to a visitor
 def login_page():
@@ -226,6 +232,7 @@ def static(name,ext):
 def static(path):
 	staticfolder = resources.files('maloja') / 'web' / 'static'
 	response = static_file(path,root=staticfolder)
+	if path.startswith("svg/placeholder_"): open_to_other_sites(response)
 	return set_static_cache_header(response)
 
 # static files not supplied by the package
