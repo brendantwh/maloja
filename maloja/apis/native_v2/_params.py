@@ -50,6 +50,7 @@ def pagination(default_per_page=50, max_per_page=500):
 	return integer("page", 1, min=1), integer("per_page", default_per_page, min=1, max=max_per_page)
 
 
+RANGE_PARAMS = ("in", "from", "to", "since", "until")
 START_OF_YEAR_9999 = 253370764800
 
 

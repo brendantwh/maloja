@@ -88,10 +88,11 @@ Like v1, new fields can be added at any time. Don't rely on a field being absent
 
 ## Lists, time ranges and filters
 
-- **Pages:** lists take `page` (from 1) and `per_page` (50 by default, at most 500). `pagination` has the `total`, `total_pages`, and `next` and `prev` links.
+- **Pages:** lists take `page` (from 1) and `per_page` (50 by default, at most 500). `pagination` has the `total`, `total_pages`, and `next` and `prev` links. Follow `next` rather than counting pages: for `/scrobbles`, newest first, it has an `until`, so scrobbles that arrive meanwhile don't shift the pages. The links leave out a `?key=`, so add it again.
 - **Time ranges:** either
   - `in`, `from` and `to`, as on the website: `2024`, `2024/06` or `2024-06`, `2024-06-01`, `2024/W23`, `today`, `thisweek`, `thismonth`, `thisyear`, `alltime`, a weekday or a month name; or
-  - `since` and `until` in unix seconds, exact to the second. They are what an app syncing new scrobbles wants.
+  - `since` and `until` in unix seconds, exact to the second and both included.
+- **Syncing:** `since` goes by when something was played, not by when the server got it. A phone that was offline sends its scrobbles late, with older times. So ask again from some days before your last sync, and skip the `id`s you have.
 - **Filters** narrow a list to one artist, track or album, by id or by name:
 
   | By id | By name |

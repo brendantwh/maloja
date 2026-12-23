@@ -54,8 +54,9 @@ class ApiError(Exception):
 
 class Page:
 	"""A list with its pagination, for the envelope"""
-	def __init__(self, items, page, per_page, total):
-		self.items, self.page, self.per_page, self.total = items, page, per_page, total
+	def __init__(self, items, page, per_page, total, fixed_range=None):
+		"""fixed_range: a time range for the next pages, as since and until, in place of the request's own"""
+		self.items, self.page, self.per_page, self.total, self.fixed_range = items, page, per_page, total, fixed_range
 
 	def envelope(self):
 		total_pages = max(1, -(-self.total // self.per_page))
@@ -66,15 +67,17 @@ class Page:
 				"per_page": self.per_page,
 				"total": self.total,
 				"total_pages": total_pages,
-				"next": page_url(self.page + 1) if self.page < total_pages else None,
+				"next": page_url(self.page + 1, self.fixed_range) if self.page < total_pages else None,
 				"prev": page_url(self.page - 1) if self.page > 1 else None,
 			}
 		}
 
 
-def page_url(page):
+def page_url(page, fixed_range=None):
 	# a key given in the query stays out of the links, which clients show and log
-	query = [(k, v) for k, v in request.query.decode().allitems() if k not in ("page", "key", "apikey")] + [("page", str(page))]
+	left_out = ("page", *KEY_PARAMS) + (params.RANGE_PARAMS if fixed_range else ())
+	query = [(k, v) for k, v in request.query.decode().allitems() if k not in left_out]
+	query += [*(fixed_range or {}).items(), ("page", str(page))]
 	return request.path + "?" + urlencode(query)
 
 

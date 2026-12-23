@@ -1,6 +1,7 @@
 import json
 import re
 import time
+from urllib.parse import parse_qsl
 
 import jsonschema
 import pytest
@@ -162,11 +163,29 @@ def test_lists_are_paginated_with_totals_and_links(lib):
 	assert [s["time"] for s in body["data"]] == [T + 300, T + 240]
 	p = body["pagination"]
 	assert (p["page"], p["per_page"], p["total"], p["total_pages"], p["prev"]) == (1, 2, 7, 4, None)
-	assert p["next"] == BASE + "/scrobbles?per_page=2&page=2"
+	assert p["next"] == BASE + f"/scrobbles?per_page=2&until={T + 300}&page=2"
 
 	_, _, last = lib("GET", "/scrobbles", query={"per_page": 2, "page": 4})
 	assert [s["time"] for s in last["data"]] == [LAST_YEAR]
 	assert last["pagination"]["next"] is None
+
+
+@pytest.mark.parametrize("query, times", [
+	({}, [T + 300, T + 240, T + 180, T + 120, T + 60, T, LAST_YEAR]),
+	({"in": "2024"}, [T + 300, T + 240, T + 180, T + 120, T + 60, T]),
+	({"from": "2024"}, [T + 300, T + 240, T + 180, T + 120, T + 60, T]),
+	({"since": T}, [T + 300, T + 240, T + 180, T + 120, T + 60, T]),
+], ids=["all", "in", "from", "since"])
+def test_new_scrobbles_dont_shift_the_next_pages(lib, query, times):
+	_, _, body = lib("GET", "/scrobbles", query={**query, "per_page": 2})
+	seen = [s["time"] for s in body["data"]]
+	new = T + 1000
+	while body["pagination"]["next"]:
+		assert lib("POST", "/scrobbles", json_body={"artists": ["Ines Morel"], "title": "Minuit", "time": new}, headers=SCROBBLE)[0] == 201
+		new += 1
+		_, _, body = lib("GET", "/scrobbles", query=dict(parse_qsl(body["pagination"]["next"].partition("?")[2])))
+		seen += [s["time"] for s in body["data"]]
+	assert seen == times
 
 
 def test_since_and_until_are_exact_to_the_second(lib):

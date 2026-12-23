@@ -17,6 +17,12 @@ def stored_scrobble(id):
 		raise ApiError(404, "not_found", "This scrobble does not exist.", {"id": id})
 
 
+def range_up_to(newest, rng):
+	"""The same range without anything newer, so scrobbles that arrive meanwhile don't shift the next pages"""
+	open_start = rng.unlimited() or getattr(rng, "since", rng) is None
+	return {**({} if open_start else {"since": max(0, rng.first_stamp())}), "until": newest}
+
+
 @route("GET", "/scrobbles", scope="read")
 def list_scrobbles():
 	filters = params.entity_filter()
@@ -25,7 +31,8 @@ def list_scrobbles():
 	page, per_page = params.pagination()
 	items = database.get_scrobbles(**filters, timerange=rng, reverse=(order == "desc"), page=page - 1, perpage=per_page)
 	total = database.get_scrobbles_num(**filters, timerange=rng)
-	return Page([ser.scrobble(s) for s in items], page, per_page, total)
+	fixed_range = range_up_to(items[0]["time"], rng) if items and page == 1 and order == "desc" else None
+	return Page([ser.scrobble(s) for s in items], page, per_page, total, fixed_range)
 
 
 @route("GET", "/scrobbles/{id}", scope="read")
