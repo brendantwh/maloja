@@ -125,12 +125,12 @@ A scrobble to submit:
 }
 ```
 
-- `artists` and `title` are needed. `time` is now if left out.
+- `artists` and `title` are needed. `time` is now if left out. It's in seconds, and more than a day in the future is a 400.
 - `album_artists` is the track artists if left out; `[]` means various artists.
 - `"fix": false` skips the server's cleanup rules.
 - An unknown field is a 400, so a typo like `artist` doesn't go unnoticed.
-- The answer is 201 with `{"created": true, "scrobble": …}`. When the scrobble was already there, it's 200 with `"created": false`, so a client can stop resending it.
-- A different track at the same second is a 409 `duplicate_timestamp`.
+- The answer is 201 with `{"created": true, "scrobble": …}`. When the scrobble was already there, it's 200 with `"created": false`, so a client can stop resending it. That only works if the client sent the `time`: without one, every request is a new scrobble. Apps that queue or retry should always send it.
+- A different track at the same second is a 409 `duplicate_timestamp`. Sending it again gives the same answer, so move it by a second or drop it.
 
 Each scrobble comes with its track, and each track, album and artist has an `id`, an `image_url` and the `url` of its page on the website.
 

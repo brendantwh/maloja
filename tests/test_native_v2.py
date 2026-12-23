@@ -1,5 +1,6 @@
 import json
 import re
+import time
 
 import jsonschema
 import pytest
@@ -232,6 +233,7 @@ def test_submitting_a_scrobble(lib):
 	({"artist": ["Ines Morel"], "title": "Minuit"}, "artist"),
 	({"artists": ["Ines Morel"], "title": "Minuit", "time": "yesterday"}, "time"),
 	({"artists": ["Ines Morel"], "title": "Minuit", "time": T * 1000}, "time"),
+	({"artists": ["Ines Morel"], "title": "Minuit", "time": int(time.time()) + 2 * 86400}, "time"),
 	({"artists": ["Ines Morel"], "title": "Minuit", "duration": 10**20}, "duration"),
 	({"artists": ["Ines Morel"], "title": "cut \ud83d"}, "title"),
 	({"artists": ["cut \ud83d"], "title": "Minuit"}, "artists"),

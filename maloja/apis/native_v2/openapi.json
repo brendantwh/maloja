@@ -327,9 +327,8 @@
 					},
 					"time": {
 						"type": "integer",
-						"description": "Unix seconds; leave out for now",
-						"minimum": 1,
-						"maximum": 253370764800
+						"description": "Unix seconds, not milliseconds, and at most a day ahead of the server. Leave out for now, but always send it if you might send the scrobble again: that's how a repeat is recognised.",
+						"minimum": 1
 					},
 					"duration": {
 						"type": "integer",

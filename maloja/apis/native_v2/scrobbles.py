@@ -1,3 +1,5 @@
+import time
+
 from bottle import response
 
 from ... import database
@@ -35,7 +37,12 @@ def whole_number(min, max):
 	return lambda v: isinstance(v, int) and not isinstance(v, bool) and min <= v <= max
 
 
-START_OF_YEAR_9999 = 253370764800
+DAY = 24 * 60 * 60
+
+
+def scrobble_time(v):
+	return whole_number(1, int(time.time()) + DAY)(v)
+
 
 SCROBBLE_FIELDS = {
 	# field: (type check, key for the database, required)
@@ -44,7 +51,7 @@ SCROBBLE_FIELDS = {
 	"album": (lambda v: isinstance(v, str) and v.strip(), "album_title", False),
 	# [] means various artists; leave it out to take the track artists
 	"album_artists": (lambda v: isinstance(v, list) and all(isinstance(a, str) and a.strip() for a in v), "album_artists", False),
-	"time": (whole_number(1, START_OF_YEAR_9999), "scrobble_time", False),
+	"time": (scrobble_time, "scrobble_time", False),
 	"duration": (whole_number(0, MAX_AMOUNT), "scrobble_duration", False),
 	"length": (whole_number(0, MAX_AMOUNT), "track_length", False),
 	"fix": (lambda v: isinstance(v, bool), None, False),
