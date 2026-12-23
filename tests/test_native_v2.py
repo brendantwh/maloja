@@ -360,6 +360,17 @@ def test_steps_need_a_period_not_exact_times(lib):
 	assert body["error"]["details"]["parameter"] == "since"
 
 
+@pytest.mark.parametrize("path", ["/pulse", "/performance", "/top/artists"])
+@pytest.mark.parametrize("query, parameter", [
+	({"from": "1000", "to": "2024", "step": "day"}, "step"),
+	({"in": "2024", "step": "year", "step_size": 3, "trail": 1000}, "trail"),
+], ids=["too-many", "before-year-1"])
+def test_steps_have_a_limit(lib, path, query, parameter):
+	entity = {"artist": "Ines Morel"} if path == "/performance" else {}
+	status, _, body = lib("GET", path, query={**query, **entity})
+	assert (status, body["error"]["details"]["parameter"]) == (400, parameter), body
+
+
 def test_summary_names_the_no_1s_and_the_latest(lib):
 	_, _, body = lib("GET", "/summary", query={"in": "2024"})
 	data = body["data"]

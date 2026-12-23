@@ -161,7 +161,7 @@ An artist also has `associated` (the artists credited as them) and `credited_as`
 | `GET /wrapped`, `/wrapped/{year}` | A year of listening, as on the Wrapped page |
 | `GET /search?q=…` | Artists, tracks and albums by name, best matches first (`type` narrows it, `limit` is 10 by default) |
 
-Steps split a time range (`in`, `from`, `to`): `step` is `day`, `week`, `month` (the default) or `year`, `step_size` makes each step several units long, `trail` counts several steps together and `cumulative=true` counts everything up to each step. Steps are whole days, weeks, months or years: a range of one day in monthly steps gives that whole month. The last step of several units is cut short where the range ends, so the steps always cover the whole range. Artist charts count the artists credited as an artist into them; `separate=true` counts everyone on their own.
+Steps split a time range (`in`, `from`, `to`): `step` is `day`, `week`, `month` (the default) or `year`, `step_size` makes each step several units long, `trail` counts several steps together and `cumulative=true` counts everything up to each step. Steps are whole days, weeks, months or years: a range of one day in monthly steps gives that whole month. The last step of several units is cut short where the range ends, so the steps always cover the whole range. A request can have at most 1000 steps, about 2 years and 8 months of days; more is a 400. Artist charts count the artists credited as an artist into them; `separate=true` counts everyone on their own.
 
 ## Changing the library
 

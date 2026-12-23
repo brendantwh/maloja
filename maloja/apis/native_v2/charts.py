@@ -1,5 +1,6 @@
 # charts and stats over time: charts, the No. 1 of each step, pulse, performance, a summary and Wrapped
 
+import itertools
 import math
 
 from ... import database, malojatime
@@ -14,6 +15,9 @@ KINDS = {"artists": "artist", "tracks": "track", "albums": "album"}
 CHART_FILTERS = {"artists": (), "tracks": ("artist", "album"), "albums": ("artist",)}
 
 
+MAX_STEPS = 1000
+
+
 def steps():
 	"""The ranges a stat is split into: a step (day, week, month, year) of step_size units,
 	each counting the trail of steps up to it, or everything before it (cumulative)"""
@@ -21,12 +25,21 @@ def steps():
 	if isinstance(rng, MTRangeExact):
 		raise InvalidParameter("since", str(rng.since) + " (steps need in/from/to)")
 	trail = params.integer("trail", 1, min=1, max=1000)
-	return {
+	keys = {
 		"timerange": rng,
 		"step": params.choice("step", ("day", "week", "month", "year"), "month"),
 		"stepn": params.integer("step_size", 1, min=1, max=1000),
 		"trail": math.inf if params.flag("cumulative") else trail,
 	}
+	try:
+		ranges = list(itertools.islice(malojatime.ranges(**keys), MAX_STEPS + 1))
+		if ranges:
+			ranges[0].first_stamp()
+	except (ValueError, OverflowError):
+		raise InvalidParameter("trail", f"{trail} (reaches back before the year 1)")
+	if len(ranges) > MAX_STEPS:
+		raise InvalidParameter("step", f"{keys['step']} (more than {MAX_STEPS} steps: take longer steps or a shorter range)")
+	return keys
 
 
 def chart(kind):

@@ -1134,7 +1134,7 @@
 				"name": "step",
 				"in": "query",
 				"required": false,
-				"description": "The length of each step. Steps are whole units: a one-day range in monthly steps gives that whole month, and the last step of several units is cut short where the range ends",
+				"description": "The length of each step. Steps are whole units: a one-day range in monthly steps gives that whole month, and the last step of several units is cut short where the range ends. A request can have at most 1000 steps.",
 				"schema": {
 					"type": "string",
 					"enum": [
@@ -1154,7 +1154,8 @@
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
-					"default": 1
+					"default": 1,
+					"maximum": 1000
 				}
 			},
 			"trail": {
@@ -1165,7 +1166,8 @@
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
-					"default": 1
+					"default": 1,
+					"maximum": 1000
 				}
 			},
 			"cumulative": {
