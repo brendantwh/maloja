@@ -139,6 +139,10 @@ def check_inputs(query, fields):
 	for name in request.query:
 		if name not in query and name not in KEY_PARAMS:
 			raise InvalidParameter(name, "(not a parameter of this endpoint)")
+	try:
+		request.query.decode()
+	except UnicodeError:
+		raise InvalidParameter("query", "(not valid UTF-8)")
 	if fields is not None:
 		for name in params.body():
 			if name not in fields:

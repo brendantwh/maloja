@@ -990,7 +990,8 @@
 				"schema": {
 					"type": "integer",
 					"minimum": 1,
-					"default": 1
+					"default": 1,
+					"maximum": 1000000000
 				}
 			},
 			"per_page": {
@@ -1039,7 +1040,8 @@
 				"description": "Start of the range in unix seconds, to the second. Not together with in/from/to.",
 				"schema": {
 					"type": "integer",
-					"minimum": 0
+					"minimum": 0,
+					"maximum": 253370764800
 				}
 			},
 			"until": {
@@ -1049,7 +1051,8 @@
 				"description": "End of the range in unix seconds, to the second. Not together with in/from/to.",
 				"schema": {
 					"type": "integer",
-					"minimum": 0
+					"minimum": 0,
+					"maximum": 253370764800
 				}
 			},
 			"artist_id": {

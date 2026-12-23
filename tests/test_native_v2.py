@@ -179,6 +179,10 @@ def test_since_and_until_are_exact_to_the_second(lib):
 	({"per_page": 501}, "per_page"),
 	({"page": "x"}, "page"),
 	({"order": "sideways"}, "order"),
+	({"page": 10**20}, "page"),
+	({"track_id": 10**20}, "track_id"),
+	({"since": T * 1000}, "since"),
+	({"title": b"\xff"}, "query"),
 	({"in": "bogus"}, "in"),
 	({"since": T, "in": "2024"}, "in"),
 	({"artist": "Ines Morel", "artist_id": 1}, "artist_id"),
@@ -295,6 +299,12 @@ def test_an_unknown_entity_is_not_found(lib, path):
 	status, _, body = lib("GET", path, query=dict([query.split("=")]) if query else None)
 	assert status == 404, body
 	assert "Nobody" not in sqldb.get_artists()
+
+
+@pytest.mark.parametrize("path", ["/artists/{id}", "/tracks/{id}", "/albums/{id}", "/scrobbles/{id}"])
+def test_an_id_too_big_for_the_database_is_not_found(lib, path):
+	status, _, body = lib("GET", path.format(id=10**20))
+	assert (status, body["error"]["type"]) == (404, "not_found"), body
 
 
 def test_names_filter_lists_like_ids(lib):

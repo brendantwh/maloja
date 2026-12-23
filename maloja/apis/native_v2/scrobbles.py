@@ -13,7 +13,7 @@ from ._core import route, Page, ApiError
 def stored_scrobble(id):
 	try:
 		return sqldb.get_scrobble(timestamp=id)
-	except IndexError:
+	except (IndexError, OverflowError):
 		raise ApiError(404, "not_found", "This scrobble does not exist.", {"id": id})
 
 

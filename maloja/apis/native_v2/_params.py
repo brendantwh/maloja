@@ -7,7 +7,7 @@ from bottle import request
 from ... import database
 from ...database import sqldb
 from ...malojatime import get_range_object, InvalidTime, MTRangeExact
-from ...malojauri import InvalidParameter, FLAG_VALUES, int_param
+from ...malojauri import InvalidParameter, FLAG_VALUES, MAX_AMOUNT, int_param
 
 exc = database.exceptions
 
@@ -22,14 +22,11 @@ def texts(name):
 	return [v for v in request.query.decode().getall(name) if v != ""]
 
 
-def integer(name, default=None, min=None, max=None):
+def integer(name, default=None, min=None, max=MAX_AMOUNT):
 	value = request.query.get(name)
 	if value is None or value == "":
 		return default
-	number = int_param(name, value)
-	if (min is not None and number < min) or (max is not None and number > max):
-		raise InvalidParameter(name, value)
-	return number
+	return int_param(name, value, min=min, max=max)
 
 
 def flag(name, default=False):
@@ -53,10 +50,13 @@ def pagination(default_per_page=50, max_per_page=500):
 	return integer("page", 1, min=1), integer("per_page", default_per_page, min=1, max=max_per_page)
 
 
+START_OF_YEAR_9999 = 253370764800
+
+
 def timerange():
 	"""The time range of a request: since/until in unix seconds, or in/from/to as on the website
 	('2024', '2024/06', '2024-06-01', '2024/W23', 'today', 'thismonth', 'alltime' …)"""
-	since, until = integer("since", min=0), integer("until", min=0)
+	since, until = integer("since", min=0, max=START_OF_YEAR_9999), integer("until", min=0, max=START_OF_YEAR_9999)
 	words = {name: text(name) for name in ("in", "from", "to")}
 	if since is not None or until is not None:
 		for name, value in words.items():
@@ -72,21 +72,21 @@ def timerange():
 def artist_name(id):
 	try:
 		return sqldb.get_artist(id)
-	except IndexError:
+	except (IndexError, OverflowError):
 		raise exc.ArtistDoesNotExist({"id": id})
 
 
 def track_by_id(id):
 	try:
 		return sqldb.get_track(id)
-	except IndexError:
+	except (IndexError, OverflowError):
 		raise exc.TrackDoesNotExist({"id": id})
 
 
 def album_by_id(id):
 	try:
 		return sqldb.get_album(id)
-	except IndexError:
+	except (IndexError, OverflowError):
 		raise exc.AlbumDoesNotExist({"id": id})
 
 
