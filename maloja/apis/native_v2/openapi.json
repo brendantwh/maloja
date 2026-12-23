@@ -74,6 +74,15 @@
 			},
 			"Info": {
 				"type": "object",
+				"required": [
+					"name",
+					"version",
+					"api_version",
+					"timezone",
+					"week_start",
+					"reads_require_key",
+					"database"
+				],
 				"properties": {
 					"name": {
 						"type": "string"
@@ -88,6 +97,10 @@
 					"timezone": {
 						"type": "object",
 						"description": "Day, week, month and year ranges are counted in this time zone",
+						"required": [
+							"name",
+							"utc_offset_minutes"
+						],
 						"properties": {
 							"name": {
 								"type": "string"
@@ -106,6 +119,10 @@
 					},
 					"database": {
 						"type": "object",
+						"required": [
+							"ready",
+							"complete"
+						],
 						"properties": {
 							"ready": {
 								"type": "boolean"
@@ -119,6 +136,10 @@
 			},
 			"ArtistRef": {
 				"type": "object",
+				"required": [
+					"id",
+					"name"
+				],
 				"properties": {
 					"id": {
 						"type": "integer"
@@ -130,6 +151,11 @@
 			},
 			"AlbumRef": {
 				"type": "object",
+				"required": [
+					"id",
+					"title",
+					"artists"
+				],
 				"properties": {
 					"id": {
 						"type": "integer"
@@ -148,6 +174,15 @@
 			},
 			"Track": {
 				"type": "object",
+				"required": [
+					"id",
+					"title",
+					"artists",
+					"album",
+					"length",
+					"image_url",
+					"url"
+				],
 				"properties": {
 					"id": {
 						"type": "integer"
@@ -189,6 +224,13 @@
 			},
 			"Scrobble": {
 				"type": "object",
+				"required": [
+					"id",
+					"time",
+					"duration",
+					"origin",
+					"track"
+				],
 				"properties": {
 					"id": {
 						"type": "integer",
@@ -219,6 +261,14 @@
 			},
 			"Pagination": {
 				"type": "object",
+				"required": [
+					"page",
+					"per_page",
+					"total",
+					"total_pages",
+					"next",
+					"prev"
+				],
 				"properties": {
 					"page": {
 						"type": "integer"
@@ -277,15 +327,21 @@
 					},
 					"time": {
 						"type": "integer",
-						"description": "Unix seconds; leave out for now"
+						"description": "Unix seconds; leave out for now",
+						"minimum": 1,
+						"maximum": 253370764800
 					},
 					"duration": {
 						"type": "integer",
-						"description": "Seconds listened"
+						"description": "Seconds listened",
+						"minimum": 0,
+						"maximum": 1000000000
 					},
 					"length": {
 						"type": "integer",
-						"description": "Seconds the track lasts"
+						"description": "Seconds the track lasts",
+						"minimum": 0,
+						"maximum": 1000000000
 					},
 					"fix": {
 						"type": "boolean",
@@ -296,6 +352,10 @@
 			},
 			"ScrobbleResult": {
 				"type": "object",
+				"required": [
+					"created",
+					"scrobble"
+				],
 				"properties": {
 					"created": {
 						"type": "boolean",
@@ -308,6 +368,12 @@
 			},
 			"Artist": {
 				"type": "object",
+				"required": [
+					"id",
+					"name",
+					"image_url",
+					"url"
+				],
 				"properties": {
 					"id": {
 						"type": "integer"
@@ -331,6 +397,10 @@
 					},
 					{
 						"type": "object",
+						"required": [
+							"image_url",
+							"url"
+						],
 						"properties": {
 							"image_url": {
 								"type": "string"
@@ -345,6 +415,13 @@
 			"Stats": {
 				"type": "object",
 				"description": "All-time standing",
+				"required": [
+					"scrobbles",
+					"rank",
+					"certification",
+					"medals",
+					"top_weeks"
+				],
 				"properties": {
 					"scrobbles": {
 						"type": "integer"
@@ -371,6 +448,11 @@
 					"medals": {
 						"type": "object",
 						"description": "Years at No. 1, 2 and 3",
+						"required": [
+							"gold",
+							"silver",
+							"bronze"
+						],
 						"properties": {
 							"gold": {
 								"type": "array",
@@ -405,6 +487,12 @@
 					},
 					{
 						"type": "object",
+						"required": [
+							"stats",
+							"associated",
+							"credited_as",
+							"is_album_artist"
+						],
 						"properties": {
 							"stats": {
 								"$ref": "#/components/schemas/Stats"
@@ -441,6 +529,9 @@
 					},
 					{
 						"type": "object",
+						"required": [
+							"stats"
+						],
 						"properties": {
 							"stats": {
 								"$ref": "#/components/schemas/Stats"
@@ -456,6 +547,9 @@
 					},
 					{
 						"type": "object",
+						"required": [
+							"stats"
+						],
 						"properties": {
 							"stats": {
 								"$ref": "#/components/schemas/Stats"
@@ -471,6 +565,9 @@
 					},
 					{
 						"type": "object",
+						"required": [
+							"scrobbles"
+						],
 						"properties": {
 							"scrobbles": {
 								"type": "integer",
@@ -482,6 +579,11 @@
 			},
 			"TrackChartEntry": {
 				"type": "object",
+				"required": [
+					"rank",
+					"scrobbles",
+					"track"
+				],
 				"properties": {
 					"rank": {
 						"type": "integer"
@@ -496,6 +598,12 @@
 			},
 			"Range": {
 				"type": "object",
+				"required": [
+					"from",
+					"to",
+					"label",
+					"query"
+				],
 				"properties": {
 					"from": {
 						"type": [
@@ -522,6 +630,12 @@
 			},
 			"ArtistChartEntry": {
 				"type": "object",
+				"required": [
+					"rank",
+					"scrobbles",
+					"real_scrobbles",
+					"artist"
+				],
 				"properties": {
 					"rank": {
 						"type": "integer"
@@ -540,12 +654,18 @@
 						"type": "array",
 						"items": {
 							"$ref": "#/components/schemas/ArtistRef"
-						}
+						},
+						"description": "Only in the charts and No. 1s that count these artists into this one"
 					}
 				}
 			},
 			"AlbumChartEntry": {
 				"type": "object",
+				"required": [
+					"rank",
+					"scrobbles",
+					"album"
+				],
 				"properties": {
 					"rank": {
 						"type": "integer"
@@ -560,7 +680,29 @@
 			},
 			"Wrapped": {
 				"type": "object",
-				"description": "One year of listening. The habit figures (months, clock, busiest_day, streak, top_hour …) are as the Wrapped page shows them.",
+				"description": "One year of listening, as the Wrapped page shows it",
+				"required": [
+					"year",
+					"range",
+					"in_progress",
+					"years",
+					"totals",
+					"minutes",
+					"top_artists",
+					"top_tracks",
+					"top_albums",
+					"top_artist_track",
+					"discoveries",
+					"top_artist_share",
+					"months",
+					"clock",
+					"top_weekday",
+					"top_hour",
+					"busiest_day",
+					"listening_days",
+					"streak",
+					"previous"
+				],
 				"properties": {
 					"year": {
 						"type": "integer"
@@ -580,6 +722,12 @@
 					},
 					"totals": {
 						"type": "object",
+						"required": [
+							"scrobbles",
+							"artists",
+							"tracks",
+							"albums"
+						],
 						"properties": {
 							"scrobbles": {
 								"type": "integer"
@@ -631,6 +779,11 @@
 					},
 					"discoveries": {
 						"type": "object",
+						"required": [
+							"artists",
+							"tracks",
+							"top_artists"
+						],
 						"properties": {
 							"artists": {
 								"type": "integer"
@@ -646,10 +799,183 @@
 							}
 						}
 					},
-					"previous": {
+					"top_artist_share": {
 						"type": [
-							"object",
+							"integer",
 							"null"
+						],
+						"description": "Percent of the scrobbles that are of the top artist"
+					},
+					"months": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"month",
+								"name",
+								"scrobbles"
+							],
+							"properties": {
+								"month": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 12
+								},
+								"name": {
+									"type": "string"
+								},
+								"scrobbles": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"clock": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"weekday",
+								"hours"
+							],
+							"properties": {
+								"weekday": {
+									"type": "string"
+								},
+								"hours": {
+									"type": "array",
+									"items": {
+										"type": "integer"
+									},
+									"minItems": 24,
+									"maxItems": 24,
+									"description": "Scrobbles in each hour of the day, from midnight"
+								}
+							}
+						},
+						"description": "The seven weekdays, from the server's first day of the week"
+					},
+					"top_weekday": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "English name of the weekday with the most scrobbles"
+					},
+					"top_hour": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "The hour with the most scrobbles, 0 to 23"
+					},
+					"busiest_day": {
+						"oneOf": [
+							{
+								"type": "object",
+								"required": [
+									"date",
+									"scrobbles"
+								],
+								"properties": {
+									"date": {
+										"type": "string",
+										"format": "date"
+									},
+									"scrobbles": {
+										"type": "integer"
+									}
+								}
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"listening_days": {
+						"type": "integer",
+						"description": "Days with at least one scrobble"
+					},
+					"streak": {
+						"type": "object",
+						"required": [
+							"days",
+							"first",
+							"last"
+						],
+						"properties": {
+							"days": {
+								"type": "integer"
+							},
+							"first": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date"
+							},
+							"last": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date"
+							}
+						},
+						"description": "The most days in a row with a scrobble"
+					},
+					"previous": {
+						"oneOf": [
+							{
+								"type": "object",
+								"required": [
+									"year",
+									"scrobbles",
+									"change",
+									"artists"
+								],
+								"properties": {
+									"year": {
+										"type": "integer"
+									},
+									"scrobbles": {
+										"type": "integer"
+									},
+									"change": {
+										"type": "integer",
+										"description": "Percent more or fewer scrobbles than that year"
+									},
+									"artists": {
+										"type": "array",
+										"items": {
+											"allOf": [
+												{
+													"$ref": "#/components/schemas/ArtistChartEntry"
+												},
+												{
+													"type": "object",
+													"required": [
+														"previous_rank"
+													],
+													"properties": {
+														"previous_rank": {
+															"type": [
+																"integer",
+																"null"
+															],
+															"description": "Their rank that year, null if they weren't in the chart"
+														}
+													}
+												}
+											]
+										},
+										"description": "This year's top artists"
+									}
+								}
+							},
+							{
+								"type": "null"
+							}
 						],
 						"description": "Last year, for comparison"
 					}
@@ -867,6 +1193,7 @@
 	"paths": {
 		"/info": {
 			"get": {
+				"operationId": "getInfo",
 				"summary": "The server, its version and time zone",
 				"responses": {
 					"200": {
@@ -875,6 +1202,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Info"
@@ -892,6 +1222,7 @@
 		},
 		"/auth/check": {
 			"get": {
+				"operationId": "checkAuth",
 				"summary": "Whether a key is valid, and what it may do",
 				"security": [
 					{
@@ -905,9 +1236,17 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"client",
+												"scope",
+												"admin"
+											],
 											"properties": {
 												"client": {
 													"type": [
@@ -944,6 +1283,7 @@
 		},
 		"/openapi.json": {
 			"get": {
+				"operationId": "getSpec",
 				"summary": "This document",
 				"responses": {
 					"200": {
@@ -957,7 +1297,14 @@
 		},
 		"/scrobbles": {
 			"get": {
+				"operationId": "listScrobbles",
 				"summary": "Scrobbles, newest first",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -1021,6 +1368,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -1054,6 +1405,7 @@
 				}
 			},
 			"post": {
+				"operationId": "submitScrobble",
 				"summary": "Submit a scrobble",
 				"description": "201 when it was added, 200 when it was already there. Unknown fields are a 400.",
 				"security": [
@@ -1078,6 +1430,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/ScrobbleResult"
@@ -1093,6 +1448,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/ScrobbleResult"
@@ -1124,7 +1482,14 @@
 				}
 			],
 			"get": {
+				"operationId": "getScrobble",
 				"summary": "One scrobble",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "The scrobble",
@@ -1132,6 +1497,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Scrobble"
@@ -1156,6 +1524,7 @@
 				}
 			},
 			"delete": {
+				"operationId": "deleteScrobble",
 				"summary": "Delete a scrobble (full access)",
 				"security": [
 					{
@@ -1191,6 +1560,7 @@
 				}
 			],
 			"post": {
+				"operationId": "reparseScrobble",
 				"summary": "Run a scrobble through the current rules again (full access)",
 				"security": [
 					{
@@ -1204,9 +1574,16 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"changed",
+												"scrobble"
+											],
 											"properties": {
 												"changed": {
 													"type": "boolean"
@@ -1241,7 +1618,14 @@
 		},
 		"/artists": {
 			"get": {
+				"operationId": "listArtists",
 				"summary": "All artists, by name",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/page"
@@ -1257,6 +1641,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -1286,7 +1674,14 @@
 		},
 		"/tracks": {
 			"get": {
+				"operationId": "listTracks",
 				"summary": "All tracks, or an artist's, by title, with their scrobbles in the time range",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -1323,6 +1718,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -1355,7 +1754,14 @@
 		},
 		"/albums": {
 			"get": {
+				"operationId": "listAlbums",
 				"summary": "All albums, or an artist's own, by title",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -1377,6 +1783,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -1414,7 +1824,14 @@
 				}
 			],
 			"get": {
+				"operationId": "getArtist",
 				"summary": "An artist and their all-time standing",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [],
 				"responses": {
 					"200": {
@@ -1423,6 +1840,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/ArtistDetail"
@@ -1447,6 +1867,7 @@
 				}
 			},
 			"patch": {
+				"operationId": "renameArtist",
 				"summary": "Rename the artist (full access)",
 				"security": [
 					{
@@ -1460,6 +1881,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Artist"
@@ -1517,7 +1941,14 @@
 				}
 			],
 			"get": {
+				"operationId": "getTrack",
 				"summary": "A track and its all-time standing",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [],
 				"responses": {
 					"200": {
@@ -1526,6 +1957,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/TrackDetail"
@@ -1550,6 +1984,7 @@
 				}
 			},
 			"patch": {
+				"operationId": "renameTrack",
 				"summary": "Rename the track (full access)",
 				"security": [
 					{
@@ -1563,6 +1998,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Track"
@@ -1620,7 +2058,14 @@
 				}
 			],
 			"get": {
+				"operationId": "getAlbum",
 				"summary": "An album and its all-time standing",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [],
 				"responses": {
 					"200": {
@@ -1629,6 +2074,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/AlbumDetail"
@@ -1653,6 +2101,7 @@
 				}
 			},
 			"patch": {
+				"operationId": "renameAlbum",
 				"summary": "Rename the album (full access)",
 				"security": [
 					{
@@ -1666,6 +2115,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Album"
@@ -1718,7 +2170,14 @@
 		},
 		"/artists/lookup": {
 			"get": {
+				"operationId": "lookupArtist",
 				"summary": "An artist by name, as /artists/{id}",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"name": "artist",
@@ -1736,6 +2195,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/ArtistDetail"
@@ -1762,7 +2224,14 @@
 		},
 		"/tracks/lookup": {
 			"get": {
+				"operationId": "lookupTrack",
 				"summary": "A track by title and artists, as /tracks/{id}",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"name": "title",
@@ -1783,6 +2252,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/TrackDetail"
@@ -1813,7 +2285,14 @@
 		},
 		"/albums/lookup": {
 			"get": {
+				"operationId": "lookupAlbum",
 				"summary": "An album by title and artists, as /albums/{id}",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"name": "album",
@@ -1834,6 +2313,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/AlbumDetail"
@@ -1869,7 +2351,14 @@
 				}
 			],
 			"get": {
+				"operationId": "listArtistTracks",
 				"summary": "The artist's tracks as a chart for the time range",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/associated"
@@ -1903,6 +2392,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -1940,7 +2433,14 @@
 				}
 			],
 			"get": {
+				"operationId": "listArtistAlbums",
 				"summary": "The artist's own albums, and the albums they appear on",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [],
 				"responses": {
 					"200": {
@@ -1949,9 +2449,16 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"own",
+												"appears_on"
+											],
 											"properties": {
 												"own": {
 													"type": "array",
@@ -1994,7 +2501,14 @@
 				}
 			],
 			"get": {
+				"operationId": "listAlbumTracks",
 				"summary": "The album's tracks as a chart for the time range",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/in"
@@ -2025,6 +2539,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -2057,7 +2575,14 @@
 		},
 		"/charts/artists": {
 			"get": {
+				"operationId": "getArtistChart",
 				"summary": "The artist chart of a time range",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/separate"
@@ -2091,6 +2616,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -2120,7 +2649,14 @@
 		},
 		"/charts/tracks": {
 			"get": {
+				"operationId": "getTrackChart",
 				"summary": "The track chart of a time range, optionally of an artist or album",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -2166,6 +2702,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -2201,7 +2741,14 @@
 		},
 		"/charts/albums": {
 			"get": {
+				"operationId": "getAlbumChart",
 				"summary": "The album chart of a time range, optionally of an artist",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -2241,6 +2788,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data",
+										"pagination"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
@@ -2273,7 +2824,14 @@
 		},
 		"/top/artists": {
 			"get": {
+				"operationId": "getTopArtists",
 				"summary": "The No. 1 artists of each step",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/in"
@@ -2307,11 +2865,18 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
 											"items": {
 												"type": "object",
+												"required": [
+													"range",
+													"top"
+												],
 												"properties": {
 													"range": {
 														"$ref": "#/components/schemas/Range"
@@ -2345,7 +2910,14 @@
 		},
 		"/top/tracks": {
 			"get": {
+				"operationId": "getTopTracks",
 				"summary": "The No. 1 tracks of each step",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/in"
@@ -2376,11 +2948,18 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
 											"items": {
 												"type": "object",
+												"required": [
+													"range",
+													"top"
+												],
 												"properties": {
 													"range": {
 														"$ref": "#/components/schemas/Range"
@@ -2414,7 +2993,14 @@
 		},
 		"/top/albums": {
 			"get": {
+				"operationId": "getTopAlbums",
 				"summary": "The No. 1 albums of each step",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/in"
@@ -2445,11 +3031,18 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
 											"items": {
 												"type": "object",
+												"required": [
+													"range",
+													"top"
+												],
 												"properties": {
 													"range": {
 														"$ref": "#/components/schemas/Range"
@@ -2483,7 +3076,14 @@
 		},
 		"/pulse": {
 			"get": {
+				"operationId": "getPulse",
 				"summary": "Scrobbles in each step",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -2535,11 +3135,19 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
 											"items": {
 												"type": "object",
+												"required": [
+													"range",
+													"scrobbles",
+													"real_scrobbles"
+												],
 												"properties": {
 													"range": {
 														"$ref": "#/components/schemas/Range"
@@ -2579,7 +3187,14 @@
 		},
 		"/performance": {
 			"get": {
+				"operationId": "getPerformance",
 				"summary": "The rank of an artist, track or album in each step",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -2634,11 +3249,18 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "array",
 											"items": {
 												"type": "object",
+												"required": [
+													"range",
+													"rank"
+												],
 												"properties": {
 													"range": {
 														"$ref": "#/components/schemas/Range"
@@ -2679,7 +3301,14 @@
 		},
 		"/summary": {
 			"get": {
+				"operationId": "getSummary",
 				"summary": "A time range in short",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"$ref": "#/components/parameters/artist_id"
@@ -2726,9 +3355,20 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"range",
+												"scrobbles",
+												"top_artist",
+												"top_track",
+												"top_album",
+												"latest"
+											],
 											"properties": {
 												"range": {
 													"$ref": "#/components/schemas/Range"
@@ -2803,7 +3443,14 @@
 		},
 		"/wrapped": {
 			"get": {
+				"operationId": "getLatestWrapped",
 				"summary": "The latest Wrapped whose period is over",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [],
 				"responses": {
 					"200": {
@@ -2812,6 +3459,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Wrapped"
@@ -2848,7 +3498,14 @@
 				}
 			],
 			"get": {
+				"operationId": "getWrapped",
 				"summary": "The Wrapped of a year",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [],
 				"responses": {
 					"200": {
@@ -2857,6 +3514,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Wrapped"
@@ -2883,7 +3543,14 @@
 		},
 		"/search": {
 			"get": {
+				"operationId": "search",
 				"summary": "Artists, tracks and albums whose names contain the query, best matches first",
+				"security": [
+					{},
+					{
+						"key": []
+					}
+				],
 				"parameters": [
 					{
 						"name": "q",
@@ -2930,6 +3597,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
@@ -2978,6 +3648,7 @@
 				}
 			],
 			"post": {
+				"operationId": "mergeArtists",
 				"summary": "Merge other artists into this one (full access)",
 				"security": [
 					{
@@ -2991,6 +3662,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Artist"
@@ -3049,6 +3723,7 @@
 				}
 			],
 			"put": {
+				"operationId": "setArtistImage",
 				"summary": "Set the artist's image (full access)",
 				"security": [
 					{
@@ -3062,9 +3737,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"image_url"
+											],
 											"properties": {
 												"image_url": {
 													"type": "string"
@@ -3121,6 +3802,7 @@
 				}
 			],
 			"post": {
+				"operationId": "mergeTracks",
 				"summary": "Merge other tracks into this one (full access)",
 				"security": [
 					{
@@ -3134,6 +3816,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Track"
@@ -3192,6 +3877,7 @@
 				}
 			],
 			"put": {
+				"operationId": "setTrackImage",
 				"summary": "Set the track's image (full access)",
 				"security": [
 					{
@@ -3205,9 +3891,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"image_url"
+											],
 											"properties": {
 												"image_url": {
 													"type": "string"
@@ -3264,6 +3956,7 @@
 				}
 			],
 			"post": {
+				"operationId": "mergeAlbums",
 				"summary": "Merge other albums into this one (full access)",
 				"security": [
 					{
@@ -3277,6 +3970,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Album"
@@ -3335,6 +4031,7 @@
 				}
 			],
 			"put": {
+				"operationId": "setAlbumImage",
 				"summary": "Set the album's image (full access)",
 				"security": [
 					{
@@ -3348,9 +4045,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"type": "object",
+											"required": [
+												"image_url"
+											],
 											"properties": {
 												"image_url": {
 													"type": "string"
@@ -3415,6 +4118,7 @@
 				}
 			],
 			"post": {
+				"operationId": "addTrackArtist",
 				"summary": "Add an artist to the track (full access)",
 				"security": [
 					{
@@ -3428,6 +4132,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Track"
@@ -3455,6 +4162,7 @@
 				}
 			},
 			"delete": {
+				"operationId": "removeTrackArtist",
 				"summary": "Take an artist off the track (full access)",
 				"security": [
 					{
@@ -3468,6 +4176,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Track"
@@ -3510,6 +4221,7 @@
 				}
 			],
 			"post": {
+				"operationId": "addAlbumArtist",
 				"summary": "Add an artist to the album (full access)",
 				"security": [
 					{
@@ -3523,6 +4235,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Album"
@@ -3550,6 +4265,7 @@
 				}
 			},
 			"delete": {
+				"operationId": "removeAlbumArtist",
 				"summary": "Take an artist off the album (full access)",
 				"security": [
 					{
@@ -3563,6 +4279,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Album"
@@ -3597,6 +4316,7 @@
 				}
 			],
 			"put": {
+				"operationId": "setTrackAlbum",
 				"summary": "Put the track on an album, or take it off its album (full access)",
 				"security": [
 					{
@@ -3610,6 +4330,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
+									"required": [
+										"data"
+									],
 									"properties": {
 										"data": {
 											"$ref": "#/components/schemas/Track"

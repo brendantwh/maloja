@@ -61,6 +61,10 @@ def v2_reads():
 def test_with_the_setting_on_every_v2_read_needs_a_key(gated):
 	paths = v2_reads()
 	assert len(paths) > 20
+	_, _, spec = gated("GET", "/apis/mlj_2/openapi.json")
+	for path, operations in json.loads(spec)["paths"].items():
+		if "get" in operations and path not in ("/info", "/openapi.json", "/auth/check"):
+			assert operations["get"]["security"] == [{}, {"key": []}], path
 	for path in paths:
 		status, _, body = gated("GET", "/apis/mlj_2" + path)
 		assert status == 401, (path, body)

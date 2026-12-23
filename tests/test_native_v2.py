@@ -1,6 +1,7 @@
 import json
 import re
 
+import jsonschema
 import pytest
 
 from maloja.database import sqldb
@@ -9,6 +10,31 @@ from maloja.database import sqldb
 BASE = "/apis/mlj_2"
 FULL = {"Authorization": "Bearer fullkey"}
 SCROBBLE = {"Authorization": "Bearer testkey"}
+
+
+def strict(schema, spec, partial=False):
+	"""A response schema with its references filled in, that also fails on fields it doesn't name"""
+	if isinstance(schema, list):
+		return [strict(s, spec, partial) for s in schema]
+	if not isinstance(schema, dict):
+		return schema
+	if "$ref" in schema:
+		return strict(spec["components"]["schemas"][schema["$ref"].rsplit("/", 1)[-1]], spec, partial)
+	result = {k: strict(v, spec, partial=(k == "allOf")) for k, v in schema.items()}
+	if not partial and ("properties" in schema or "allOf" in schema):
+		result["unevaluatedProperties"] = False
+	return result
+
+
+def check_against_spec(method, path, status, body):
+	from maloja.apis.native_v2._core import _spec as spec
+	for template, operations in spec["paths"].items():
+		if method.lower() in operations and re.fullmatch(re.sub(r"\{\w+\}", r"\\d+", template), path):
+			response = operations[method.lower()]["responses"][str(status)]
+			if "$ref" in response:
+				response = spec["components"]["responses"][response["$ref"].rsplit("/", 1)[-1]]
+			if "content" in response:
+				jsonschema.validate(body, strict(response["content"]["application/json"]["schema"], spec), cls=jsonschema.Draft202012Validator)
 
 
 @pytest.fixture
@@ -22,7 +48,9 @@ def v2(api, monkeypatch):
 
 	def call(method, path, query=None, json_body=None, headers=None):
 		status, response_headers, body = api(method, BASE + path, query=query, json=json_body, headers=headers)
-		return status, response_headers, (json.loads(body) if body else None)
+		body = json.loads(body) if body else None
+		check_against_spec(method, path, status, body)
+		return status, response_headers, body
 
 	return call
 
@@ -601,18 +629,12 @@ def test_steps_cover_the_whole_range(lib, query, steps):
 
 ### the spec matches what the routes answer
 
-def spec_data_is_a_list(operation):
-	schema = operation["responses"]["200"]["content"]["application/json"]["schema"]["properties"]["data"]
-	return schema.get("type") == "array"
-
-
-def test_responses_have_the_shape_the_spec_says(lib):
+def test_every_read_answers_as_the_spec_says(lib):
 	from maloja.apis.native_v2 import ROUTES
 	i = {**entity_ids(), **ids()}
 	paths = {"/artists/{id}": i["ines"], "/tracks/{id}": i["undertow"], "/albums/{id}": i["chambre_album"], "/scrobbles/{id}": T}
 	queries = {"/performance": {"artist": "Ines Morel"}, "/search": {"q": "min"}, "/artists/lookup": {"artist": "Ines Morel"},
 		"/tracks/lookup": {"title": "Undertow"}, "/albums/lookup": {"album": "Salt Year"}}
-	_, _, spec = lib("GET", "/openapi.json")
 	checked = 0
 	for method, path in ROUTES:
 		if method != "GET" or path == "/openapi.json":
@@ -622,7 +644,6 @@ def test_responses_have_the_shape_the_spec_says(lib):
 			real = real.replace(prefix, prefix.replace("{id}", str(id)))
 		status, _, body = lib("GET", real, query=queries.get(path), headers=FULL)
 		assert status == 200, (path, body)
-		assert isinstance(body["data"], list) == spec_data_is_a_list(spec["paths"][path]["get"]), path
 		checked += 1
 	assert checked > 20
 
