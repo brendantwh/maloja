@@ -509,6 +509,28 @@ def test_renaming(lib):
 	status, _, body = lib("PATCH", f"/artists/{i['other']}", json_body={"name": "Ines Morel"}, headers=FULL)
 	assert status == 409, body
 	assert body["error"]["type"] == "exists"
+	assert body["error"]["details"]["existing"]["id"] == i["ines"]
+
+
+@pytest.mark.parametrize("path, taken, existing", [("/tracks/{chambre}", "Minuit", "minuit_ines"), ("/albums/{second_album}", "Chambre Claire", "chambre_album")])
+def test_a_rename_onto_a_taken_title_names_what_to_merge(lib, path, taken, existing):
+	second = {**CHAMBRE, "title": "Second", "album": {"albumtitle": "Second Album", "artists": ["Ines Morel"]}}
+	sqldb.add_scrobble({"time": T + 900, "track": second, "origin": "client:test", "rawscrobble": None})
+	i = {**entity_ids(), "chambre": sqldb.get_track_id(CHAMBRE, create_new=False), "second_album": sqldb.get_album_id(second["album"], create_new=False)}
+	status, _, body = lib("PATCH", path.format(**i), json_body={"title": taken}, headers=FULL)
+	assert (status, body["error"]["type"], body["error"]["details"]["existing"]["id"]) == (409, "exists", i[existing]), body
+
+
+@pytest.mark.parametrize("path, query, entity", [
+	("/artists/999", {}, {"type": "artist", "id": 999}),
+	("/scrobbles/999", {}, {"type": "scrobble", "id": 999}),
+	("/artists/lookup", {"artist": "Nobody"}, {"type": "artist", "name": "Nobody"}),
+	("/tracks/lookup", {"title": "Nothing"}, {"type": "track", "title": "Nothing", "artists": []}),
+	("/albums/lookup", {"album": "Nothing", "artist": "Ines Morel"}, {"type": "album", "title": "Nothing", "artists": ["Ines Morel"]}),
+])
+def test_not_found_says_what_was_asked_for(lib, path, query, entity):
+	status, _, body = lib("GET", path, query=query)
+	assert (status, body["error"]["details"]) == (404, {"entity": entity})
 
 
 def test_adding_and_removing_a_track_artist(lib):

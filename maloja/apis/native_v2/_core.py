@@ -154,6 +154,25 @@ def check_inputs(query, fields):
 
 ### errors
 
+def missing_entity(e):
+	"""What a request named that doesn't exist, in v2's words"""
+	named = e.entitydict if isinstance(e.entitydict, dict) else {"name": e.entitydict}
+	named = {"title" if k == "albumtitle" else k: v for k, v in named.items()}
+	return {"type": e.entitytype.lower(), **{k: named[k] for k in ("id", "name", "title", "artists") if k in named}}
+
+
+def existing_entity(e):
+	from . import _serialize as ser
+	kinds = {
+		database.exceptions.ArtistExists: (database.sqldb.get_artist_id, database.sqldb.get_artist, ser.artist),
+		database.exceptions.TrackExists: (database.sqldb.get_track_id, database.sqldb.get_track, ser.track),
+		database.exceptions.AlbumExists: (database.sqldb.get_album_id, database.sqldb.get_album, ser.album),
+	}
+	get_id, get_entity, serialize = kinds[type(e)]
+	id = get_id(e.entitydict, create_new=False, use_aliases=False)
+	return serialize(get_entity(id), id)
+
+
 def to_error(e):
 	"""The status and error object for anything a handler raises"""
 	from . import _serialize as ser
@@ -166,16 +185,16 @@ def to_error(e):
 		candidates = [ser.track(c) if 'title' in c else ser.album(c) for c in e.candidates]
 		return ApiError(409, "ambiguous_entity", "More than one entity has this title. Add its artists to choose one.", {"candidates": candidates})
 	if isinstance(e, exc.EntityDoesNotExist):
-		return ApiError(404, "not_found", f"This {e.entitytype.lower()} does not exist.", {"entity": e.entitydict})
+		return ApiError(404, "not_found", f"This {e.entitytype.lower()} does not exist.", {"entity": missing_entity(e)})
 	if isinstance(e, exc.MissingScrobbleParameters):
-		return ApiError(400, "invalid_parameter", "The scrobble needs an artist and a title.", {"missing": e.params})
+		return ApiError(400, "invalid_parameter", "The scrobble needs an artist and a title.", {"parameter": "artists", "value": None})
 	if isinstance(e, exc.MissingEntityParameter):
 		return ApiError(400, "invalid_parameter", "This needs an artist, a track or an album.")
 	if isinstance(e, exc.DuplicateTimestamp):
 		existing = e.existing_scrobble or database.sqldb.get_scrobble(timestamp=e.rejected_scrobble["time"])
 		return ApiError(409, "duplicate_timestamp", "A different scrobble already has this timestamp.", {"existing": ser.scrobble(existing)})
 	if isinstance(e, exc.EntityExists):
-		return ApiError(409, "exists", "This already exists. Consider merging instead.", {"entity": e.entitydict})
+		return ApiError(409, "exists", "This already exists. Consider merging instead.", {"existing": existing_entity(e)})
 	if isinstance(e, exc.DatabaseNotBuilt):
 		return ApiError(503, "not_ready", "The database is being upgraded. Try again later.", headers={"Retry-After": "120"})
 	if isinstance(e, images.MalformedB64):

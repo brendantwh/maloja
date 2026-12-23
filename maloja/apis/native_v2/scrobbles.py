@@ -14,7 +14,7 @@ def stored_scrobble(id):
 	try:
 		return sqldb.get_scrobble(timestamp=id)
 	except (IndexError, OverflowError):
-		raise ApiError(404, "not_found", "This scrobble does not exist.", {"id": id})
+		raise ApiError(404, "not_found", "This scrobble does not exist.", {"entity": {"type": "scrobble", "id": id}})
 
 
 def range_up_to(newest, rng):

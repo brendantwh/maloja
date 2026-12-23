@@ -64,9 +64,9 @@ Every response is JSON.
 | 400 | `invalid_parameter` | A parameter is missing, has a bad value, or isn't one the endpoint takes, so a typo or a v1 name like `perpage` doesn't go unnoticed. `details` names it: `{"parameter": "per_page", "value": "abc"}`. |
 | 401 | `auth_required`, `invalid_key` | The request needs a key, or its key is unknown. |
 | 403 | `forbidden` | The key's scope doesn't allow this. |
-| 404 | `not_found` | The entity or endpoint doesn't exist. |
+| 404 | `not_found` | The entity or endpoint doesn't exist. `details.entity` is what the request named: `{"type": "artist", "id": 12}` or `{"type": "track", "title": …, "artists": […]}`. |
 | 405 | `method_not_allowed` | The endpoint exists, but not for this method. |
-| 409 | `ambiguous_entity`, `duplicate_timestamp`, `exists` | A title matches several entities (`details.candidates` lists them), a different scrobble has the timestamp, or the entity already exists. |
+| 409 | `ambiguous_entity`, `duplicate_timestamp`, `exists` | A title matches several entities (`details.candidates` lists them), a different scrobble has the timestamp, or the entity already exists. For the last two, `details.existing` is that scrobble or entity, with its `id`. |
 | 503 | `not_ready` | The database is being upgraded. `Retry-After` says when to try again. |
 
 Like v1, new fields can be added at any time. Don't rely on a field being absent.

@@ -66,7 +66,96 @@
 								"description": "Can be shown to people"
 							},
 							"details": {
-								"description": "Depends on the type, e.g. {parameter, value} for invalid_parameter"
+								"type": "object",
+								"description": "More about the error. Which fields it has depends on the type.",
+								"properties": {
+									"parameter": {
+										"type": "string",
+										"description": "invalid_parameter: the parameter or field that is missing or wrong"
+									},
+									"value": {
+										"description": "invalid_parameter: what it was, null if it's missing"
+									},
+									"entity": {
+										"type": "object",
+										"description": "not_found: what the request named, by id or by name",
+										"required": [
+											"type"
+										],
+										"properties": {
+											"type": {
+												"type": "string",
+												"enum": [
+													"artist",
+													"track",
+													"album",
+													"scrobble"
+												]
+											},
+											"id": {
+												"type": "integer"
+											},
+											"name": {
+												"type": "string"
+											},
+											"title": {
+												"type": "string"
+											},
+											"artists": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											}
+										}
+									},
+									"existing": {
+										"description": "exists: the artist, track or album that has the name. duplicate_timestamp: the scrobble that has the time.",
+										"anyOf": [
+											{
+												"$ref": "#/components/schemas/Artist"
+											},
+											{
+												"$ref": "#/components/schemas/Track"
+											},
+											{
+												"$ref": "#/components/schemas/Album"
+											},
+											{
+												"$ref": "#/components/schemas/Scrobble"
+											}
+										]
+									},
+									"candidates": {
+										"type": "array",
+										"description": "ambiguous_entity: the tracks or albums with the title",
+										"items": {
+											"anyOf": [
+												{
+													"$ref": "#/components/schemas/Track"
+												},
+												{
+													"$ref": "#/components/schemas/Album"
+												}
+											]
+										}
+									},
+									"scope": {
+										"type": "string",
+										"description": "forbidden: what the key may do"
+									},
+									"needed": {
+										"type": "string",
+										"description": "forbidden: the scope this takes"
+									},
+									"allowed": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										},
+										"description": "method_not_allowed: the methods the endpoint has"
+									}
+								}
 							}
 						}
 					}
