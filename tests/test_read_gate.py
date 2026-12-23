@@ -67,6 +67,8 @@ def test_with_the_setting_on_every_v2_read_needs_a_key(gated):
 			assert operations["get"]["security"] == [{}, {"key": []}], path
 	for path in paths:
 		status, _, body = gated("GET", "/apis/mlj_2" + path)
-		assert status == 401, (path, body)
+		assert (status, json.loads(body)["error"]["type"]) == (401, "auth_required"), (path, body)
+		status, _, body = gated("GET", "/apis/mlj_2" + path, headers={"Authorization": "Bearer wrong"})
+		assert (status, json.loads(body)["error"]["type"]) == (401, "invalid_key"), (path, body)
 		status, _, body = gated("GET", "/apis/mlj_2" + path, headers={"Authorization": "Bearer testkey"})
 		assert status != 401, (path, body)

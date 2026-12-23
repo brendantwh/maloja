@@ -96,6 +96,8 @@ def authorize(scope):
 		return None
 	if scope == "read":
 		if not reads_allowed(request):
+			if key_from_request(request) is not None:
+				raise ApiError(401, "invalid_key", "This API key is not known.")
 			raise ApiError(401, "auth_required", "This server only answers requests with an API key.")
 		return None
 
