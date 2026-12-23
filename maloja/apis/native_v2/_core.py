@@ -175,7 +175,8 @@ def to_error(e):
 		return ApiError(404, "not_found", str(e))
 	if isinstance(e, HTTPError):
 		return ApiError(e.status_code, "error", e.body if isinstance(e.body, str) else "Error")
-	log(f"Error in v2 API: {traceback.format_exc()}")
+	printable = traceback.format_exc().encode("utf-8", "backslashreplace").decode("utf-8")
+	log(f"Error in v2 API: {printable}")
 	return ApiError(500, "server_error", "The server ran into a problem. The log has the details.")
 
 

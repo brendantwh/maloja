@@ -393,6 +393,14 @@ def test_merging_needs_full_access(lib, headers, status):
 	assert merged == (status == 200)
 
 
+@pytest.mark.parametrize("path, field", [("/artists/{ines}", "name"), ("/tracks/{undertow}", "title"), ("/albums/{chambre_album}", "title")])
+def test_a_rename_with_broken_unicode_is_a_400_and_scrobbling_goes_on(lib, path, field):
+	status, _, body = lib("PATCH", path.format(**entity_ids()), json_body={field: "cut \ud83d"}, headers=FULL)
+	assert (status, body["error"]["details"]["parameter"]) == (400, field), body
+	status, _, body = lib("POST", "/scrobbles", json_body={"artists": ["Ines Morel"], "title": "Minuit", "time": T + 1000}, headers=SCROBBLE)
+	assert status == 201, body
+
+
 def test_merging_into_itself_is_a_400(lib):
 	i = entity_ids()
 	status, _, body = lib("POST", f"/tracks/{i['undertow']}/merge", json_body={"source_ids": [i["undertow"]]}, headers=FULL)

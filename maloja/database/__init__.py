@@ -231,7 +231,7 @@ def remove_scrobble(timestamp):
 @waitfordb
 def edit_artist(id,artistinfo):
 	artist = sqldb.get_artist(id)
-	log(f"Renaming {artist} to {artistinfo}")
+	log(f"Renaming {artist!r} to {artistinfo!r}")
 	result = sqldb.edit_artist(id,artistinfo,record_alias=True)
 	dbcache.invalidate_entity_cache()
 	dbcache.invalidate_caches()
@@ -241,7 +241,7 @@ def edit_artist(id,artistinfo):
 @waitfordb
 def edit_track(id,trackinfo):
 	track = sqldb.get_track(id)
-	log(f"Renaming {track['title']} to {trackinfo['title']}")
+	log(f"Renaming {track['title']!r} to {trackinfo['title']!r}")
 	result = sqldb.edit_track(id,trackinfo,record_alias=True)
 	dbcache.invalidate_entity_cache()
 	dbcache.invalidate_caches()
@@ -251,7 +251,7 @@ def edit_track(id,trackinfo):
 @waitfordb
 def edit_album(id,albuminfo):
 	album = sqldb.get_album(id)
-	log(f"Renaming {album['albumtitle']} to {albuminfo['albumtitle']}")
+	log(f"Renaming {album['albumtitle']!r} to {albuminfo['albumtitle']!r}")
 	result = sqldb.edit_album(id,albuminfo,record_alias=True)
 	dbcache.invalidate_entity_cache()
 	dbcache.invalidate_caches()
