@@ -203,6 +203,10 @@ def test_submitting_a_scrobble(lib):
 	({"artists": ["Ines Morel"]}, "title"),
 	({"artist": ["Ines Morel"], "title": "Minuit"}, "artist"),
 	({"artists": ["Ines Morel"], "title": "Minuit", "time": "yesterday"}, "time"),
+	({"artists": ["Ines Morel"], "title": "Minuit", "time": T * 1000}, "time"),
+	({"artists": ["Ines Morel"], "title": "Minuit", "duration": 10**20}, "duration"),
+	({"artists": ["Ines Morel"], "title": "cut \ud83d"}, "title"),
+	({"artists": ["cut \ud83d"], "title": "Minuit"}, "artists"),
 ])
 def test_a_malformed_scrobble_is_a_400(lib, body, parameter):
 	status, _, response = lib("POST", "/scrobbles", json_body=body, headers=SCROBBLE)

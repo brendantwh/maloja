@@ -2,7 +2,7 @@ from bottle import response
 
 from ... import database
 from ...database import sqldb
-from ...malojauri import InvalidParameter
+from ...malojauri import InvalidParameter, MAX_AMOUNT
 from . import _params as params
 from . import _serialize as ser
 from ._core import route, Page, ApiError
@@ -31,6 +31,12 @@ def get_scrobble(id):
 	return ser.scrobble(stored_scrobble(id))
 
 
+def whole_number(min, max):
+	return lambda v: isinstance(v, int) and not isinstance(v, bool) and min <= v <= max
+
+
+START_OF_YEAR_9999 = 253370764800
+
 SCROBBLE_FIELDS = {
 	# field: (type check, key for the database, required)
 	"artists": (lambda v: isinstance(v, list) and v and all(isinstance(a, str) and a.strip() for a in v), "track_artists", True),
@@ -38,9 +44,9 @@ SCROBBLE_FIELDS = {
 	"album": (lambda v: isinstance(v, str) and v.strip(), "album_title", False),
 	# [] means various artists; leave it out to take the track artists
 	"album_artists": (lambda v: isinstance(v, list) and all(isinstance(a, str) and a.strip() for a in v), "album_artists", False),
-	"time": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0, "scrobble_time", False),
-	"duration": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 0, "scrobble_duration", False),
-	"length": (lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 0, "track_length", False),
+	"time": (whole_number(1, START_OF_YEAR_9999), "scrobble_time", False),
+	"duration": (whole_number(0, MAX_AMOUNT), "scrobble_duration", False),
+	"length": (whole_number(0, MAX_AMOUNT), "track_length", False),
 	"fix": (lambda v: isinstance(v, bool), None, False),
 }
 

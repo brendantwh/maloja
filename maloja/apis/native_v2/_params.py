@@ -1,5 +1,7 @@
 # query and body parameters of the v2 api, checked: a bad value is a 400 that names the parameter
 
+import json
+
 from bottle import request
 
 from ... import database
@@ -164,4 +166,9 @@ def body():
 	data = data or {}
 	if not isinstance(data, dict):
 		raise InvalidParameter("body", "not a JSON object")
+	for name, value in data.items():
+		try:
+			json.dumps({name: value}, ensure_ascii=False).encode("utf-8")
+		except UnicodeEncodeError:
+			raise InvalidParameter(name, "(not valid unicode)")
 	return data

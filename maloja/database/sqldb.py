@@ -468,17 +468,19 @@ def album_dict_to_db(info: AlbumDict, dbconn=None):
 
 @connection_provider
 def add_scrobble(scrobbledict: ScrobbleDict, update_album=False, dbconn=None):
-	_, ex, er = add_scrobbles([scrobbledict], update_album=update_album, dbconn=dbconn)
-	if er > 0 or ex > 0:
+	try:
+		_, ex, er = add_scrobbles([scrobbledict], update_album=update_album, dbconn=dbconn)
+		if er > 0:
+			raise exc.DuplicateTimestamp(existing_scrobble=None, rejected_scrobble=scrobbledict)
+			# TODO: actually pass existing scrobble
+		elif ex > 0:
+			raise exc.DuplicateScrobble(scrobble=scrobbledict)
+	except Exception:
 		# raising rolls back the track, artists and album this scrobble created,
 		# so the lookups must not keep their ids for the next new entity to take
 		invalidate_entity_cache()
 		invalidate_caches()
-	if er > 0:
-		raise exc.DuplicateTimestamp(existing_scrobble=None, rejected_scrobble=scrobbledict)
-		# TODO: actually pass existing scrobble
-	elif ex > 0:
-		raise exc.DuplicateScrobble(scrobble=scrobbledict)
+		raise
 
 
 @connection_provider
