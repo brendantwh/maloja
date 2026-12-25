@@ -176,12 +176,18 @@ def test_a_page_about_an_unknown_artist_does_not_shift_album_credits(db, monkeyp
 	assert sqldb.get_scrobble(timestamp=2)["track"]["album"]["artists"] == ["Ghost"]
 
 
-def test_a_rejected_scrobble_leaves_nothing_behind_in_the_lookups(db):
+@pytest.mark.parametrize("bad, error", [
+	# a different track at a time that's taken
+	({"scrobble_time": 1}, "DuplicateTimestamp"),
+	# more than the database's integers hold
+	({"scrobble_time": 4, "scrobble_duration": 10**20}, "OverflowError"),
+])
+def test_a_rejected_scrobble_leaves_nothing_behind_in_the_lookups(db, bad, error):
 	scrobble(1, ["Alpha"], "Song")
 	ghost = {"track_artists": ["Ghost"], "track_title": "Phantom", "album_title": "Ghost LP", "album_artists": ["Ghost"]}
-	# a different track at a time that's taken: the new track, artist and album are rolled back
-	with pytest.raises(db.exceptions.DuplicateTimestamp):
-		db.incoming_scrobble({**ghost, "scrobble_time": 1}, fix=False)
+	# the new track, artist and album are rolled back
+	with pytest.raises(getattr(db.exceptions, error, OverflowError)):
+		db.incoming_scrobble({**ghost, **bad}, fix=False)
 	# sent again at a free time, then something new that would take the rolled-back ids
 	db.incoming_scrobble({**ghost, "scrobble_time": 2}, fix=False)
 	db.incoming_scrobble({"track_artists": ["Delta"], "track_title": "Real", "album_title": "Delta LP", "scrobble_time": 3}, fix=False)

@@ -21,11 +21,10 @@
 		}
 
 		function activateRuleModule(e,filename) {
-			keys = "filename=" + encodeURIComponent(filename);
-			console.log(keys);
 			var xhttp = new XMLHttpRequest();
 			xhttp.open("POST","/apis/mlj_1/importrules", true);
-			xhttp.send(keys);
+			xhttp.setRequestHeader("Content-Type","application/json");
+			xhttp.send(JSON.stringify({filename: filename}));
 
 			e.innerHTML = e.innerHTML.replace("Add","Remove");
 			e.getAttributeNode("onclick").value = e.getAttribute("onclick").replace("activate","deactivate");
@@ -33,11 +32,10 @@
 		}
 
 		function deactivateRuleModule(e,filename) {
-			keys = "remove&filename=" + encodeURIComponent(filename);
-
 			var xhttp = new XMLHttpRequest();
 			xhttp.open("POST","/apis/mlj_1/importrules", true);
-			xhttp.send(keys);
+			xhttp.setRequestHeader("Content-Type","application/json");
+			xhttp.send(JSON.stringify({filename: filename, remove: true}));
 
 			e.innerHTML = e.innerHTML.replace("Remove","Add");
 			e.getAttributeNode("onclick").value = e.getAttribute("onclick").replace("deactivate","activate");

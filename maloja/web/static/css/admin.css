@@ -246,3 +246,12 @@
 .library .toast button:hover { background: none; color: var(--lib-focus); }
 .admin-body p, .admin-body li { max-width: 75ch; }
 .admin-body table th { text-align: left; }
+
+/* ---------- API keys: what each key may do ---------- */
+.key-scopes { margin-top: var(--space-xl); }
+.key-scopes h2 { margin: 0 0 var(--space-xs); font-stretch: calc(var(--wdth-head) * 1%); font-weight: var(--weight-head); font-size: var(--text-xl); line-height: 1.1; letter-spacing: -0.01em; }
+.key-scopes table { border-collapse: collapse; }
+.key-scopes td { padding: var(--space-2xs) var(--space-md) var(--space-2xs) 0; overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+	.key-scopes select { min-height: 44px; }
+}

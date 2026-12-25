@@ -162,6 +162,7 @@ malojaconfig = Configuration(
 		"Network":{
 			"host":(tp.String(),												"Host",							"*",					"Host for your server, e.g. '*' for dual stack, '::' for IPv6 or '0.0.0.0' for IPv4"),
 			"port":(tp.Integer(),												"Port",							42010),
+			"api_reads_require_key":(tp.Boolean(),								"API Reads Need a Key",			False,					"Only answer API requests for your listening data (scrobbles, charts, stats) when they carry one of your API keys. The website stays public either way."),
 		},
 		"Technical":{
 			"cache_expire_positive":(tp.Integer(),								"Image Cache Expiration", 				60,		"Days until images are refetched"),
@@ -358,6 +359,30 @@ data_dir = DataDirs(data_directories)
 ### DOREAH OBJECTS
 
 auth = doreah.auth.AuthManager(singleuser=True,cookieprefix='maloja',stylesheets=("/maloja.css",),dbfile=data_dir['auth']("auth.sqlite"))
+
+# browsers send the session cookie with requests that other sites' pages make, too.
+# so a change only counts as the admin's when it comes from maloja's own pages:
+# Sec-Fetch-Site says where a request comes from, Origin is the fallback for older browsers and plain http,
+# and requests without either (scripts, curl) aren't made by another site's page.
+# a proxy that rewrites Host makes Origin look foreign, but another site's page can't send json with
+# the cookie: that needs a CORS preflight, and the api never allows credentials
+_check_session = auth.check_request
+
+def _check_session_from_own_pages(request):
+	if request.method not in ("GET","HEAD","OPTIONS"):
+		fetch_site = request.get_header("Sec-Fetch-Site")
+		if fetch_site is not None:
+			if fetch_site not in ("same-origin","none"):
+				return False
+		else:
+			from urllib.parse import urlparse
+			origin = request.get_header("Origin")
+			is_json = request.content_type.split(";")[0].strip() == "application/json"
+			if origin is not None and urlparse(origin).netloc != request.urlparts.netloc and not is_json:
+				return False
+	return _check_session(request)
+
+auth.check_request = _check_session_from_own_pages
 
 #logger = doreah.logging.Logger(logfolder=data_dir['logs']() if malojaconfig["LOGGING"] else None)
 #log = logger.log

@@ -268,6 +268,44 @@ class MTRangeWeek(MTRangeSingular):
 		if abs(step) == math.inf: return None
 		return MTRangeWeek(self.year,self.week + step)
 
+# a range between two moments, to the second, for the api's since and until
+# an open start is the first scrobble and an open end the end of today, as for composite ranges
+class MTRangeExact(MTRangeGeneric):
+	def __init__(self,since=None,until=None):
+		self.since = since
+		self.until = until
+
+	def first_stamp(self):
+		return FIRST_SCROBBLE if self.since is None else self.since
+	def last_stamp(self):
+		return today().last_stamp() if self.until is None else self.until
+
+	def unlimited(self):
+		return self.since is None and self.until is None
+
+	def fromstr(self):
+		return str(self.since)
+	def tostr(self):
+		return str(self.until)
+
+	def urikeys(self):
+		keys = {}
+		if self.since is not None: keys["since"] = str(self.since)
+		if self.until is not None: keys["until"] = str(self.until)
+		return keys
+
+	def desc(self,prefix=False):
+		def moment(stamp):
+			dt = datetime.fromtimestamp(stamp,TIMEZONE)
+			return f"{dt.day} {dt:%B %Y %H:%M:%S}"
+		if self.since is not None and self.until is not None:
+			return f"{'from ' if prefix else ''}{moment(self.since)} to {moment(self.until)}"
+		if self.since is not None:
+			return f"since {moment(self.since)}"
+		if self.until is not None:
+			return f"until {moment(self.until)}"
+		return ""
+
 # a range that is defined by separate start and end
 class MTRangeComposite(MTRangeGeneric):
 
@@ -653,18 +691,20 @@ def ranges(since=None,to=None,within=None,timerange=None,step="month",stepn=1,tr
 
 	d_start = from_timestamp(firstincluded,step)
 	d_start = d_start.next(stepn-1) #last part of first included range
+	# a step of several units that runs past the range is cut short at its last unit, rather than left out
+	d_last = from_timestamp(lastincluded,step)
 	i = 0
 	current_end = d_start
 	current_start = current_end.next((stepn*trail-1)*-1)
 	#ranges = []
-	while current_end.first_stamp() < lastincluded and (max_ is None or i < max_):
+	while current_end.next(1-stepn).first_stamp() <= lastincluded and (max_ is None or i < max_):
 
-
-		if current_start == current_end:
+		end = d_last if current_end.first_stamp() > d_last.first_stamp() else current_end
+		if current_start == end:
 			yield current_start
 			#ranges.append(current_start)
 		else:
-			yield MTRangeComposite(current_start,current_end)
+			yield MTRangeComposite(current_start,end)
 			#ranges.append(MTRangeComposite(current_start,current_end))
 		current_end = current_end.next(stepn)
 		current_start = current_end.next((stepn*trail-1)*-1)

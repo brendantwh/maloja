@@ -682,12 +682,12 @@ main#main { padding-block: var(--space-lg); }
 a.textlink { color: var(--color-accent); }
 a.hidelink:hover { text-decoration: none; }
 /* a quiet base for text fields, at zero specificity: search, login and the Library set their own */
-:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput) {
+:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput, select.simpleinput) {
 	min-height: 36px; padding: var(--space-2xs) var(--space-sm); border: var(--rule) solid var(--color-rule); border-radius: var(--radius-card);
 	background: var(--color-paper-2); color: var(--color-ink); transition: border-color var(--dur-micro) var(--ease-out);
 }
-:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput):hover { border-color: var(--color-muted); }
-:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: var(--color-ink); background: var(--color-paper); }
+:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput, select.simpleinput):hover { border-color: var(--color-muted); }
+:where(input[type="text"], input[type="number"], input[type="password"], input[type="date"], input[type="datetime-local"], input.simpleinput, select.simpleinput):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: var(--color-ink); background: var(--color-paper); }
 /* addresses and commands in the setup instructions */
 span.stats { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-ink-2); overflow-wrap: anywhere; }
 
